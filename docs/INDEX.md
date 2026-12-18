@@ -52,41 +52,41 @@ Read the sections your task touches.
   - 77–80 Motion (~110)
   - 81–84 Browser surfaces (~50)
   - 85–88 Avoid (~90)
-- `docs/architecture.md` — MIDB — Architecture Reference (~100.6K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~100.7K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~900)
-  - 68–328 Directory layout (~13.5K)
-    - 319–328 File-organisation conventions (~450)
-  - 329–342 Styling & theming (~1.1K)
-  - 343–355 Copy & voice (~540) ← 1
-  - 356–395 Routes (~28.4K)
-  - 396–441 User & roles (~4.4K)
-    - 434–441 Migrations (~490)
-  - 442–471 Source sync (~1.9K) ← 3
-  - 472–544 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.4K)
-  - 545–595 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 596–615 UM Disambiguation (~830)
-  - 616–624 UM flag rendering (~250)
-  - 625–633 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 634–644 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
-  - 645–658 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 659–670 Shared marker pattern (metric row markers) (~410) ← 5
-  - 671–716 Component library (`src/lib/components/`) (~18.4K)
-  - 717–727 Live search (`src/lib/components/search/`) (~710)
-  - 728–741 Server cache (`src/lib/server/cache/`) (~700)
-  - 742–757 TMDB integration (~810)
-  - 758–776 Auth flow (Better Auth) (~2.1K)
-  - 777–799 Caching policy (~2.1K) ← 9
-  - 800–857 Configuration & environment (~4.0K)
-    - 817–829 Local run sequence (~130)
-    - 830–833 npm scripts (~200)
-    - 834–844 CI (`.github/workflows/tests.yml`) (~490)
-    - 845–857 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 858–874 Testing (~1.2K)
-    - 869–874 Verification baseline (~80)
-  - 875–883 Known gaps / TODO (~180) ← 1
-  - 884–892 Related docs (~140)
+  - 68–329 Directory layout (~13.6K)
+    - 320–329 File-organisation conventions (~450)
+  - 330–343 Styling & theming (~1.1K)
+  - 344–356 Copy & voice (~540) ← 1
+  - 357–396 Routes (~28.4K)
+  - 397–442 User & roles (~4.4K)
+    - 435–442 Migrations (~490)
+  - 443–472 Source sync (~1.9K) ← 3
+  - 473–545 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.4K)
+  - 546–596 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
+  - 597–616 UM Disambiguation (~830)
+  - 617–625 UM flag rendering (~250)
+  - 626–634 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 635–645 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 646–659 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
+  - 660–671 Shared marker pattern (metric row markers) (~410) ← 5
+  - 672–717 Component library (`src/lib/components/`) (~18.4K)
+  - 718–728 Live search (`src/lib/components/search/`) (~710)
+  - 729–742 Server cache (`src/lib/server/cache/`) (~700)
+  - 743–758 TMDB integration (~810)
+  - 759–777 Auth flow (Better Auth) (~2.1K)
+  - 778–800 Caching policy (~2.1K) ← 9
+  - 801–858 Configuration & environment (~4.0K)
+    - 818–830 Local run sequence (~130)
+    - 831–834 npm scripts (~200)
+    - 835–845 CI (`.github/workflows/tests.yml`) (~490)
+    - 846–858 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 859–875 Testing (~1.2K)
+    - 870–875 Verification baseline (~80)
+  - 876–884 Known gaps / TODO (~180) ← 1
+  - 885–893 Related docs (~140)
 
 ## Phases
 

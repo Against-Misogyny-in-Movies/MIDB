@@ -119,6 +119,7 @@ MIDB/
 │   ├── app.css                 # Tailwind v4 entry + design tokens + @layer components
 │   ├── app.html / app.d.ts     # SvelteKit shell + ambient types
 │   ├── env.ts                  # `defineEnvVars`: the public values (static) and the dynamic DB variables; imported from `$app/env/public` / `$app/env/private`. Secrets and bindings are not here: `#lib/server/env.ts`
+│   ├── test/element-animate.ts # the unit project's setup file: a stand-in `Element.animate` for jsdom, which Svelte's transitions call
 │   ├── test/cloudflare-workers.stub.ts # Vitest's stand-in for `cloudflare:workers` (aliased in vite.config.ts; imported by specs as `#test/…`): mutable `env`, no-op `waitUntil`, recording `cache.purge`, `resetCloudflareStub()`
 │   ├── routes/                 # File-based routing (see below). Route folders hold ONLY
 │   │   │                       #   +page.svelte / +page.server.ts / +server.ts — shared logic lives in `#lib`.

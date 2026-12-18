@@ -54,7 +54,8 @@ export default defineConfig({
 					name: 'unit',
 					include: ['src/**/*.{test,spec}.{js,ts}', 'db/**/*.spec.ts', 'scripts/**/*.spec.ts'],
 					exclude: ['src/**/*.db.spec.ts', 'db/**/*.db.spec.ts'],
-					environment: 'jsdom'
+					environment: 'jsdom',
+					setupFiles: ['src/test/element-animate.ts']
 				}
 			},
 			{
