@@ -8,6 +8,11 @@ export interface FetchOptions {
 	timeoutMs: number;
 	/** A 404 returns null instead of throwing. */
 	notFoundIsNull?: boolean;
+	/**
+	 * Other statuses that mean the file does not exist, and return null with `notFoundIsNull`:
+	 * a storage bucket that hides its listing answers 403 for a missing file.
+	 */
+	alsoNotFound?: readonly number[];
 	/** Sent with the User-Agent. */
 	headers?: Record<string, string>;
 	fetchImpl?: typeof fetch;
@@ -22,6 +27,7 @@ export async function fetchSource(url: string, options: FetchOptions): Promise<R
 	const {
 		timeoutMs,
 		notFoundIsNull = false,
+		alsoNotFound = [],
 		headers = {},
 		fetchImpl = fetch,
 		retryDelayMs = RETRY_DELAY_MS
@@ -34,7 +40,7 @@ export async function fetchSource(url: string, options: FetchOptions): Promise<R
 				headers: { ...headers, 'User-Agent': USER_AGENT },
 				signal: AbortSignal.timeout(timeoutMs)
 			});
-			if (res.status === 404 && notFoundIsNull) {
+			if (notFoundIsNull && (res.status === 404 || alsoNotFound.includes(res.status))) {
 				await res.body?.cancel();
 				return null;
 			}

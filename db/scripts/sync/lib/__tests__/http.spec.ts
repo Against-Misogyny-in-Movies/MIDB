@@ -47,4 +47,19 @@ describe('fetchSource', () => {
 			fetchSource('https://example.test/x', { ...options, fetchImpl })
 		).rejects.toThrow();
 	});
+
+	it('returns null for a listed status only with notFoundIsNull', async () => {
+		const fetchImpl = vi.fn<typeof fetch>(async () => new Response('', { status: 403 }));
+		expect(
+			await fetchSource('https://example.test/x', {
+				...options,
+				fetchImpl,
+				notFoundIsNull: true,
+				alsoNotFound: [403]
+			})
+		).toBeNull();
+		await expect(
+			fetchSource('https://example.test/x', { ...options, fetchImpl, notFoundIsNull: true })
+		).rejects.toThrow();
+	});
 });

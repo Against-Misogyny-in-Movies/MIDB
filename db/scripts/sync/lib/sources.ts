@@ -53,9 +53,11 @@ export function liveSources(): SyncSources {
 			return res ? res.text() : null;
 		},
 		async tmdbExport(kind, date) {
+			// files.tmdb.org answers 403, not 404, for a day whose export is not published yet.
 			const res = await fetchSource(tmdbExportUrl(kind, date), {
 				timeoutMs: EXPORT_TIMEOUT_MS,
-				notFoundIsNull: true
+				notFoundIsNull: true,
+				alsoNotFound: [403]
 			});
 			if (!res?.body) return null;
 			return res.body.pipeThrough(new DecompressionStream('gzip'));
