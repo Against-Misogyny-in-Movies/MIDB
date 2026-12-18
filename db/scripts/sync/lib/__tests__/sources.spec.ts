@@ -31,11 +31,19 @@ describe('liveSources().tmdbExport', () => {
 		);
 	});
 
-	it('returns null when the export is not published yet', async () => {
+	it.each([404, 403])('returns null when the export is not published yet (%i)', async (status) => {
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async () => new Response('', { status: 404 }))
+			vi.fn(async () => new Response('', { status }))
 		);
 		expect(await liveSources().tmdbExport('movie', DAY)).toBeNull();
+	});
+
+	it('still throws on another client error', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response('', { status: 401 }))
+		);
+		await expect(liveSources().tmdbExport('movie', DAY)).rejects.toThrow(/Could not read/);
 	});
 });
