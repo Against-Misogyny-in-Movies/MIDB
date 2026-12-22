@@ -26,8 +26,7 @@
 
 <div class="landing">
 	<p class="statement statement--lead">
-		Title pages show what four sources record about films and series, and combine it into two
-		verdicts.
+		MIDB gives each title two verdicts from up to four sources.
 	</p>
 
 	<section aria-labelledby="sources-heading">
@@ -73,7 +72,7 @@
 	}
 
 	.statement--lead {
-		max-width: 52rem;
+		max-width: 56rem;
 		font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.125rem);
 		line-height: 1.25;
 	}

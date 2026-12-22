@@ -59,7 +59,9 @@
 		</section>
 	{/each}
 </div>
-<p class="none">A verdict with too little data reads <strong>Not enough data</strong>.</p>
+<p class="none">
+	When the sources record too little, the verdict is <strong>Not enough data</strong>.
+</p>
 
 <style lang="postcss">
 	@reference "../../../app.css";

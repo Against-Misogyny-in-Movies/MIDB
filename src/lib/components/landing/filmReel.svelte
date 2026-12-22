@@ -20,9 +20,9 @@
 	};
 	// What each list holds; `db/scripts/sync/sync-landing.ts` picks the films.
 	const NOTES: Record<LandingList, string> = {
-		popular: 'Films with a Bechdel Test rating or an Unconsenting Media entry, by TMDB popularity.',
-		independent:
-			'The next films by TMDB popularity with no major studio among their production companies.'
+		popular:
+			'The most popular films on TMDB with a Bechdel Test rating or an Unconsenting Media entry.',
+		independent: 'The next films after the Popular list, leaving out those from major studios.'
 	};
 
 	// A still that fails to load leaves its plain plate, not the browser's broken-image icon. The
@@ -142,7 +142,8 @@
 	.reel {
 		@apply flex flex-col max-w-5xl mx-auto px-md;
 		gap: 16px;
-		padding-top: 20px;
+		/* Short, because the hero's fade already ends in the page's ground. */
+		padding-top: 8px;
 	}
 
 	.bar {
@@ -329,10 +330,6 @@
 	}
 
 	@media (min-width: 768px) {
-		.reel {
-			padding-top: 24px;
-		}
-
 		.strip {
 			@apply grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));

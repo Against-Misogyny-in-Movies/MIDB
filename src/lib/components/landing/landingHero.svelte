@@ -40,59 +40,71 @@
 	});
 </script>
 
-<!-- Dark in both themes, because its text sits on the backdrop's scrim. -->
-<section class="hero" class:empty={!reel.film} aria-label="Introduction">
-	<div class="backdrops" aria-hidden="true">
-		{#each reel.all as film (film.tmdbId)}
-			{#if requested.has(film.tmdbId)}
-				<img
-					class:shown={film.tmdbId === active && loaded.has(film.tmdbId)}
-					src={tmdbImageUrl('w1280', film.backdropPath)}
-					alt=""
-					width="1280"
-					height="720"
-					fetchpriority={film.tmdbId === first ? 'high' : undefined}
-					decoding="async"
-					{@attach whenLoaded(film.tmdbId)}
-				/>
-			{/if}
-		{/each}
-	</div>
+<div class="frame">
+	<!-- Dark in both themes, because its text sits on the backdrop's scrim. -->
+	<section class="hero" class:empty={!reel.film} aria-label="Introduction">
+		<div class="backdrops" aria-hidden="true">
+			{#each reel.all as film (film.tmdbId)}
+				{#if requested.has(film.tmdbId)}
+					<img
+						class:shown={film.tmdbId === active && loaded.has(film.tmdbId)}
+						src={tmdbImageUrl('w1280', film.backdropPath)}
+						alt=""
+						width="1280"
+						height="720"
+						fetchpriority={film.tmdbId === first ? 'high' : undefined}
+						decoding="async"
+						{@attach whenLoaded(film.tmdbId)}
+					/>
+				{/if}
+			{/each}
+		</div>
 
-	<div class="content">
-		{#if reel.film}
-			<!-- Every sentence sits in the same grid cell, so the cell is as tall as the longest one
-			     and changing the film moves nothing. -->
-			<div
-				class="finding"
-				role="group"
-				aria-label="Film shown"
-				aria-live={reel.picked ? 'polite' : 'off'}
-				data-testid="hero-headline"
-				onpointerenter={(event) => reel.hover(event)}
-				onpointerleave={(event) => reel.hover(event)}
-				onfocusin={(event) => reel.focusIn(event)}
-				onfocusout={() => (reel.focused = false)}
-			>
-				{#each sentences as { film, sentence } (film.tmdbId)}
-					<p class:active={film.tmdbId === active} inert={film.tmdbId !== active}>
-						<a href={resolve('/movie/[movieId]', { movieId: String(film.tmdbId) })}>{film.title}</a>
-						<mark class="highlight tone-{sentence.safety.tone}">{sentence.safety.text}</mark>
-						{sentence.joiner}
-						<mark class="highlight tone-{sentence.bechdel.tone}">{sentence.bechdel.text}</mark>.
-					</p>
-				{/each}
-			</div>
-		{/if}
-		<h1 data-testid={reel.film ? undefined : 'hero-headline'}>
-			MIDB checks films and series for sexual violence, trigger warnings and representation of
-			women.
-		</h1>
-	</div>
-</section>
+		<div class="content">
+			{#if reel.film}
+				<!-- Every sentence sits in the same grid cell, so the cell is as tall as the longest one
+				     and changing the film moves nothing. -->
+				<div
+					class="finding"
+					role="group"
+					aria-label="Film shown"
+					aria-live={reel.picked ? 'polite' : 'off'}
+					data-testid="hero-headline"
+					onpointerenter={(event) => reel.hover(event)}
+					onpointerleave={(event) => reel.hover(event)}
+					onfocusin={(event) => reel.focusIn(event)}
+					onfocusout={() => (reel.focused = false)}
+				>
+					{#each sentences as { film, sentence } (film.tmdbId)}
+						<p class:active={film.tmdbId === active} inert={film.tmdbId !== active}>
+							<a href={resolve('/movie/[movieId]', { movieId: String(film.tmdbId) })}
+								>{film.title}</a
+							>
+							<mark class="highlight tone-{sentence.safety.tone}">{sentence.safety.text}</mark>
+							{sentence.joiner}
+							<mark class="highlight tone-{sentence.bechdel.tone}">{sentence.bechdel.text}</mark>.
+						</p>
+					{/each}
+				</div>
+			{/if}
+			<h1 data-testid={reel.film ? undefined : 'hero-headline'}>
+				MIDB checks films and series for sexual violence, trigger warnings and representation of
+				women.
+			</h1>
+		</div>
+	</section>
+	<!-- Outside the dark section, so its colour is the page's own in either theme. -->
+	<div class="fade" aria-hidden="true"></div>
+</div>
 
 <style lang="postcss">
 	@reference "../../../app.css";
+
+	/* The fade's height is also the hero's foot, so no text lies on the fade. */
+	.frame {
+		--fade: 5.5rem;
+		@apply relative;
+	}
 
 	.hero {
 		@apply relative;
@@ -152,8 +164,22 @@
 	.content {
 		@apply relative flex flex-col justify-end max-w-5xl mx-auto px-md;
 		gap: 16px;
-		min-height: 26.875rem;
-		padding-block: 1.5rem 1.75rem;
+		min-height: 29.375rem;
+		padding-block: 1.5rem var(--fade);
+	}
+
+	/* ── Fade into the page: eased, so neither end of it shows as a line ── */
+	.fade {
+		@apply absolute inset-x-0 bottom-0 pointer-events-none;
+		height: var(--fade);
+		background: linear-gradient(
+			to top,
+			var(--surface) 0,
+			color-mix(in srgb, var(--surface) 88%, transparent) 20%,
+			color-mix(in srgb, var(--surface) 50%, transparent) 50%,
+			color-mix(in srgb, var(--surface) 12%, transparent) 80%,
+			transparent 100%
+		);
 	}
 
 	/* ── Finding ── */
@@ -225,10 +251,13 @@
 	}
 
 	@media (min-width: 768px) {
+		.frame {
+			--fade: 7rem;
+		}
+
 		.content {
 			gap: 20px;
-			min-height: 26.25rem;
-			padding-bottom: 2.75rem;
+			min-height: 28.75rem;
 		}
 
 		.hero:not(.empty) h1 {

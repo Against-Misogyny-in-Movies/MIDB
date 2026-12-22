@@ -14,7 +14,7 @@ describe('sourceGrid', () => {
 			'11,052 films rated',
 			'13,567 films and series',
 			'Hundreds of trigger warnings',
-			'Credits with recorded gender'
+			'Credits for films and series'
 		]);
 	});
 

@@ -18,7 +18,8 @@
 			icon: 'ri-chat-3-fill',
 			lead: counts ? fmt(counts.bechdelRatings) : 'Films',
 			unit: counts ? 'films rated' : 'rated',
-			detail: 'Whether two named women talk to each other about something other than a man.',
+			detail:
+				'The test asks whether two named women talk to each other about something other than a man.',
 			domain: 'bechdeltest.com',
 			href: 'https://bechdeltest.com'
 		},
@@ -29,7 +30,7 @@
 			lead: counts ? fmt(counts.umEntries) : 'Flags',
 			unit: counts ? 'films and series' : 'for films and series',
 			detail:
-				'Eight flags for sexual violence, such as rape or sexual harassment, and one for no rape or sexual assault.',
+				'Eight flags mark sexual violence, such as rape or sexual harassment. The ninth means no rape or sexual assault.',
 			domain: 'unconsentingmedia.org',
 			href: 'https://www.unconsentingmedia.org'
 		},
@@ -39,7 +40,7 @@
 			icon: 'ri-alarm-warning-fill',
 			lead: 'Hundreds',
 			unit: 'of trigger warnings',
-			detail: 'Yes or no votes from its visitors, fetched live and kept for an hour.',
+			detail: 'Its visitors vote yes or no on each warning for a title.',
 			domain: 'doesthedogdie.com',
 			href: 'https://www.doesthedogdie.com'
 		},
@@ -48,8 +49,8 @@
 			name: 'TMDB',
 			icon: 'ri-film-fill',
 			lead: 'Credits',
-			unit: 'with recorded gender',
-			detail: 'The cast and crew of each title, and each person’s gender where TMDB records it.',
+			unit: 'for films and series',
+			detail: 'Who is in the cast and crew, and their gender where TMDB has it.',
 			domain: 'themoviedb.org',
 			href: 'https://www.themoviedb.org'
 		}
