@@ -491,7 +491,7 @@
 		box-decoration-break: clone;
 	}
 
-	/* Tones for .highlight: the badge tones, then one per source shade. */
+	/* Tones for .highlight: the badge tones. */
 	.tone-pos {
 		--tone: var(--success);
 		--tone-soft: var(--success-soft);
@@ -510,26 +510,6 @@
 	.tone-neutral {
 		--tone: var(--ink-muted);
 		--tone-soft: var(--secondary-soft);
-	}
-
-	.tone-bechdel {
-		--tone: var(--src-bechdel);
-		--tone-soft: color-mix(in oklab, var(--src-bechdel) 16%, transparent);
-	}
-
-	.tone-um {
-		--tone: var(--src-um);
-		--tone-soft: color-mix(in oklab, var(--src-um) 16%, transparent);
-	}
-
-	.tone-ddd {
-		--tone: var(--src-ddd);
-		--tone-soft: color-mix(in oklab, var(--src-ddd) 16%, transparent);
-	}
-
-	.tone-tmdb {
-		--tone: var(--src-tmdb);
-		--tone-soft: color-mix(in oklab, var(--src-tmdb) 16%, transparent);
 	}
 
 	/* A small pill: the landing sections' links and other secondary links. */

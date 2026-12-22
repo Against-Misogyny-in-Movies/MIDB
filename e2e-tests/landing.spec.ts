@@ -48,7 +48,8 @@ test.describe('with films', () => {
 test('the heading, the project summary and an open search field show', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-	await expect(page.getByLabel('About MIDB')).toContainText('sexual violence flags');
+	await expect(page.getByRole('region', { name: 'Sources' }).getByRole('listitem')).toHaveCount(4);
+	await expect(page.getByRole('region', { name: 'Verdicts' })).toContainText('Watch with caution');
 	const search = page.getByPlaceholder('Search films and series');
 	await expect(search).toBeVisible();
 	await search.focus();

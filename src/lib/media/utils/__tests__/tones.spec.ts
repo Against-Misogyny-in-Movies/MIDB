@@ -4,7 +4,8 @@ import {
 	commentStatusTone,
 	safetyTierTone,
 	shareTone,
-	umTone
+	umTone,
+	verdictBadgeTone
 } from '#lib/media/utils/tones.ts';
 
 const NONE = {
@@ -20,6 +21,15 @@ const NONE = {
 };
 
 describe('tones', () => {
+	test('a verdict tone keeps its meaning on a badge', () => {
+		expect((['success', 'warn', 'danger', 'neutral'] as const).map(verdictBadgeTone)).toEqual([
+			'pos',
+			'mid',
+			'neg',
+			'neutral'
+		]);
+	});
+
 	test('commentStatusTone: awaiting review copper, rejected and hidden raspberry', () => {
 		expect(
 			(['pending', 'published', 'rejected', 'hidden', 'deleted'] as const).map(commentStatusTone)

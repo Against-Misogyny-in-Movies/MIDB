@@ -1,27 +1,11 @@
 <script lang="ts">
 	import Badge from '#lib/components/ui/badge.svelte';
-	import type { BadgeTone } from '#lib/media/utils/tones.ts';
+	import { verdictBadgeTone } from '#lib/media/utils/tones.ts';
+	import { REP_META, SAFETY_META } from '#lib/media/utils/verdict.ts';
 
-	// Mirrors SAFETY_META / REP_META in verdict.ts (kept in sync by hand).
-	const groups: { axis: string; tiers: { label: string; tone: BadgeTone }[] }[] = [
-		{
-			axis: 'Content safety',
-			tiers: [
-				{ label: 'Safer to watch', tone: 'pos' },
-				{ label: 'Watch with caution', tone: 'mid' },
-				{ label: 'Harmful content', tone: 'neg' },
-				{ label: 'Not enough data', tone: 'neutral' }
-			]
-		},
-		{
-			axis: 'Representation',
-			tiers: [
-				{ label: 'Strong representation', tone: 'pos' },
-				{ label: 'Mixed representation', tone: 'mid' },
-				{ label: 'Poor representation', tone: 'neg' },
-				{ label: 'Not enough data', tone: 'neutral' }
-			]
-		}
+	const groups = [
+		{ axis: 'Content safety', tiers: Object.values(SAFETY_META) },
+		{ axis: 'Representation', tiers: Object.values(REP_META) }
 	];
 </script>
 
@@ -31,8 +15,9 @@
 			<p class="axis">{group.axis}</p>
 			<div class="tiers">
 				{#each group.tiers as tier (tier.label)}
-					<Badge tone={tier.tone} size="md">{tier.label}</Badge>
+					<Badge tone={verdictBadgeTone(tier.tone)} size="md">{tier.label}</Badge>
 				{/each}
+				<Badge size="md">Not enough data</Badge>
 			</div>
 		</div>
 	{/each}

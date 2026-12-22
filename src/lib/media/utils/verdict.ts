@@ -39,6 +39,51 @@ export interface ToneTokens {
 	soft: string;
 }
 
+/** What a verdict's callout says about a tier. */
+export interface TierMeta {
+	label: string;
+	summary: string;
+	tone: VerdictTone;
+}
+
+/** The rated safety tiers, best first. The landing and `/resources` list them from here. */
+export const SAFETY_META: Record<Exclude<SafetyTier, 'unknown'>, TierMeta> = {
+	safe: {
+		label: 'Safer to watch',
+		summary: 'No sexual violence flagged.',
+		tone: 'success'
+	},
+	caution: {
+		label: 'Watch with caution',
+		summary: 'Sexual harassment, adult–teen sexual content, or rape mentioned.',
+		tone: 'warn'
+	},
+	harmful: {
+		label: 'Harmful content',
+		summary: 'Depicts sexual assault or abuse.',
+		tone: 'danger'
+	}
+};
+
+/** The rated representation tiers, best first. */
+export const REP_META: Record<Exclude<RepTier, 'unknown'>, TierMeta> = {
+	strong: {
+		label: 'Strong representation',
+		summary: 'Women well represented in cast and crew.',
+		tone: 'success'
+	},
+	mixed: {
+		label: 'Mixed representation',
+		summary: 'Women underrepresented in parts of cast or crew.',
+		tone: 'warn'
+	},
+	poor: {
+		label: 'Poor representation',
+		summary: 'Few women in cast, crew, or story.',
+		tone: 'danger'
+	}
+};
+
 const UM_LABELS: Record<UmFlagKey, string> = Object.fromEntries(
 	UM_FLAGS.map((f) => [f.key, f.label])
 ) as Record<UmFlagKey, string>;
@@ -227,24 +272,6 @@ export function scoreSafety(
 		});
 	}
 
-	const SAFETY_META: Record<Tier, { label: string; summary: string; tone: VerdictTone }> = {
-		safe: {
-			label: 'Safer to watch',
-			summary: 'No sexual violence flagged.',
-			tone: 'success'
-		},
-		caution: {
-			label: 'Watch with caution',
-			summary: 'Sexual harassment, adult–teen sexual content, or rape mentioned.',
-			tone: 'warn'
-		},
-		harmful: {
-			label: 'Harmful content',
-			summary: 'Depicts sexual assault or abuse.',
-			tone: 'danger'
-		}
-	};
-
 	const meta = SAFETY_META[tier];
 	return {
 		axis: 'safety',
@@ -338,27 +365,7 @@ export function scoreRepresentation(input: {
 
 	const avg = scores.reduce((a, b) => a + b, 0) / signalsPresent;
 
-	type RepTierKnown = 'strong' | 'mixed' | 'poor';
-	const tier: RepTierKnown = avg >= 1.75 ? 'strong' : avg >= 1.0 ? 'mixed' : 'poor';
-
-	const REP_META: Record<RepTierKnown, { label: string; summary: string; tone: VerdictTone }> = {
-		strong: {
-			label: 'Strong representation',
-			summary: 'Women well represented in cast and crew.',
-			tone: 'success'
-		},
-		mixed: {
-			label: 'Mixed representation',
-			summary: 'Women underrepresented in parts of cast or crew.',
-			tone: 'warn'
-		},
-		poor: {
-			label: 'Poor representation',
-			summary: 'Few women in cast, crew, or story.',
-			tone: 'danger'
-		}
-	};
-
+	const tier = avg >= 1.75 ? 'strong' : avg >= 1.0 ? 'mixed' : 'poor';
 	const meta = REP_META[tier];
 	return {
 		axis: 'representation',

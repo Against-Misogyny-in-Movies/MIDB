@@ -12,10 +12,4 @@ The landing opens on what the sources found on a real film, over that film's pic
 
 1. **L1, data:** the `landing_films` table, the list picker in the daily sync, the backdrop image size, and `getLandingFilms`.
 2. **L2, finding and reel:** `landing/filmFinding` and its parts, the header over the hero, and search in the header.
-3. **L3, sections below:** from the design the user supplied:
-   - one statement of what MIDB collects, without the disks and the card around it;
-   - Sources as a two-by-two grid, with the count as the largest text in each card;
-   - Verdicts as two cards with the tiers as badges, in place of the lilac plate;
-   - the closing line, then the site footer.
-
-   Not built. The supplied design's serif headline, kickers, arrow glyphs and non-violet source colours stay out, because the style standards rule them out.
+3. **L3, sections below:** one statement, Sources as one two-by-two card, a card for each verdict, and the About sentence, as `DESIGN.md`, Pages, Landing describes them.

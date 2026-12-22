@@ -24,7 +24,7 @@ Read whole.
 - `.claude/rules/copy-standards.md` — Copy standards (~530 tok)
 - `.claude/rules/deploy-standards.md` — Deploy standards (~560 tok)
 - `.claude/rules/docs-standards.md` — Docs standards (~1.1K tok)
-- `.claude/rules/style-standards.md` — Style standards (~1.4K tok)
+- `.claude/rules/style-standards.md` — Style standards (~1.3K tok)
 
 ## Agents
 
@@ -42,17 +42,17 @@ Read the sections your task touches.
 
 - `README.md` — MIDB (~2.4K tok)
 - `PRODUCT.md` — Product (~960 tok)
-- `DESIGN.md` — Design (~10.3K tok)
+- `DESIGN.md` — Design (~10.4K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~930)
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~6.0K) ← 1
-  - 71–81 Pages (~2.7K) ← 1
+  - 37–70 Components (~5.9K) ← 1
+  - 71–81 Pages (~2.9K) ← 1
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~103.1K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.3K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
@@ -72,7 +72,7 @@ Read the sections your task touches.
   - 643–653 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
   - 654–667 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
   - 668–679 Shared marker pattern (metric row markers) (~410) ← 5
-  - 680–725 Component library (`src/lib/components/`) (~20.4K)
+  - 680–725 Component library (`src/lib/components/`) (~21.6K)
   - 726–735 Live search (`src/lib/components/search/`) (~590)
   - 736–749 Server cache (`src/lib/server/cache/`) (~700)
   - 750–765 TMDB integration (~830)
@@ -94,7 +94,7 @@ STATUS.md, then the live plan section for the active phase.
 
 - `docs/phases/STATUS.md` — Phase status (~6.4K tok)
   - 5–16 Rules (~280)
-  - 17–85 Phases (~3.0K)
+  - 17–85 Phases (~2.9K)
   - 86–155 Open items (~1.7K) ← 1
   - 156–212 Standing decisions (~1.5K)
 
@@ -102,7 +102,7 @@ STATUS.md, then the live plan section for the active phase.
 
 Read when a task names the plan.
 
-- `docs/plans/plan-landing-refactor.md` — Landing refactor (~380 tok)
+- `docs/plans/plan-landing-refactor.md` — Landing refactor (~290 tok)
 
 ## Policies
 
