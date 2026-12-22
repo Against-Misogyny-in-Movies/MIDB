@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import 'remixicon/fonts/remixicon.css';
 	import '../app.css';
 	import Navbar from '#lib/components/layout/navbar.svelte';
@@ -12,6 +13,9 @@
 	}
 
 	let { children }: Props = $props();
+
+	// The landing page opens on a backdrop that runs the full width, under the header.
+	const overHero = $derived(page.route.id === '/' && !page.error);
 
 	/**
 	 * A button whose action is running (`.btn[aria-busy='true']`) stays enabled so it keeps the
@@ -30,11 +34,11 @@
 <NavProgress />
 
 <div class="shell">
-	<header>
+	<header class:over-hero={overHero}>
 		<Navbar />
 	</header>
 
-	<main>
+	<main class:full-width={overHero}>
 		{@render children()}
 	</main>
 
@@ -58,7 +62,24 @@
 		box-shadow: var(--shadow-subtle);
 	}
 
+	/* Over the landing's hero the bar is transparent, dark like the hero in both themes, and
+	   scrolls away with it. */
+	header.over-hero {
+		@apply absolute inset-x-0;
+		color-scheme: dark;
+		color: var(--ink);
+		/* The muted ink does not reach 4.5:1 over a bright backdrop. */
+		--ink-muted: color-mix(in oklab, var(--ink) 88%, var(--surface));
+		border-color: transparent;
+		background: none;
+		box-shadow: none;
+	}
+
 	main {
 		@apply flex-1 max-w-5xl w-full mx-auto px-md;
+	}
+
+	main.full-width {
+		@apply max-w-none px-0;
 	}
 </style>

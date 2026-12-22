@@ -1,0 +1,162 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { umFlagColumns } from '#db/schema/columns.ts';
+import { landingFilms } from '#db/schema/landing.ts';
+import { titleBechdel, titleUm, umSource } from '#db/schema/sources.ts';
+import { titles } from '#db/schema/titles.ts';
+import type { TriggerTag } from '#lib/media/types/ddd.ts';
+import { clearCache } from '#lib/server/cache/index.ts';
+import { getLandingFilms, REEL_SIZE } from '#lib/server/data/landing-films.ts';
+import { db } from '#lib/server/db.ts';
+import { getTriggerTagsLive, type DddLookup } from '#lib/server/integrations/ddd.ts';
+
+vi.mock('#lib/server/integrations/ddd.ts', () => ({ getTriggerTagsLive: vi.fn() }));
+
+type Flags = Record<keyof ReturnType<typeof umFlagColumns>, boolean>;
+const FLAGS = Object.fromEntries(Object.keys(umFlagColumns()).map((k) => [k, false])) as Flags;
+
+const answer = (tags: Partial<TriggerTag>[] = [], failed = false): DddLookup => ({
+	result: { itemId: 1, tags: tags as TriggerTag[], isSeries: false },
+	failed
+});
+const ASSAULT = answer([{ doesName: 'someone is raped', yesSum: 9, noSum: 1 }]);
+
+beforeEach(async () => {
+	await clearCache();
+	vi.mocked(getTriggerTagsLive).mockReset().mockResolvedValue(answer());
+});
+
+let n = 0;
+async function listed(
+	list: 'popular' | 'independent',
+	position: number,
+	{
+		rating = 3,
+		um,
+		title = `Film ${++n}`
+	}: { rating?: number | null; um?: Partial<Flags>; title?: string } = {}
+) {
+	const id = ++n;
+	const [row] = await db
+		.insert(titles)
+		.values({
+			kind: 'movie',
+			title,
+			cleanTitle: title.toLowerCase(),
+			year: 2000,
+			tmdbId: id,
+			imdbId: `tt${id}`
+		})
+		.returning();
+	if (rating !== null)
+		await db.insert(titleBechdel).values({ titleId: row.id, bechdelId: id, rating });
+	if (um) {
+		await db
+			.insert(umSource)
+			.values({ umId: id, cleanName: title, cleanTitleKey: `bound ${id}`, ...FLAGS, ...um });
+		await db.insert(titleUm).values({ titleId: row.id, umId: id });
+	}
+	await db
+		.insert(landingFilms)
+		.values({ list, position, titleId: row.id, backdropPath: `/${id}.jpg` });
+	return id;
+}
+
+describe('getLandingFilms', () => {
+	it('returns each list in its stored order, with the ratings and the verdict', async () => {
+		await listed('popular', 1, { title: 'Second' });
+		const first = await listed('popular', 0, {
+			title: 'First',
+			rating: null,
+			um: { rapeMenDisImp: true, rapeOnScreen: true }
+		});
+		await listed('independent', 0, { title: 'Indie', rating: 1, um: {} });
+
+		const { lists, complete } = await getLandingFilms();
+		expect(complete).toBe(true);
+		expect(lists.popular.map((f) => f.title)).toEqual(['First', 'Second']);
+		expect(lists.popular[0]).toEqual({
+			title: 'First',
+			tmdbId: first,
+			backdropPath: `/${first}.jpg`,
+			bechdelRating: null,
+			umConcerns: 2,
+			dddSexualViolence: false,
+			safety: { tier: 'harmful', label: 'Harmful content' }
+		});
+		expect(lists.popular[1]).toMatchObject({ umConcerns: null, safety: { tier: 'unknown' } });
+		expect(lists.independent[0]).toMatchObject({ umConcerns: 0, safety: { tier: 'safe' } });
+	});
+
+	it('raises the verdict on a Does the Dog Die warning, as the title page does', async () => {
+		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
+		await listed('popular', 0, { um: {} });
+		const [film] = (await getLandingFilms()).lists.popular;
+		expect(film).toMatchObject({
+			umConcerns: 0,
+			dddSexualViolence: true,
+			safety: { tier: 'harmful' }
+		});
+	});
+
+	it('shows REEL_SIZE films and asks Does the Dog Die about no other', async () => {
+		for (let i = 0; i < REEL_SIZE + 2; i++) await listed('popular', i);
+		expect((await getLandingFilms()).lists.popular).toHaveLength(REEL_SIZE);
+		expect(getTriggerTagsLive).toHaveBeenCalledTimes(REEL_SIZE);
+	});
+
+	it('reads a lone unbound entry, and leaves out a film with several', async () => {
+		const entry = { cleanName: 'x', ...FLAGS, sexAdultTeen: true };
+		await db.insert(umSource).values([
+			{ umId: 9001, cleanTitleKey: 'lone', year: 2000, ...entry },
+			{ umId: 9002, cleanTitleKey: 'twins', year: 1999, ...entry },
+			{ umId: 9003, cleanTitleKey: 'twins', year: 2001, ...entry }
+		]);
+		await listed('popular', 0, { title: 'Twins' });
+		await listed('popular', 1, { title: 'Lone' });
+		const { popular } = (await getLandingFilms()).lists;
+		expect(popular.map((f) => [f.title, f.umConcerns])).toEqual([['Lone', 1]]);
+	});
+
+	it('leaves out a film whose ratings are gone', async () => {
+		await listed('popular', 0, { rating: null });
+		await listed('popular', 1, { title: 'Rated' });
+		expect((await getLandingFilms()).lists.popular.map((f) => f.title)).toEqual(['Rated']);
+	});
+
+	it.each([
+		['a failed answer', async () => answer([], true)],
+		['an error', async () => Promise.reject(new Error('network'))]
+	])('is incomplete, and read again after a minute, on %s', async (_, reply) => {
+		vi.mocked(getTriggerTagsLive).mockImplementation(reply);
+		await listed('popular', 0, { um: {} });
+		const { lists, complete } = await getLandingFilms();
+		expect(complete).toBe(false);
+		expect(lists.popular[0].safety.tier).toBe('safe');
+
+		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
+		expect((await getLandingFilms()).complete).toBe(false);
+		const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
+		try {
+			const later = await getLandingFilms();
+			expect(later.complete).toBe(true);
+			expect(later.lists.popular[0].safety.tier).toBe('harmful');
+		} finally {
+			now.mockRestore();
+		}
+	});
+
+	it('does not wait for a slow Does the Dog Die', async () => {
+		vi.mocked(getTriggerTagsLive).mockReturnValue(new Promise(() => {}));
+		await listed('popular', 0);
+		const { lists, complete } = await getLandingFilms();
+		expect(lists.popular).toHaveLength(1);
+		expect(complete).toBe(false);
+	});
+
+	it('is empty and incomplete before the first sync', async () => {
+		expect(await getLandingFilms()).toEqual({
+			lists: { popular: [], independent: [] },
+			complete: false
+		});
+	});
+});

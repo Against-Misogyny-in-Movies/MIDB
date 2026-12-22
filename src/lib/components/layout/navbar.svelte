@@ -13,7 +13,8 @@
 		void session.load();
 	});
 
-	const showSearch = $derived(page.url.pathname !== '/');
+	// The landing page has no other search field, so there the bar keeps it open.
+	const openSearch = $derived(page.url.pathname === '/');
 	const canModerate = $derived(
 		session.user?.role === 'moderator' || session.user?.role === 'administrator'
 	);
@@ -22,9 +23,7 @@
 <nav>
 	<a href="/" class="logo">MIDB</a>
 	<div class="actions">
-		{#if showSearch}
-			<NavbarSearch />
-		{/if}
+		<NavbarSearch prominent={openSearch} />
 		<a href="/resources" class="nav-link wide-only">Methodology</a>
 		<ThemeToggle />
 		<!-- SSR is user-agnostic (CDN-cached), so this slot renders empty and resolves on the
@@ -78,7 +77,7 @@
 	}
 
 	.actions {
-		@apply flex items-center gap-md min-w-0;
+		@apply flex flex-1 items-center justify-end gap-md min-w-0;
 	}
 
 	.nav-link {

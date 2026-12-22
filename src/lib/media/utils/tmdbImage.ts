@@ -1,11 +1,11 @@
 import { PUBLIC_TMDB_IMAGE_URL } from '$app/env/public';
 
 /**
- * The poster widths MIDB serves (`/img/tmdb/<size>/<file>`), as TMDB names them. The image
- * route allows exactly these; `original` is left out because a 3x screen would pull a
- * multi-megabyte file for a 224px poster.
+ * The image widths MIDB serves (`/img/tmdb/<size>/<file>`), as TMDB names them: posters up to
+ * `w780`, backdrops in `w300`, `w780` and `w1280`. The image route allows exactly these;
+ * `original` is left out because a 3x screen would pull a multi-megabyte file for a 224px poster.
  */
-export const TMDB_IMAGE_SIZES = ['w92', 'w200', 'w300', 'w400', 'w500', 'w780'] as const;
+export const TMDB_IMAGE_SIZES = ['w92', 'w200', 'w300', 'w400', 'w500', 'w780', 'w1280'] as const;
 
 export type TmdbImageSize = (typeof TMDB_IMAGE_SIZES)[number];
 

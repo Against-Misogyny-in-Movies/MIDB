@@ -1,17 +1,21 @@
 import type { PageServerLoad } from './$types';
-import { PUBLIC_NO_STORE } from '#lib/server/http/cache.ts';
-import { getCatalogueCounts, getRandomRatedFilms } from '#lib/server/data/catalogue.ts';
+import { PUBLIC_NO_STORE, PUBLIC_PAGE } from '#lib/server/http/cache.ts';
+import { getCatalogueCounts } from '#lib/server/data/catalogue.ts';
+import { getLandingFilms } from '#lib/server/data/landing-films.ts';
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
-	setHeaders({ ...PUBLIC_NO_STORE });
-	// Seeded data only: user-agnostic, with six random films per request, so nothing caches it.
 	// The page still renders (search and sources) when the database is unreachable, without the
-	// counts and the hero films.
+	// counts and the films. Only a complete page is kept by the edge.
 	try {
-		const [counts, films] = await Promise.all([getCatalogueCounts(), getRandomRatedFilms(6)]);
-		return { counts, films };
+		const [counts, { lists, complete }] = await Promise.all([
+			getCatalogueCounts(),
+			getLandingFilms()
+		]);
+		setHeaders({ ...(complete ? PUBLIC_PAGE : PUBLIC_NO_STORE) });
+		return { counts, lists };
 	} catch (error) {
 		console.error('landing: catalogue query failed', error);
-		return { counts: null, films: [] };
+		setHeaders({ ...PUBLIC_NO_STORE });
+		return { counts: null, lists: { popular: [], independent: [] } };
 	}
 };

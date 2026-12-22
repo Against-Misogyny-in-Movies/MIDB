@@ -2,7 +2,7 @@
 
 /* Inter Tight, served from static/fonts (SIL OFL 1.1, THIRD_PARTY_NOTICES.md). Each weight has
    the package's latin, latin-ext and vietnamese subsets; the browser fetches a subset only when
-   a title uses its letters. Titles use 700; 600 serves the landing sentences and section
+   a title uses its letters. Titles use 700; 600 serves the section
    headings. `swap` shows the fallback until the file arrives; app.html preloads the latin files. */
 @font-face {
 	font-family: 'Inter Tight';
@@ -532,7 +532,7 @@
 		--tone-soft: color-mix(in oklab, var(--src-tmdb) 16%, transparent);
 	}
 
-	/* A small pill: the hero's film pager and the landing sections' links. */
+	/* A small pill: the landing sections' links and other secondary links. */
 	.chip {
 		display: inline-flex;
 		align-items: center;

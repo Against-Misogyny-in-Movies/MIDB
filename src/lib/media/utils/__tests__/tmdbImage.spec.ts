@@ -18,7 +18,7 @@ describe('tmdbImageUrl', () => {
 
 	it('never offers original', () => {
 		expect(TMDB_IMAGE_SIZES).not.toContain('original');
-		expect(Math.max(...TMDB_IMAGE_SIZES.map((s) => Number(s.slice(1))))).toBe(780);
+		expect(Math.max(...TMDB_IMAGE_SIZES.map((s) => Number(s.slice(1))))).toBe(1280);
 	});
 });
 

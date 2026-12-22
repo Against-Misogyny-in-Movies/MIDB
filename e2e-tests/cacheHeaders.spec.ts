@@ -20,7 +20,9 @@ test.describe('public responses', () => {
 		}
 	});
 
-	test('the landing page is kept by no cache', async ({ request }) => {
+	test('the landing page is kept by no cache while its films are incomplete', async ({
+		request
+	}) => {
 		const response = await request.get('/');
 		expect(response.headers()['cache-control']).toBe('no-store');
 		expect(response.headers()['cdn-cache-control']).toBeUndefined();

@@ -129,6 +129,14 @@ export function toneTokens(tone: VerdictTone): ToneTokens {
 	}
 }
 
+/** Whether a sexual violence warning on Does the Dog Die has more yes votes than no votes. */
+export function hasSexualViolenceWarning(ddd: DddResult | null): boolean {
+	return (ddd?.tags ?? []).some((tag) => {
+		const name = tag.doesName.toLowerCase();
+		return tag.yesSum > tag.noSum && SV_DDD_MATCHERS.some((m) => name.includes(m));
+	});
+}
+
 export function scoreSafety(
 	umData: Record<UmFlagKey, boolean> | null,
 	ddd: DddResult | null
@@ -166,13 +174,7 @@ export function scoreSafety(
 	}
 
 	// DDD escalation (only to harmful)
-	let dddEscalates = false;
-	if (hasDdd) {
-		dddEscalates = ddd.tags.some((tag) => {
-			const name = tag.doesName.toLowerCase();
-			return tag.yesSum > tag.noSum && SV_DDD_MATCHERS.some((m) => name.includes(m));
-		});
-	}
+	const dddEscalates = hasSexualViolenceWarning(ddd);
 
 	// Max severity
 	const severityOrder: Tier[] = ['safe', 'caution', 'harmful'];

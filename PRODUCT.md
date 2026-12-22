@@ -8,7 +8,7 @@ People deciding whether to watch something, often right before watching, often o
 
 ## Surfaces
 
-- `/` landing: what MIDB is, a search field, what it checks. (Persuade, quiet.)
+- `/` landing: what the sources found on a film, popular and independent films to choose from, a search field, what MIDB checks. (Persuade, quiet.)
 - `/movie/[id]`, `/tv/[id]`: the title reference. (Read / Operate.)
 - `/resources`: how each metric works. (Read.)
 - MIDB community reports on `/movie/[id]` and `/tv/[id]`: a section after Unconsenting Media shows counts of what readers report, and a signed-in reader adds, edits or deletes their own report and can flag a title's counts as wrong. Reports never change a verdict. (Read / Operate.)

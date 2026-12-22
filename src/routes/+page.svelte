@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import MovieSearch from '#lib/components/search/movieSearch.svelte';
-	import FilmSentences from '#lib/components/landing/filmSentences.svelte';
+	import FilmFinding from '#lib/components/landing/filmFinding.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -33,7 +32,7 @@
 		{
 			id: 'ddd',
 			name: 'Does the Dog Die',
-			rest: 'collects yes or no votes on hundreds of trigger warnings, fetched when a title page opens.',
+			rest: 'collects yes or no votes on hundreds of trigger warnings, fetched live and kept for an hour.',
 			icon: 'ri-alarm-warning-fill',
 			domain: 'doesthedogdie.com',
 			href: 'https://www.doesthedogdie.com'
@@ -58,26 +57,10 @@
 	/>
 </svelte:head>
 
+<FilmFinding lists={data.lists} />
+
 <div class="landing">
-	<section class="hero">
-		<!-- The hero shows what MIDB does with real records; the heading names it for assistive
-		     tech and search engines, and is the visible fallback when the database is unreachable. -->
-		<h1
-			class:sr-only={data.films.length > 0}
-			data-testid={data.films.length > 0 ? undefined : 'hero-headline'}
-		>
-			Sexual violence warnings and representation of women in films and series
-		</h1>
-		{#if data.films.length > 0}
-			<FilmSentences films={data.films} />
-		{/if}
-
-		<div class="search">
-			<MovieSearch />
-		</div>
-	</section>
-
-	<!-- What MIDB is, in one sentence under the search: each record is highlighted in its source's
+	<!-- What MIDB is, in one sentence under the films: each record is highlighted in its source's
 	     shade, after that source's disk. -->
 	<section class="intro" aria-label="About MIDB">
 		<span class="intro-disks" aria-hidden="true">
@@ -166,31 +149,11 @@
 <style lang="postcss">
 	@reference "../app.css";
 
+	/* The main column's width, which the hero above it leaves (`+layout.svelte`). */
 	.landing {
+		@apply max-w-5xl mx-auto px-md;
 		font-family: var(--font-body);
 		color: var(--ink);
-	}
-
-	/* ── Hero: centred stack ── */
-	.hero {
-		@apply flex flex-col items-center text-center;
-		padding-block: clamp(3rem, 8vw, 4.5rem) 1rem;
-	}
-
-	h1 {
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: clamp(2.25rem, 7vw, 3.75rem);
-		line-height: 1;
-		letter-spacing: -0.011em;
-		max-width: 45rem;
-		text-wrap: balance;
-	}
-
-	.search {
-		@apply w-full text-left;
-		max-width: 40rem;
-		margin-top: 2.5rem;
 	}
 
 	/* ── Sections: a centred title over cards, like the hero ── */
@@ -285,7 +248,7 @@
 		margin-top: 10px;
 	}
 
-	/* Intro: one card under the search, the source disks beside the sentence. */
+	/* Intro: one card under the films, the source disks beside the sentence. */
 	.intro {
 		@apply flex flex-col items-center text-center;
 		gap: 16px;

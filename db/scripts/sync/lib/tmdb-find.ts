@@ -1,7 +1,4 @@
-import { fetchSource, type FetchOptions } from './http.ts';
-
-const TMDB_BASE = process.env.PUBLIC_TMDB_API_URL || 'https://api.themoviedb.org';
-const FIND_TIMEOUT_MS = 30_000;
+import { tmdbGet, type TmdbGetOptions } from './tmdb-api.ts';
 
 /**
  * TMDB's id for a film, or null when TMDB has no film with that IMDb id. Only an OK answer
@@ -11,15 +8,11 @@ const FIND_TIMEOUT_MS = 30_000;
 export async function resolveTmdbId(
 	imdbId: string,
 	token: string,
-	options: Pick<FetchOptions, 'fetchImpl' | 'retryDelayMs'> = {}
+	options: Pick<TmdbGetOptions, 'fetchImpl' | 'retryDelayMs'> = {}
 ): Promise<number | null> {
-	const url = `${TMDB_BASE}/3/find/${imdbId}?external_source=imdb_id`;
-	const res = await fetchSource(url, {
-		...options,
-		timeoutMs: FIND_TIMEOUT_MS,
-		headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
-	});
-	const data = (await res!.json()) as { movie_results?: unknown } | null;
+	const data = (await tmdbGet(`find/${imdbId}?external_source=imdb_id`, token, options)) as {
+		movie_results?: unknown;
+	} | null;
 	if (!Array.isArray(data?.movie_results)) {
 		throw new Error(`TMDB's /find answer for ${imdbId} has no movie_results.`);
 	}

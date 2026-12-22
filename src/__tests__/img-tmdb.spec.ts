@@ -37,7 +37,7 @@ describe('GET /img/tmdb/[size]/[file]', () => {
 		expect((await call(size, 'a.png')).status).toBe(200);
 	});
 
-	it.each(['original', 'w1280', 'w93', 'W500', '', '500'])(
+	it.each(['original', 'w1920', 'w93', 'W500', '', '500'])(
 		'rejects the size %j without fetching',
 		async (size) => {
 			const res = await call(size, 'a.jpg');

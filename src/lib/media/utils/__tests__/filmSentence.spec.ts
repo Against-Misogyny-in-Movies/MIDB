@@ -1,44 +1,64 @@
 import { describe, expect, test } from 'vitest';
+import type { LandingFilm } from '#lib/media/types/landing.ts';
 import { filmSentence } from '#lib/media/utils/filmSentence.ts';
-import type { RatedFilm } from '#lib/media/types/catalogue.ts';
 
-const film = (over: Partial<RatedFilm>): RatedFilm => ({
+const film = (over: Partial<LandingFilm>): LandingFilm => ({
 	title: 'X',
-	year: 2000,
 	tmdbId: 1,
+	backdropPath: '/x.jpg',
 	bechdelRating: 3,
 	umConcerns: 0,
-	umTier: 'safe',
+	dddSexualViolence: false,
+	safety: { tier: 'safe', label: 'Safer to watch' },
 	...over
 });
+const harmful = { tier: 'harmful', label: 'Harmful content' } as const;
 
 describe('filmSentence', () => {
-	test('both good: "and", pos clauses', () => {
+	test('both good: "and"', () => {
 		expect(filmSentence(film({}))).toEqual({
-			bechdel: { text: 'passes the Bechdel Test', tone: 'pos' },
+			safety: { text: 'has no sexual violence concerns', tone: 'pos' },
 			joiner: 'and',
-			um: { text: 'has no Unconsenting Media concerns', tone: 'pos' }
+			bechdel: { text: 'passes the Bechdel Test', tone: 'pos' }
 		});
 	});
 
 	test('one good, one not: "but"', () => {
-		const s = filmSentence(film({ umConcerns: 1, umTier: 'harmful' }));
+		const s = filmSentence(film({ umConcerns: 1, safety: harmful }));
 		expect(s.joiner).toBe('but');
-		expect(s.um).toEqual({ text: 'has 1 Unconsenting Media concern', tone: 'neg' });
-
+		expect(s.safety).toEqual({ text: 'has 1 sexual violence concern', tone: 'neg' });
 		expect(filmSentence(film({ bechdelRating: 1 })).joiner).toBe('but');
 	});
 
 	test('both not good: "and"', () => {
-		const s = filmSentence(film({ bechdelRating: 2, umConcerns: 4, umTier: 'caution' }));
+		const s = filmSentence(
+			film({
+				bechdelRating: 2,
+				umConcerns: 4,
+				safety: { tier: 'caution', label: 'Watch with caution' }
+			})
+		);
 		expect(s.bechdel).toEqual({ text: 'scores 2/3 on the Bechdel Test', tone: 'mid' });
-		expect(s.um).toEqual({ text: 'has 4 Unconsenting Media concerns', tone: 'mid' });
+		expect(s.safety).toEqual({ text: 'has 4 sexual violence concerns', tone: 'mid' });
 		expect(s.joiner).toBe('and');
 	});
 
-	test('no UM entry reads neutral and joins with "and"', () => {
-		const s = filmSentence(film({ bechdelRating: 0, umConcerns: null, umTier: null }));
-		expect(s.um).toEqual({ text: 'has no Unconsenting Media entry', tone: 'neutral' });
-		expect(s.joiner).toBe('and');
+	test('a missing rating or entry says so, in the neutral tone', () => {
+		const noEntry = filmSentence(film({ bechdelRating: 0, umConcerns: null }));
+		expect(noEntry.safety).toEqual({ text: 'has no Unconsenting Media entry', tone: 'neutral' });
+		expect(noEntry.joiner).toBe('and');
+		expect(filmSentence(film({ bechdelRating: null })).bechdel).toEqual({
+			text: 'no Bechdel Test rating',
+			tone: 'neutral'
+		});
 	});
+
+	test.each([0, null])(
+		'a Does the Dog Die warning is never read as no concerns (UM: %s)',
+		(umConcerns) => {
+			const s = filmSentence(film({ umConcerns, dddSexualViolence: true, safety: harmful }));
+			expect(s.safety).toEqual({ text: 'has sexual violence warnings', tone: 'neg' });
+			expect(s.joiner).toBe('but');
+		}
+	);
 });

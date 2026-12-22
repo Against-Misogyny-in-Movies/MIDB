@@ -5,10 +5,13 @@
 	import { MovieSearchState } from '#lib/components/search/movieSearch.svelte.js';
 	import { SEARCH_QUERY_MAX_LENGTH } from '#lib/media/utils/search.ts';
 
-	// Own MovieSearchState instance — the navbar search is fully independent of the
-	// landing hero search. Reuses the search lifecycle/keyboard model and the
-	// SearchResults dropdown, but renders a compact, collapse-by-default input
-	// instead of the full searchInput box (which carries a heavy submit button).
+	interface Props {
+		/** From 768px the field is always open (the landing page); below, it folds to the icon. */
+		prominent?: boolean;
+	}
+
+	let { prominent = false }: Props = $props();
+
 	const search = new MovieSearchState();
 	const listboxId = $props.id();
 
@@ -53,7 +56,9 @@
 			// First Escape closes the panel; collapse the field too if empty.
 			collapse();
 		}
-		search.handleKeydown(event);
+		// Enter with no highlighted row opens the first result.
+		if (event.key === 'Enter' && search.activeIndex < 0) search.submit();
+		else search.handleKeydown(event);
 	}
 
 	function onWindowPointerDown(event: PointerEvent) {
@@ -65,8 +70,8 @@
 
 <svelte:window onpointerdown={onWindowPointerDown} />
 
-<div class="root" class:is-expanded={expanded} bind:this={root}>
-	{#if expanded}
+<div class="root" class:is-expanded={expanded} class:prominent bind:this={root}>
+	{#if expanded || prominent}
 		<div class="field">
 			<i class="ri-search-line lead" aria-hidden="true"></i>
 			<input
@@ -103,7 +108,8 @@
 				onselect={(movie) => search.select(movie)}
 			/>
 		{/if}
-	{:else}
+	{/if}
+	{#if !expanded}
 		<button class="trigger" onclick={open} aria-label="Search" title="Search">
 			<i class="ri-search-line" aria-hidden="true"></i>
 		</button>
@@ -140,6 +146,28 @@
 			right: var(--spacing-md);
 			width: auto;
 			margin-top: 0;
+		}
+	}
+
+	/* The landing page: below 768px the folded field is only its icon, as on every page. */
+	@media (max-width: 767px) {
+		.prominent:not(.is-expanded) .field {
+			display: none;
+		}
+	}
+
+	@media (min-width: 768px) {
+		.root.prominent {
+			@apply flex-1 min-w-0 mx-auto;
+			max-width: 23.75rem;
+		}
+
+		.root.prominent :global(.panel) {
+			width: 100%;
+		}
+
+		.prominent .trigger {
+			display: none;
 		}
 	}
 
