@@ -12,13 +12,13 @@ test.describe('with films', () => {
 	test.afterAll(() => removeLandingFilms(FILMS.map((film) => film.tmdbId)));
 
 	test('the reel changes the finding, which links to the film', async ({ page }) => {
-		// An empty answer is cached for a minute, so the films may take that long to show.
+		// An empty answer is cached for a minute, so the films may take that long to show. A local
+		// cache can also still hold other films, so the test reads the names from the reel.
 		test.setTimeout(100_000);
+		const rotate = page.getByRole('switch', { name: 'Rotate films' });
 		await expect(async () => {
 			await page.goto('/');
-			await expect(page.getByRole('button', { name: /^Landing Two/ })).toBeVisible({
-				timeout: 2000
-			});
+			await expect(rotate).toBeVisible({ timeout: 2000 });
 		}).toPass({ timeout: 90_000, intervals: [5000] });
 
 		const violations: string[] = [];
@@ -27,17 +27,20 @@ test.describe('with films', () => {
 		});
 		await page.reload();
 
-		const finding = page.getByTestId('hero-headline');
-		await page.getByRole('button', { name: /^Landing Two/ }).click();
-		await expect(finding.getByRole('link', { name: 'Landing Two' })).toHaveAttribute(
-			'href',
-			'/movie/920002'
-		);
-		await expect(page.getByRole('switch', { name: 'Rotate films' })).not.toBeChecked();
+		const films = page.getByRole('region', { name: 'Films' }).getByRole('listitem');
+		const nameOf = (index: number) => films.nth(index).locator('.name').innerText();
+		// The sentence that is fading out is `inert`.
+		const link = page.getByTestId('hero-headline').locator('p:not([inert])').getByRole('link');
+
+		const second = await nameOf(1);
+		await films.nth(1).getByRole('button').click();
+		await expect(link).toHaveText(second);
+		await expect(link).toHaveAttribute('href', /^\/movie\/\d+$/);
+		await expect(rotate).not.toBeChecked();
 
 		await page.getByRole('button', { name: 'Independent' }).click();
-		await expect(finding.getByRole('link', { name: 'Landing Three' })).toBeVisible();
-		await expect(page.getByRole('button', { name: /^Landing One/ })).toHaveCount(0);
+		await expect(link).not.toHaveText(second);
+		await expect(link).toHaveText(await nameOf(0));
 		expect(violations).toEqual([]);
 	});
 });

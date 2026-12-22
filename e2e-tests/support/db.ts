@@ -89,8 +89,8 @@ export function seedLandingFilm(film: {
 	d1(
 		`INSERT OR REPLACE INTO title_bechdel (title_id, bechdel_id, rating, created_at)
 		 VALUES (${id}, ${film.tmdbId}, 3, unixepoch() * 1000);
-		 INSERT OR REPLACE INTO landing_films (list, position, title_id, backdrop_path)
-		 VALUES ('${film.list}', ${film.position}, ${id}, '/e2e.jpg')`
+		 INSERT OR REPLACE INTO landing_films (list, position, title_id, title, backdrop_path)
+		 VALUES ('${film.list}', ${film.position}, ${id}, '${film.title.replace(/'/g, "''")}', '/e2e.jpg')`
 	);
 }
 
