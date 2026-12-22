@@ -10,3 +10,4 @@ Applies to all **user-facing** text (page copy, taglines, labels, notes) — not
 - **No em dashes (—) in copy.** Split sentences or use a colon. En dashes (–) stay in ranges (`0–3`, `adult–teen`).
 - **Claims must be code-backed.** Computation details, thresholds, and privacy claims must match the code (e.g. the verdict explainer mirrors `verdict.ts`). Update copy when the code changes.
 - **The copy judge.** `copy-judge` reads changed user-facing copy against these rules and the code it describes, and is run by the orchestrator whenever copy changes.
+- **The `avoid-ai-writing` skill** (`.claude/skills/avoid-ai-writing`) finds stock phrasing in copy and docs. These rules win where the two differ.

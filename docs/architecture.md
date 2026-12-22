@@ -291,7 +291,9 @@ MIDB/
 │   ├── agents/                 # orchestrator, implementer, reviewer, ux, copy-judge
 │   ├── hooks/session-start.sh  # cloud sessions: pnpm install --frozen-lockfile, .env from .env.example
 │   ├── settings.json           # allowed commands + the SessionStart hook
-│   └── skills/impeccable/      # vendored design skill (`npx impeccable update`), excluded from prettier/eslint
+│   └── skills/                 # vendored, excluded from prettier
+│       ├── impeccable/         # design skill (`npx impeccable update`)
+│       └── avoid-ai-writing/   # finds and rewrites stock phrasing in prose (copied from j-jmnz/middle-earth-player, MIT)
 ├── .githooks/commit-msg        # runs scripts/git/commit-message.ts on every commit
 ├── .github/                    # workflows/tests.yml (see CI), workflows/deploy.yml (see Deploy), workflows/sync-sources.yml (see Source sync), dependabot.yml, PULL_REQUEST_TEMPLATE.md, ISSUE_TEMPLATE/
 ├── AGENTS.md (+ CLAUDE.md link) # entry point for agents: which rules file owns what, commands, agents

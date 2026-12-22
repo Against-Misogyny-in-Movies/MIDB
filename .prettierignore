@@ -21,5 +21,8 @@ worker-configuration.d.ts
 # Vendored Impeccable design skill: keep upstream formatting so `npx impeccable update` diffs cleanly
 /.claude/skills/impeccable
 
+# Vendored avoid-ai-writing skill: keep it as its source repository has it
+/.claude/skills/avoid-ai-writing
+
 # Trimmed copies of real source responses (db/test/fixtures): keep them as the sources serve them
 /db/test/fixtures

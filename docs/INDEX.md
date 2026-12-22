@@ -21,7 +21,7 @@ Read whole.
   - 108–120 Making a change (~440) ← 3
   - 121–137 Checking a change (~230) ← 6
 - `.claude/rules/commit-standards.md` — Commit standards (~900 tok)
-- `.claude/rules/copy-standards.md` — Copy standards (~530 tok)
+- `.claude/rules/copy-standards.md` — Copy standards (~560 tok)
 - `.claude/rules/deploy-standards.md` — Deploy standards (~560 tok)
 - `.claude/rules/docs-standards.md` — Docs standards (~1.1K tok)
 - `.claude/rules/style-standards.md` — Style standards (~1.3K tok)
@@ -52,41 +52,41 @@ Read the sections your task touches.
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.3K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.4K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
-  - 68–334 Directory layout (~13.8K)
-    - 325–334 File-organisation conventions (~450)
-  - 335–348 Styling & theming (~1.1K)
-  - 349–361 Copy & voice (~540) ← 1
-  - 362–401 Routes (~28.4K)
-  - 402–447 User & roles (~4.4K)
-    - 440–447 Migrations (~490)
-  - 448–478 Source sync (~2.1K) ← 3
-  - 479–553 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
-  - 554–604 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 605–624 UM Disambiguation (~830)
-  - 625–633 UM flag rendering (~250)
-  - 634–642 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 643–653 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
-  - 654–667 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 668–679 Shared marker pattern (metric row markers) (~410) ← 5
-  - 680–725 Component library (`src/lib/components/`) (~21.6K)
-  - 726–735 Live search (`src/lib/components/search/`) (~590)
-  - 736–749 Server cache (`src/lib/server/cache/`) (~700)
-  - 750–765 TMDB integration (~830)
-  - 766–784 Auth flow (Better Auth) (~2.1K)
-  - 785–807 Caching policy (~2.1K) ← 9
-  - 808–865 Configuration & environment (~4.0K)
-    - 825–837 Local run sequence (~130)
-    - 838–841 npm scripts (~200)
-    - 842–852 CI (`.github/workflows/tests.yml`) (~490)
-    - 853–865 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 866–882 Testing (~1.2K)
-    - 877–882 Verification baseline (~80)
-  - 883–891 Known gaps / TODO (~180) ← 1
-  - 892–900 Related docs (~140)
+  - 68–336 Directory layout (~13.9K)
+    - 327–336 File-organisation conventions (~450)
+  - 337–350 Styling & theming (~1.1K)
+  - 351–363 Copy & voice (~540) ← 1
+  - 364–403 Routes (~28.4K)
+  - 404–449 User & roles (~4.4K)
+    - 442–449 Migrations (~490)
+  - 450–480 Source sync (~2.1K) ← 3
+  - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
+  - 556–606 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
+  - 607–626 UM Disambiguation (~830)
+  - 627–635 UM flag rendering (~250)
+  - 636–644 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 645–655 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 656–669 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
+  - 670–681 Shared marker pattern (metric row markers) (~410) ← 5
+  - 682–727 Component library (`src/lib/components/`) (~21.6K)
+  - 728–737 Live search (`src/lib/components/search/`) (~590)
+  - 738–751 Server cache (`src/lib/server/cache/`) (~700)
+  - 752–767 TMDB integration (~830)
+  - 768–786 Auth flow (Better Auth) (~2.1K)
+  - 787–809 Caching policy (~2.1K) ← 9
+  - 810–867 Configuration & environment (~4.0K)
+    - 827–839 Local run sequence (~130)
+    - 840–843 npm scripts (~200)
+    - 844–854 CI (`.github/workflows/tests.yml`) (~490)
+    - 855–867 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 868–884 Testing (~1.2K)
+    - 879–884 Verification baseline (~80)
+  - 885–893 Known gaps / TODO (~180) ← 1
+  - 894–902 Related docs (~140)
 
 ## Phases
 
