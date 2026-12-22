@@ -1,7 +1,9 @@
 <script lang="ts">
+	import type { CatalogueCounts } from '#lib/media/types/landing.ts';
+
 	interface Props {
 		/** The stored totals; null when the database did not answer. */
-		counts: { bechdelRatings: number; umEntries: number } | null;
+		counts: CatalogueCounts | null;
 	}
 
 	let { counts }: Props = $props();
@@ -26,7 +28,8 @@
 			icon: 'ri-flag-2-fill',
 			lead: counts ? fmt(counts.umEntries) : 'Flags',
 			unit: counts ? 'films and series' : 'for films and series',
-			detail: 'Nine flags for sexual violence, such as rape, abuse and harassment.',
+			detail:
+				'Eight flags for sexual violence, such as rape or sexual harassment, and one for no rape or sexual assault.',
 			domain: 'unconsentingmedia.org',
 			href: 'https://www.unconsentingmedia.org'
 		},
@@ -46,7 +49,7 @@
 			icon: 'ri-film-fill',
 			lead: 'Credits',
 			unit: 'with recorded gender',
-			detail: 'The cast and crew of each title, and the gender recorded for each person.',
+			detail: 'The cast and crew of each title, and each person’s gender where TMDB records it.',
 			domain: 'themoviedb.org',
 			href: 'https://www.themoviedb.org'
 		}
@@ -75,13 +78,15 @@
 <style lang="postcss">
 	@reference "../../../app.css";
 
-	/* One card, its cells separated by hairlines: rows on a phone, two by two from 640px. */
+	/* One card, its cells separated by hairlines: rows on a phone, two by two from 40rem. */
 	.grid-card {
 		@apply grid list-none m-0 p-0;
 	}
 
+	/* A cell lays itself out by its width in rem, so enlarged text folds it as a narrow one does. */
 	li {
 		@apply flex flex-col;
+		container-type: inline-size;
 		gap: 4px;
 		min-width: 0;
 		padding: 10px 20px 18px;
@@ -155,7 +160,7 @@
 		text-wrap: pretty;
 	}
 
-	@media (min-width: 640px) {
+	@media (min-width: 40rem) {
 		.grid-card {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
@@ -173,7 +178,9 @@
 			border-left: 1px solid var(--border);
 		}
 
+		/* The unit goes under the lead until every cell has room for both, so rows stay level. */
 		.figure {
+			@apply flex-col;
 			font-size: 1.125rem;
 		}
 
@@ -183,7 +190,18 @@
 		}
 	}
 
-	@media (min-width: 976px) {
+	/* Enlarged text on a phone: the name and the arrow need the disk's room. */
+	@container (max-width: 12rem) {
+		.disk {
+			display: none;
+		}
+	}
+
+	@container (min-width: 24rem) {
+		.figure {
+			@apply flex-row;
+		}
+
 		a {
 			margin-left: auto;
 		}

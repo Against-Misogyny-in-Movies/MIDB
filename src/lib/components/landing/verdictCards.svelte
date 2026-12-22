@@ -77,8 +77,14 @@
 	}
 
 	.head {
-		@apply flex items-center justify-between;
+		@apply flex flex-wrap items-center justify-between;
 		gap: 12px;
+	}
+
+	/* The disks drop under the text only where it would get less than this. */
+	.head > div {
+		flex: 1 1 10rem;
+		min-width: 0;
 	}
 
 	h3 {
@@ -120,6 +126,13 @@
 	/* The safety tiers' names leave too little room beside them in a narrow card. */
 	@container (max-width: 25rem) {
 		.safety li {
+			grid-template-columns: minmax(0, 1fr);
+			row-gap: 6px;
+		}
+	}
+
+	@container (max-width: 15rem) {
+		li {
 			grid-template-columns: minmax(0, 1fr);
 			row-gap: 6px;
 		}

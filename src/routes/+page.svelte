@@ -79,8 +79,8 @@
 	}
 
 	.heading {
-		@apply flex items-center justify-between;
-		gap: 16px;
+		@apply flex flex-wrap items-center justify-between;
+		gap: 8px 16px;
 		margin-bottom: clamp(1rem, 2.4vw, 1.5rem);
 	}
 

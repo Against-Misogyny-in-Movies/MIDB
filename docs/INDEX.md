@@ -48,7 +48,7 @@ Read the sections your task touches.
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
   - 37–70 Components (~5.9K) ← 1
-  - 71–81 Pages (~2.9K) ← 1
+  - 71–81 Pages (~2.9K)
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
@@ -63,7 +63,7 @@ Read the sections your task touches.
   - 362–401 Routes (~28.4K)
   - 402–447 User & roles (~4.4K)
     - 440–447 Migrations (~490)
-  - 448–478 Source sync (~2.1K) ← 4
+  - 448–478 Source sync (~2.1K) ← 3
   - 479–553 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
   - 554–604 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
   - 605–624 UM Disambiguation (~830)
@@ -93,16 +93,10 @@ Read the sections your task touches.
 STATUS.md, then the live plan section for the active phase.
 
 - `docs/phases/STATUS.md` — Phase status (~6.4K tok)
-  - 5–16 Rules (~280)
+  - 5–16 Rules (~260)
   - 17–85 Phases (~2.9K)
   - 86–155 Open items (~1.7K) ← 1
-  - 156–212 Standing decisions (~1.5K)
-
-## Live plans
-
-Read when a task names the plan.
-
-- `docs/plans/plan-landing-refactor.md` — Landing refactor (~290 tok)
+  - 156–213 Standing decisions (~1.5K)
 
 ## Policies
 

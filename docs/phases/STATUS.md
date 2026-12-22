@@ -4,7 +4,7 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
 
 ## Rules
 
-- **The live plans.** Each phase row comes from a live plan in `docs/plans/`. The live plan is `docs/plans/plan-landing-refactor.md` (rows L1 to L3). Every other row is completed and its plan deleted; the behaviour it built is owned by `docs/architecture.md`, `DESIGN.md` and the rules. Settled decisions are listed under Standing decisions; only the user reopens them.
+- **The live plans.** Each phase row comes from a live plan in `docs/plans/`. Every row below is completed and its plan deleted; the behaviour it built is owned by `docs/architecture.md`, `DESIGN.md` and the rules. Settled decisions are listed under Standing decisions; only the user reopens them.
 - **Starting a phase.**
   - If nothing is active, the only legal start is the lowest phase in the table whose earlier phases are completed.
   - When you start a phase, set it to `active` with a one-line note. Do not mark the next phase active.
@@ -79,9 +79,9 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
 | MR11  | Moderation: log tab              | completed | 2026-11-18.                                                                                                           |
 | MR12  | Moderation: staff roles          | completed | 2026-11-18.                                                                                                           |
 | MR13  | Moderation: docs and copy        | completed | 2026-11-18. MR1 to MR12 were reviewed in one round; the fixes were not reviewed again.                                |
-| L1    | Landing: data                    | active    | 2026-12-22. The list sync has run only against a stand-in for TMDB (no token here; Open items).                       |
-| L2    | Landing: finding and reel        | active    | 2026-12-22. Rendered on seeded local data with real stills.                                                           |
-| L3    | Landing: sections below          | active    | 2026-12-22.                                                                                                           |
+| L1    | Landing: data                    | completed | 2026-12-22. The list sync has run only against a stand-in for TMDB (Open items).                                      |
+| L2    | Landing: finding and reel        | completed | 2026-12-22.                                                                                                           |
+| L3    | Landing: sections below          | completed | 2026-12-22.                                                                                                           |
 
 ## Open items
 
@@ -206,6 +206,7 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
   - `pnpm preview` and e2e run the built Worker on `wrangler dev`, because adapter-cloudflare 8 emulates `cloudflare:workers` only in `vite dev` (user decision, 2026-11-12).
 - **Landing:**
   - The first screen shows a film's finding over its black and white backdrop, with a film reel of two lists, Popular and Independent, to change it; no button and no play icon (user decision, 2026-12-22).
+  - Below it: one statement, the sources as one two-by-two card led by the totals, and a card per verdict, left-aligned, with one Methodology link per section (user decision, 2026-12-22).
 - **Sources and repository:**
   - Landing popularity comes from TMDB's daily export, not IMDb (user decision, 2026-11-12).
   - The code is published as a new open-source repository, so git history does not carry over (user decision, 2026-11-11).
