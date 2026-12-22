@@ -60,7 +60,7 @@ export const SAFETY_META: Record<Exclude<SafetyTier, 'unknown'>, TierMeta> = {
 	},
 	harmful: {
 		label: 'Harmful content',
-		summary: 'Depicts sexual assault or abuse.',
+		summary: 'Rape, sexual assault, sexual abuse or incest flagged, on or off screen.',
 		tone: 'danger'
 	}
 };
@@ -74,12 +74,12 @@ export const REP_META: Record<Exclude<RepTier, 'unknown'>, TierMeta> = {
 	},
 	mixed: {
 		label: 'Mixed representation',
-		summary: 'Women underrepresented in parts of cast or crew.',
+		summary: 'Women moderately represented overall.',
 		tone: 'warn'
 	},
 	poor: {
 		label: 'Poor representation',
-		summary: 'Few women in cast, crew, or story.',
+		summary: 'Women poorly represented in cast, crew or story.',
 		tone: 'danger'
 	}
 };
