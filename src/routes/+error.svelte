@@ -18,7 +18,7 @@
 	<p class="code display">{page.status}</p>
 	<h1 class="display">{heading}</h1>
 	<p class="detail">{detail}</p>
-	<a class="btn btn--brand" href="/">Search for a title</a>
+	<a class="btn btn--brand" href="/">Home page</a>
 </section>
 
 <style lang="postcss">

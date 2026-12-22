@@ -21,7 +21,7 @@ Read whole.
   - 108–120 Making a change (~440) ← 3
   - 121–137 Checking a change (~230) ← 6
 - `.claude/rules/commit-standards.md` — Commit standards (~900 tok)
-- `.claude/rules/copy-standards.md` — Copy standards (~530 tok)
+- `.claude/rules/copy-standards.md` — Copy standards (~560 tok)
 - `.claude/rules/deploy-standards.md` — Deploy standards (~560 tok)
 - `.claude/rules/docs-standards.md` — Docs standards (~1.1K tok)
 - `.claude/rules/style-standards.md` — Style standards (~1.3K tok)
@@ -40,75 +40,75 @@ Each agent reads its own file.
 
 Read the sections your task touches.
 
-- `README.md` — MIDB (~2.3K tok)
-- `PRODUCT.md` — Product (~940 tok)
-- `DESIGN.md` — Design (~9.9K tok)
+- `README.md` — MIDB (~2.4K tok)
+- `PRODUCT.md` — Product (~960 tok)
+- `DESIGN.md` — Design (~10.4K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~930)
-  - 25–31 Type (~150)
+  - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–68 Components (~5.9K) ← 1
-  - 69–76 Pages (~2.5K)
-  - 77–80 Motion (~110)
-  - 81–84 Browser surfaces (~50)
-  - 85–88 Avoid (~90)
-- `docs/architecture.md` — MIDB — Architecture Reference (~100.7K tok)
+  - 37–70 Components (~5.9K) ← 1
+  - 71–81 Pages (~2.9K)
+  - 82–85 Motion (~110)
+  - 86–89 Browser surfaces (~50)
+  - 90–93 Avoid (~100)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.4K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
-  - 37–67 High-level data flow (~900)
-  - 68–329 Directory layout (~13.6K)
-    - 320–329 File-organisation conventions (~450)
-  - 330–343 Styling & theming (~1.1K)
-  - 344–356 Copy & voice (~540) ← 1
-  - 357–396 Routes (~28.4K)
-  - 397–442 User & roles (~4.4K)
-    - 435–442 Migrations (~490)
-  - 443–472 Source sync (~1.9K) ← 3
-  - 473–545 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.4K)
-  - 546–596 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 597–616 UM Disambiguation (~830)
-  - 617–625 UM flag rendering (~250)
-  - 626–634 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 635–645 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
-  - 646–659 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 660–671 Shared marker pattern (metric row markers) (~410) ← 5
-  - 672–717 Component library (`src/lib/components/`) (~18.4K)
-  - 718–728 Live search (`src/lib/components/search/`) (~710)
-  - 729–742 Server cache (`src/lib/server/cache/`) (~700)
-  - 743–758 TMDB integration (~810)
-  - 759–777 Auth flow (Better Auth) (~2.1K)
-  - 778–800 Caching policy (~2.1K) ← 9
-  - 801–858 Configuration & environment (~4.0K)
-    - 818–830 Local run sequence (~130)
-    - 831–834 npm scripts (~200)
-    - 835–845 CI (`.github/workflows/tests.yml`) (~490)
-    - 846–858 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 859–875 Testing (~1.2K)
-    - 870–875 Verification baseline (~80)
-  - 876–884 Known gaps / TODO (~180) ← 1
-  - 885–893 Related docs (~140)
+  - 37–67 High-level data flow (~910)
+  - 68–336 Directory layout (~13.9K)
+    - 327–336 File-organisation conventions (~450)
+  - 337–350 Styling & theming (~1.1K)
+  - 351–363 Copy & voice (~540) ← 1
+  - 364–403 Routes (~28.4K)
+  - 404–449 User & roles (~4.4K)
+    - 442–449 Migrations (~490)
+  - 450–480 Source sync (~2.1K) ← 3
+  - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
+  - 556–606 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
+  - 607–626 UM Disambiguation (~830)
+  - 627–635 UM flag rendering (~250)
+  - 636–644 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 645–655 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 656–669 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
+  - 670–681 Shared marker pattern (metric row markers) (~410) ← 5
+  - 682–727 Component library (`src/lib/components/`) (~21.6K)
+  - 728–737 Live search (`src/lib/components/search/`) (~590)
+  - 738–751 Server cache (`src/lib/server/cache/`) (~700)
+  - 752–767 TMDB integration (~830)
+  - 768–786 Auth flow (Better Auth) (~2.1K)
+  - 787–809 Caching policy (~2.1K) ← 9
+  - 810–867 Configuration & environment (~4.0K)
+    - 827–839 Local run sequence (~130)
+    - 840–843 npm scripts (~200)
+    - 844–854 CI (`.github/workflows/tests.yml`) (~490)
+    - 855–867 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 868–884 Testing (~1.2K)
+    - 879–884 Verification baseline (~80)
+  - 885–893 Known gaps / TODO (~180) ← 1
+  - 894–902 Related docs (~140)
 
 ## Phases
 
 STATUS.md, then the live plan section for the active phase.
 
-- `docs/phases/STATUS.md` — Phase status (~6.1K tok)
+- `docs/phases/STATUS.md` — Phase status (~6.4K tok)
   - 5–16 Rules (~260)
-  - 17–82 Phases (~2.8K)
-  - 83–152 Open items (~1.6K) ← 1
-  - 153–207 Standing decisions (~1.4K)
+  - 17–85 Phases (~2.9K)
+  - 86–155 Open items (~1.7K) ← 1
+  - 156–213 Standing decisions (~1.5K)
 
 ## Policies
 
 Read before a change that touches what they describe.
 
 - `CONTRIBUTING.md` — Contributing (~640 tok)
-- `SECURITY.md` — Security (~7.5K tok)
-  - 5–30 Network (~6.8K)
+- `SECURITY.md` — Security (~7.6K tok)
+  - 5–30 Network (~6.9K)
   - 31–41 Supply chain (~570)
   - 42–47 Reporting a vulnerability (~90)
 - `PRIVACY.md` — Privacy (~5.1K tok)
-  - 5–15 Reading the site (~800)
+  - 5–15 Reading the site (~830)
   - 16–35 Signing in (~1.8K)
   - 36–50 Ratings and comments (~2.4K)
   - 51–54 Contact (~40)

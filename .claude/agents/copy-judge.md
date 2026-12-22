@@ -44,7 +44,7 @@ One row per passage: the file, the quoted passage (short), the verdict, and the 
 wrong: src/routes/resources/+page.svelte "A film is rated Safe only when Unconsenting Media lists it"
 scoreSafety (verdict.ts) also returns safe from Does the Dog Die warnings alone when none matches SV_DDD_MATCHERS; it returns unknown only when neither source has data. Say what scoreSafety checks.
 
-rewrite: src/lib/components/landing/filmSentences.svelte "Find out if your movie is safe for you"
+rewrite: src/lib/components/landing/landingHero.svelte "Find out if your movie is safe for you"
 Second person, and "movie" for "film" (copy standards, One term per concept). "MIDB collects the Bechdel Test, Unconsenting Media and Does the Dog Die records for each film."
 
 ok: src/lib/components/comments/commentComposer.svelte "Sign in to comment"

@@ -1,10 +1,23 @@
 import type { CommentStatus } from '#lib/media/types/comments.ts';
 import type { ContentReportStatus } from '#lib/media/utils/communityReports.ts';
 import type { UmFlagKey } from './metrics';
-import { SAFETY_CAUTION_FLAGS, SAFETY_HARMFUL_FLAGS, type SafetyTier } from './verdict';
+import {
+	SAFETY_CAUTION_FLAGS,
+	SAFETY_HARMFUL_FLAGS,
+	type SafetyTier,
+	type VerdictTone
+} from './verdict';
 
 /** Badge tones: violet (`pos` and `brand`), copper (`mid`), raspberry (`neg`), grey (`neutral`). */
 export type BadgeTone = 'pos' | 'mid' | 'neg' | 'neutral' | 'brand';
+
+/** A verdict's tone as a badge's. */
+export function verdictBadgeTone(tone: VerdictTone): BadgeTone {
+	if (tone === 'success') return 'pos';
+	if (tone === 'warn') return 'mid';
+	if (tone === 'danger') return 'neg';
+	return 'neutral';
+}
 
 /** Mirrors the representation verdict's Bechdel signal: 3/3 → 2, 2/3 → 1, lower → 0. */
 export function bechdelTone(rating: number): BadgeTone {

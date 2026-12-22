@@ -1,4 +1,4 @@
-import type { RatedFilm } from '#lib/media/types/catalogue.ts';
+import type { LandingFilm } from '#lib/media/types/landing.ts';
 import { bechdelTone, safetyTierTone, type BadgeTone } from './tones';
 
 /** One highlighted clause of the landing sentence. */
@@ -7,34 +7,52 @@ export interface SentenceClause {
 	tone: BadgeTone;
 }
 
-/** "<film> <bechdel> and|but <um>." for the landing page, from seeded values only. */
+/** "<film> <safety> and|but <bechdel>." for the landing page. */
 export interface FilmSentence {
-	bechdel: SentenceClause;
+	safety: SentenceClause;
 	/** "but" when one clause reads well and the other does not; "and" otherwise. */
 	joiner: 'and' | 'but';
-	um: SentenceClause;
+	bechdel: SentenceClause;
 }
 
-function umText(concerns: number | null): string {
-	if (concerns === null) return 'has no Unconsenting Media entry';
-	if (concerns === 0) return 'has no Unconsenting Media concerns';
-	return `has ${concerns} Unconsenting Media concern${concerns === 1 ? '' : 's'}`;
+/**
+ * What the sources found on sexual violence. A film Unconsenting Media raises nothing on, or has
+ * no entry for, still reads as warned about when Does the Dog Die warns of it, so the sentence
+ * never contradicts the verdict.
+ */
+function safetyClause({ umConcerns, dddSexualViolence, safety }: LandingFilm): SentenceClause {
+	if (umConcerns) {
+		return {
+			text: `has ${umConcerns} sexual violence concern${umConcerns === 1 ? '' : 's'}`,
+			tone: safetyTierTone(safety.tier)
+		};
+	}
+	if (dddSexualViolence) return { text: 'has a sexual violence warning', tone: 'neg' };
+	if (umConcerns === null) return { text: 'has no Unconsenting Media entry', tone: 'neutral' };
+	// Only one source looked: the sentence names it.
+	if (dddSexualViolence === null) {
+		return { text: 'has no Unconsenting Media concerns', tone: safetyTierTone(safety.tier) };
+	}
+	return { text: 'has no sexual violence concerns', tone: 'pos' };
+}
+
+function bechdelClause(rating: number | null): SentenceClause {
+	if (rating === null) return { text: 'no Bechdel Test rating', tone: 'neutral' };
+	return {
+		text: rating === 3 ? 'passes the Bechdel Test' : `scores ${rating}/3 on the Bechdel Test`,
+		tone: bechdelTone(rating)
+	};
 }
 
 /** The two clauses for a film, toned like their badges elsewhere on the site. */
-export function filmSentence(film: RatedFilm): FilmSentence {
-	const bechdel: SentenceClause = {
-		text:
-			film.bechdelRating === 3
-				? 'passes the Bechdel Test'
-				: `scores ${film.bechdelRating}/3 on the Bechdel Test`,
-		tone: bechdelTone(film.bechdelRating)
-	};
-	const um: SentenceClause = { text: umText(film.umConcerns), tone: safetyTierTone(film.umTier) };
+export function filmSentence(film: LandingFilm): FilmSentence {
+	const safety = safetyClause(film);
+	const bechdel = bechdelClause(film.bechdelRating);
 
 	const good = (t: BadgeTone) => t === 'pos';
 	const bad = (t: BadgeTone) => t === 'mid' || t === 'neg';
-	const contrast = (good(bechdel.tone) && bad(um.tone)) || (bad(bechdel.tone) && good(um.tone));
+	const contrast =
+		(good(safety.tone) && bad(bechdel.tone)) || (bad(safety.tone) && good(bechdel.tone));
 
-	return { bechdel, joiner: contrast ? 'but' : 'and', um };
+	return { safety, joiner: contrast ? 'but' : 'and', bechdel };
 }

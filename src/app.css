@@ -2,8 +2,8 @@
 
 /* Inter Tight, served from static/fonts (SIL OFL 1.1, THIRD_PARTY_NOTICES.md). Each weight has
    the package's latin, latin-ext and vietnamese subsets; the browser fetches a subset only when
-   a title uses its letters. Titles use 700; 600 serves the landing sentences and section
-   headings. `swap` shows the fallback until the file arrives; app.html preloads the latin files. */
+   a title uses its letters. Titles use 700; 600 serves the landing's sentences
+   and section headings. `swap` shows the fallback until the file arrives; app.html preloads the latin files. */
 @font-face {
 	font-family: 'Inter Tight';
 	font-style: normal;
@@ -491,7 +491,7 @@
 		box-decoration-break: clone;
 	}
 
-	/* Tones for .highlight: the badge tones, then one per source shade. */
+	/* Tones for .highlight: the badge tones. */
 	.tone-pos {
 		--tone: var(--success);
 		--tone-soft: var(--success-soft);
@@ -512,27 +512,7 @@
 		--tone-soft: var(--secondary-soft);
 	}
 
-	.tone-bechdel {
-		--tone: var(--src-bechdel);
-		--tone-soft: color-mix(in oklab, var(--src-bechdel) 16%, transparent);
-	}
-
-	.tone-um {
-		--tone: var(--src-um);
-		--tone-soft: color-mix(in oklab, var(--src-um) 16%, transparent);
-	}
-
-	.tone-ddd {
-		--tone: var(--src-ddd);
-		--tone-soft: color-mix(in oklab, var(--src-ddd) 16%, transparent);
-	}
-
-	.tone-tmdb {
-		--tone: var(--src-tmdb);
-		--tone-soft: color-mix(in oklab, var(--src-tmdb) 16%, transparent);
-	}
-
-	/* A small pill: the hero's film pager and the landing sections' links. */
+	/* A small pill: the landing sections' links and other secondary links. */
 	.chip {
 		display: inline-flex;
 		align-items: center;

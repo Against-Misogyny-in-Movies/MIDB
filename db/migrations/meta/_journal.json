@@ -57,6 +57,13 @@
       "when": 1794961201547,
       "tag": "0007_moderation_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797966822419,
+      "tag": "0008_landing_films",
+      "breakpoints": true
     }
   ]
 }

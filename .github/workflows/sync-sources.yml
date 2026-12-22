@@ -38,9 +38,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # One run of `db:sync:all`: Unconsenting Media, the Bechdel Test, the Unconsenting Media
-      # bindings for new films (the feed is fetched once), TMDB ids, then popularity. A failing
-      # step fails the job and skips the steps after it. Sundays (`date -u +%u` is 7) sweep every
-      # Bechdel Test year; other days read the recent ones.
+      # bindings for new films (the feed is fetched once), TMDB ids, popularity, then the landing
+      # page's film lists. A failing step fails the job and skips the steps after it. Sundays
+      # (`date -u +%u` is 7) sweep every Bechdel Test year; other days read the recent ones.
       - name: Sync sources
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

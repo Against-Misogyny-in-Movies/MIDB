@@ -79,6 +79,9 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
 | MR11  | Moderation: log tab              | completed | 2026-11-18.                                                                                                           |
 | MR12  | Moderation: staff roles          | completed | 2026-11-18.                                                                                                           |
 | MR13  | Moderation: docs and copy        | completed | 2026-11-18. MR1 to MR12 were reviewed in one round; the fixes were not reviewed again.                                |
+| L1    | Landing: data                    | completed | 2026-12-22. The list sync has run only against a stand-in for TMDB (Open items).                                      |
+| L2    | Landing: finding and reel        | completed | 2026-12-22.                                                                                                           |
+| L3    | Landing: sections below          | completed | 2026-12-22.                                                                                                           |
 
 ## Open items
 
@@ -88,7 +91,6 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
 - **UX:**
   - Section footer links (`collapsibleSection.svelte`) are 20 px tall, under the 44 px touch target.
   - A film or series page that fails to load from TMDB shows the generic "Something went wrong" heading (`src/routes/+error.svelte`); name what failed.
-  - Enter in the navbar search does nothing unless a row is highlighted; the landing search opens the first result.
 - **Cloudflare:**
   - Run the first production and preview deploys through `deploy.yml` once the accounts, secrets and variables exist (`README.md`, Deploying a copy), and check the Workers Caching items below on them.
   - The `--remote` scripts (`/raw` over the D1 REST API) have run only against a mocked API; confirm them on the first remote load.
@@ -96,7 +98,8 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
   - On the first preview deploy, check that a second request for a title page and for an image is a cache hit with the Worker not invoked (`wrangler tail`), and that a new comment purges its list.
 - **Source sync:**
   - When the repository moves, update the `if: github.repository == …` guards in `.github/workflows/sync-sources.yml` and `deploy.yml`, and set the secrets and variables there.
-  - Without `TMDB_API_TOKEN` the synced films have no TMDB id, so a contributor's local landing hero is empty.
+  - Without `TMDB_API_TOKEN` the synced films have no TMDB id, so a contributor's local landing page shows its heading and no films.
+  - Run the Sync sources workflow by hand after the deploy that carries `0008_landing_films`: until it has run, the landing page shows its heading and no films. Check the first Independent list against `db/lib/majorStudios.ts`.
 - **Comments:**
   - The footer below a populated comment list moves when the list replaces its skeleton (CLS about 0.13–0.15); the reserved box cannot know the list's height.
   - Posting a comment inserts the reader's own row into the list, which moves the content below it.
@@ -201,6 +204,9 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
   - Same-repo pull requests deploy the shared preview Worker (`wrangler deploy --env preview`); the latest push wins (user decision, 2026-11-12).
 - **Local preview:**
   - `pnpm preview` and e2e run the built Worker on `wrangler dev`, because adapter-cloudflare 8 emulates `cloudflare:workers` only in `vite dev` (user decision, 2026-11-12).
+- **Landing:**
+  - The first screen shows a film's finding over its black and white backdrop, with a film reel of two lists, Popular and Independent, to change it; no button and no play icon (user decision, 2026-12-22).
+  - Below it: one statement, the sources as one two-by-two card led by the totals, and a card per verdict, left-aligned, with one Methodology link per section (user decision, 2026-12-22).
 - **Sources and repository:**
   - Landing popularity comes from TMDB's daily export, not IMDb (user decision, 2026-11-12).
   - The code is published as a new open-source repository, so git history does not carry over (user decision, 2026-11-11).

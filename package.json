@@ -30,6 +30,7 @@
 		"db:sync:um": "node --env-file-if-exists=.env db/scripts/sync/sync-um.ts",
 		"db:sync:bechdel": "node --env-file-if-exists=.env db/scripts/sync/sync-bechdel.ts",
 		"db:sync:popularity": "node --env-file-if-exists=.env db/scripts/sync/sync-popularity.ts",
+		"db:sync:landing": "node --env-file-if-exists=.env db/scripts/sync/sync-landing.ts",
 		"db:sync:all": "node --env-file-if-exists=.env db/scripts/sync/sync-all.ts",
 		"db:backfill:tmdb": "node --env-file-if-exists=.env db/scripts/backfillTmdb.ts",
 		"db:cleanup:orphans": "node --env-file-if-exists=.env db/scripts/cleanup-orphans.ts",

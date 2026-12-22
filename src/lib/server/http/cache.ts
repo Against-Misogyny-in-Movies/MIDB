@@ -11,7 +11,7 @@
 
 /**
  * PUBLIC_PAGE: shared caching for user-agnostic pages (title pages, their `__data.json`,
- * resources). A load that sets it must not read the request's user: one visitor's response
+ * resources, the landing page when its films are complete). A load that sets it must not read the request's user: one visitor's response
  * would be served to everyone. The navbar's auth slot hydrates from /api/me instead.
  * The browser revalidates on each visit; the edge keeps the page for an hour and serves it
  * stale for a day while it refreshes.
@@ -22,8 +22,8 @@ export const PUBLIC_PAGE = {
 };
 
 /**
- * PUBLIC_NO_STORE: user-agnostic, but different on every request (the landing's random films),
- * so neither a browser nor the edge keeps it. The PUBLIC_PAGE rule still applies: never read the
+ * PUBLIC_NO_STORE: user-agnostic, but not worth keeping (the landing page when its films or a
+ * source did not load), so neither a browser nor the edge stores it. The PUBLIC_PAGE rule still applies: never read the
  * request's user in a load that sets it.
  */
 export const PUBLIC_NO_STORE = { 'cache-control': 'no-store' };

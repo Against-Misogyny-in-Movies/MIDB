@@ -22,6 +22,7 @@ const DELETE_ORDER = [
 	'community_ddd_votes',
 	'community_um_reports',
 	'community_bechdel_ratings',
+	'landing_films',
 	'title_um',
 	'title_bechdel',
 	'um_source',

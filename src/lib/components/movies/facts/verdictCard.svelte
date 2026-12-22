@@ -15,7 +15,7 @@
 	);
 </script>
 
-<!-- Every line is present from first paint and the summary keeps a fixed two-line box, so the DDD
+<!-- Every line is present from first paint and the summary keeps a fixed box, so the DDD
      stream updating the safety card never moves the page. The signal list is a disclosure the
      visitor opens, so it works the same with a mouse, a keyboard and on touch. -->
 <div class="verdict" style="--tone: var({tokens.fg}); --tone-soft: var({tokens.soft});">
@@ -49,6 +49,7 @@
 
 	.verdict {
 		@apply flex flex-col;
+		container-type: inline-size;
 		padding: 20px;
 		border-radius: 12px;
 		background-color: var(--tone-soft);
@@ -67,11 +68,19 @@
 		margin-top: 2px;
 	}
 
-	/* Two lines reserved and clamped: the summary can change when DDD streams in. */
+	/* Its lines are reserved and clamped: the summary can change when DDD streams in. */
 	.summary {
 		@apply text-sm text-ink line-clamp-2;
 		min-height: 2.5rem;
 		margin-top: var(--spacing-xs);
+	}
+
+	/* The longest summaries need a third line in a narrow card, and more when the reader enlarges the text. */
+	@container (max-width: 14rem) {
+		.summary {
+			@apply line-clamp-none;
+			min-height: 3.75rem;
+		}
 	}
 
 	.basis,

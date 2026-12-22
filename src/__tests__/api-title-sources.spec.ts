@@ -9,7 +9,11 @@ const getTriggerTagsForSeries = vi.fn();
 const getLetterboxdRating = vi.fn();
 
 vi.mock('#lib/server/integrations/tmdb/index.ts', () => ({ getMovie, getSeries }));
-vi.mock('#lib/server/integrations/ddd.ts', () => ({ getTriggerTagsLive, getTriggerTagsForSeries }));
+vi.mock('#lib/server/integrations/ddd.ts', async (original) => ({
+	...(await original<object>()),
+	getTriggerTagsLive,
+	getTriggerTagsForSeries
+}));
 vi.mock('#lib/server/integrations/letterboxd.ts', () => ({ getLetterboxdRating }));
 
 const route = await import('../routes/api/titles/[kind]/[tmdbId]/sources/+server');

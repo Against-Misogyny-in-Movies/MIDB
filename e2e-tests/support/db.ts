@@ -73,3 +73,31 @@ export function seedComments(
 export function removeSeededComments(prefix: string): void {
 	d1(`DELETE FROM comments WHERE id LIKE '${prefix.replace(/'/g, "''")}%'`);
 }
+
+/**
+ * Inserts a film with a Bechdel Test rating into one of the landing page's lists. A negative
+ * position puts it ahead of the films a local sync picked, and replaces none of them.
+ */
+export function seedLandingFilm(film: {
+	list: 'popular' | 'independent';
+	position: number;
+	tmdbId: number;
+	title: string;
+}): void {
+	seedTitle('movie', film.tmdbId, film.title);
+	const id = `(SELECT id FROM titles WHERE kind = 'movie' AND tmdb_id = ${film.tmdbId})`;
+	d1(
+		`INSERT OR REPLACE INTO title_bechdel (title_id, bechdel_id, rating, created_at)
+		 VALUES (${id}, ${film.tmdbId}, 3, unixepoch() * 1000);
+		 INSERT OR REPLACE INTO landing_films (list, position, title_id, title, backdrop_path)
+		 VALUES ('${film.list}', ${film.position}, ${id}, '${film.title.replace(/'/g, "''")}', '/e2e.jpg')`
+	);
+}
+
+/** Takes seeded films off the landing page's lists. */
+export function removeLandingFilms(tmdbIds: number[]): void {
+	d1(
+		`DELETE FROM landing_films WHERE title_id IN
+		 (SELECT id FROM titles WHERE kind = 'movie' AND tmdb_id IN (${tmdbIds.join(', ')}))`
+	);
+}

@@ -26,7 +26,7 @@
 </script>
 
 {#if results.length > 0}
-	<ul {id} class="panel" role="listbox" aria-label="Search results">
+	<ul {id} class="panel" tabindex="-1" role="listbox" aria-label="Search results">
 		{#each results as movie, i (movie.id)}
 			<SearchResult
 				{movie}

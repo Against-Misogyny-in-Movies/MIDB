@@ -1,5 +1,6 @@
 import { env } from '#lib/server/env.ts';
 import { getCached } from '#lib/server/cache/index.ts';
+import { emptyDddResult } from '#lib/media/utils/dddResult.ts';
 import type { TriggerTag, DddResult } from './ddd-types';
 
 export type { TriggerTag, DddResult } from './ddd-types';
@@ -15,6 +16,12 @@ export interface DddLookup {
 	result: DddResult;
 	failed: boolean;
 }
+
+/** The lookup of a title DDD did not answer about. */
+export const failedDddLookup = (isSeries = false): DddLookup => ({
+	result: emptyDddResult(isSeries),
+	failed: true
+});
 
 const ttlFor = (lookup: DddLookup) => (lookup.failed ? FAILED_TTL_MS : CACHE_TTL_MS);
 
@@ -44,7 +51,7 @@ interface DddMediaItem {
 	item?: { itemType?: { index1?: string } };
 }
 
-const EMPTY: DddResult = { itemId: null, tags: [], isSeries: false };
+const EMPTY = emptyDddResult();
 
 /** Request headers; the key is read per call because the Worker's env belongs to the request. */
 function dddHeaders() {
@@ -125,7 +132,7 @@ export async function getTriggerTagsForSeries(series: {
 	firstAirDate: string;
 }): Promise<DddLookup> {
 	return getCached<DddLookup>(`ddd:tmdb:${series.tmdbId}`, ttlFor, async () => {
-		const empty: DddResult = { ...EMPTY, isSeries: true };
+		const empty = emptyDddResult(true);
 		// Text-search by title (imdb= lookup fails for TV series)
 		const searchRes = await fetch(`${DDD_BASE}/dddsearch?q=${encodeURIComponent(series.title)}`, {
 			headers: dddHeaders()
