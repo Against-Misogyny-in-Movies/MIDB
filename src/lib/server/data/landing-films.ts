@@ -1,9 +1,9 @@
 import { waitUntil } from 'cloudflare:workers';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { landingFilms } from '#db/schema/landing.ts';
 import { titleBechdel, titleUm, umSource } from '#db/schema/sources.ts';
 import { titles } from '#db/schema/titles.ts';
-import type { LandingFilm, LandingLists } from '#lib/media/types/landing.ts';
+import type { LandingFilm, LandingList, LandingLists } from '#lib/media/types/landing.ts';
 import type { UmEntry } from '#lib/media/types/um.ts';
 import { umFlagCount } from '#lib/media/utils/metrics.ts';
 import { settledUmEntry } from '#lib/media/utils/umEntry.ts';
@@ -18,20 +18,14 @@ import {
 import { toUmEntry } from './sources.ts';
 import { getUnconsentingCandidates } from './um-candidates.ts';
 
-/** Films the page shows per list; the sync stores a few more (`LANDING_LIST_SIZE`). */
+/** Films the page shows per list, drawn from the ones the sync stored (`LANDING_LIST_SIZE`). */
 export const REEL_SIZE = 4;
 
 const TTL_MS = 60 * 60 * 1000;
-/** An empty or incomplete answer is kept briefly, so the page fills in soon after. */
+/** No films yet, or a film without its Does the Dog Die answer, is kept briefly. */
 const INCOMPLETE_TTL_MS = 60 * 1000;
 /** How long the page waits for Does the Dog Die before it renders without it. */
 const DDD_BUDGET_MS = 1000;
-
-export interface LandingFilms {
-	lists: LandingLists;
-	/** Whether there are films and Does the Dog Die answered for each, so a shared cache may keep the page. */
-	complete: boolean;
-}
 
 /**
  * The film's Does the Dog Die answer; an error or a slow answer counts as failed. A slow lookup
@@ -52,7 +46,7 @@ async function dddLookup(imdbId: string | null): Promise<DddLookup> {
 }
 
 async function readRows() {
-	return db
+	const rows = await db
 		.select({
 			list: landingFilms.list,
 			backdropPath: landingFilms.backdropPath,
@@ -67,36 +61,31 @@ async function readRows() {
 		.innerJoin(titles, eq(titles.id, landingFilms.titleId))
 		.leftJoin(titleBechdel, eq(titleBechdel.titleId, titles.id))
 		.leftJoin(titleUm, eq(titleUm.titleId, titles.id))
-		.leftJoin(umSource, eq(umSource.umId, titleUm.umId))
-		.orderBy(asc(landingFilms.list), asc(landingFilms.position));
+		.leftJoin(umSource, eq(umSource.umId, titleUm.umId));
+	return rows.flatMap(({ tmdbId, um, ...row }) =>
+		tmdbId === null ? [] : [{ ...row, tmdbId, bound: um && toUmEntry(um) }]
+	);
 }
 
 type Row = Awaited<ReturnType<typeof readRows>>[number];
-interface RatedRow extends Row {
-	tmdbId: number;
-	/** The Unconsenting Media entry its title page shows without a reader's pick. */
-	entry: UmEntry | null;
-}
 
 /**
- * A row with its Unconsenting Media entry, by the title page's rule (`settledUmEntry`). Null when
- * the film has no page, no rating, or several candidates (its title page then asks the reader
- * which one is right).
+ * The row's Unconsenting Media entry, by the title page's rule (`settledUmEntry`). `undefined` when
+ * the film cannot be shown: it has no rating, or several candidates (its title page then asks the
+ * reader which one is right).
  */
-async function withEntry(row: Row): Promise<RatedRow | null> {
-	const { tmdbId } = row;
-	if (tmdbId === null) return null;
-	const candidates = row.um
+async function settledEntry(row: Row): Promise<UmEntry | null | undefined> {
+	const candidates = row.bound
 		? []
 		: await getUnconsentingCandidates({
 				title: row.title,
 				imdbId: row.imdbId,
-				tmdbId: String(tmdbId),
+				tmdbId: String(row.tmdbId),
 				releaseDate: row.releaseDate ?? ''
 			});
-	const entry = settledUmEntry(row.um && toUmEntry(row.um), candidates);
-	if (entry === null && (candidates.length > 1 || row.rating === null)) return null;
-	return { ...row, tmdbId, entry };
+	const entry = settledUmEntry(row.bound, candidates);
+	if (entry === null && (candidates.length > 1 || row.rating === null)) return undefined;
+	return entry;
 }
 
 /**
@@ -109,52 +98,58 @@ function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingF
 	return { tier, label };
 }
 
-/** The film as the page shows it, and whether Does the Dog Die failed to answer for it. */
-async function toLandingFilm(row: RatedRow): Promise<{ film: LandingFilm; failed: boolean }> {
-	const lookup = await dddLookup(row.imdbId);
-	const { result: ddd, failed } = lookup;
-	return {
-		failed,
-		film: {
-			title: row.title,
-			tmdbId: row.tmdbId,
-			backdropPath: row.backdropPath,
-			bechdelRating: row.rating,
-			umConcerns: row.entry ? umFlagCount(row.entry) : null,
-			dddSexualViolence: failed || ddd.itemId === null ? null : hasSexualViolenceWarning(ddd),
-			safety: verdict(row.entry, lookup)
-		}
-	};
-}
-
-/**
- * The landing page's two lists, `REEL_SIZE` films each at most, from the rows the daily sync
- * stored. Cached for an hour; an empty or incomplete answer for a minute.
- */
-export function getLandingFilms(): Promise<LandingFilms> {
-	return getCached<LandingFilms>(
-		'landing:films:v1',
-		(value) => (value.complete ? TTL_MS : INCOMPLETE_TTL_MS),
+/** The film as the page shows it, or null when it cannot be shown. Cached per film. */
+async function toLandingFilm(row: Row): Promise<LandingFilm | null> {
+	const { film } = await getCached<{ film: LandingFilm | null; failed: boolean }>(
+		`landing:film:v1:${row.tmdbId}`,
+		({ failed }) => (failed ? INCOMPLETE_TTL_MS : TTL_MS),
 		async () => {
-			const rows = (await Promise.all((await readRows()).map(withEntry))).filter(
-				(row) => row !== null
-			);
-			const read = (list: keyof LandingLists) =>
-				Promise.all(
-					rows
-						.filter((row) => row.list === list)
-						.slice(0, REEL_SIZE)
-						.map(toLandingFilm)
-				);
-			const [popular, independent] = await Promise.all([read('popular'), read('independent')]);
-			const shown = [...popular, ...independent];
+			const entry = await settledEntry(row);
+			if (entry === undefined) return { film: null, failed: false };
+			const lookup = await dddLookup(row.imdbId);
+			const { result: ddd, failed } = lookup;
 			return {
-				lists: {
-					popular: popular.map(({ film }) => film),
-					independent: independent.map(({ film }) => film)
-				},
-				complete: shown.length > 0 && shown.every(({ failed }) => !failed)
+				failed,
+				film: {
+					title: row.title,
+					tmdbId: row.tmdbId,
+					backdropPath: row.backdropPath,
+					bechdelRating: row.rating,
+					umConcerns: entry ? umFlagCount(entry) : null,
+					dddSexualViolence: failed || ddd.itemId === null ? null : hasSexualViolenceWarning(ddd),
+					safety: verdict(entry, lookup)
+				}
 			};
 		}
 	);
+	return film;
+}
+
+/** Up to `REEL_SIZE` films at random, drawing again for each one that cannot be shown. */
+async function draw(rows: Row[]): Promise<LandingFilm[]> {
+	const left = [...rows];
+	const films: LandingFilm[] = [];
+	while (films.length < REEL_SIZE && left.length > 0) {
+		const drawn = Array.from(
+			{ length: Math.min(REEL_SIZE - films.length, left.length) },
+			() => left.splice(Math.floor(Math.random() * left.length), 1)[0]
+		);
+		films.push(...(await Promise.all(drawn.map(toLandingFilm))).filter((film) => film !== null));
+	}
+	return films;
+}
+
+/**
+ * The landing page's two lists, each a new random draw per call from the films the daily sync
+ * stored. The stored films and each film's values are cached for an hour, the draw never.
+ */
+export async function getLandingFilms(): Promise<LandingLists> {
+	const rows = await getCached(
+		'landing:pool:v1',
+		(pool) => (pool.length > 0 ? TTL_MS : INCOMPLETE_TTL_MS),
+		readRows
+	);
+	const from = (list: LandingList) => draw(rows.filter((row) => row.list === list));
+	const [popular, independent] = await Promise.all([from('popular'), from('independent')]);
+	return { popular, independent };
 }

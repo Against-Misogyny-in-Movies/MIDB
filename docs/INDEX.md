@@ -47,12 +47,12 @@ Read the sections your task touches.
   - 9–24 Colour (~930)
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~5.9K) ← 1
+  - 37–70 Components (~6.0K) ← 1
   - 71–81 Pages (~2.9K)
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.5K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.8K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
@@ -72,9 +72,9 @@ Read the sections your task touches.
   - 645–655 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
   - 656–669 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
   - 670–681 Shared marker pattern (metric row markers) (~410) ← 5
-  - 682–727 Component library (`src/lib/components/`) (~21.6K)
+  - 682–727 Component library (`src/lib/components/`) (~21.9K)
   - 728–737 Live search (`src/lib/components/search/`) (~590)
-  - 738–751 Server cache (`src/lib/server/cache/`) (~700)
+  - 738–751 Server cache (`src/lib/server/cache/`) (~720)
   - 752–767 TMDB integration (~830)
   - 768–786 Auth flow (Better Auth) (~2.1K)
   - 787–809 Caching policy (~2.1K) ← 9
@@ -96,7 +96,7 @@ STATUS.md, then the live plan section for the active phase.
   - 5–16 Rules (~260)
   - 17–85 Phases (~2.9K)
   - 86–155 Open items (~1.6K) ← 1
-  - 156–213 Standing decisions (~1.5K)
+  - 156–214 Standing decisions (~1.5K)
 
 ## Policies
 

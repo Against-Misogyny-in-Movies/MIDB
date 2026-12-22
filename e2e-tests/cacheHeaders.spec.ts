@@ -20,14 +20,15 @@ test.describe('public responses', () => {
 		}
 	});
 
-	test('the landing page is public: kept by the edge once complete, by nothing before', async ({
+	test('the landing page is kept by nothing, because each load draws its own films', async ({
 		request
 	}) => {
-		// Which of the two depends on the local lists and the sources; `landing-page.spec.ts` covers both.
-		const headers = (await request.get('/')).headers();
-		const complete = headers['cdn-cache-control'] !== undefined;
-		expect(headers['cache-control']).toBe(complete ? 'public, max-age=0' : 'no-store');
-		expect(headers['set-cookie']).toBeUndefined();
+		for (const path of ['/', '/?list=independent', '/__data.json']) {
+			const headers = (await request.get(path)).headers();
+			expect(headers['cache-control'], path).toBe('no-store');
+			expect(headers['cdn-cache-control'], path).toBeUndefined();
+			expect(headers['set-cookie'], path).toBeUndefined();
+		}
 	});
 
 	test('a comment list carries the comment policy and its title tag', async ({ request }) => {
