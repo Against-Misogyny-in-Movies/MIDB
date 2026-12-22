@@ -34,7 +34,7 @@
 <NavProgress />
 
 <div class="shell">
-	<header class:over-hero={overHero}>
+	<header class:over-hero={overHero} class:on-dark={overHero}>
 		<Navbar />
 	</header>
 
@@ -62,12 +62,10 @@
 		box-shadow: var(--shadow-subtle);
 	}
 
-	/* Over the landing's hero the bar is transparent, dark like the hero in both themes, and
-	   scrolls away with it. */
+	/* Over the landing's hero the bar is transparent, dark like the hero in both themes
+	   (`on-dark`, app.css), and scrolls away with it. */
 	header.over-hero {
 		@apply absolute inset-x-0;
-		color-scheme: dark;
-		color: var(--ink);
 		/* The muted ink does not reach 4.5:1 over a bright backdrop. */
 		--ink-muted: color-mix(in oklab, var(--ink) 88%, var(--surface));
 		border-color: transparent;

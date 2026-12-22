@@ -56,6 +56,38 @@ test('the heading, the project summary and an open search field show', async ({ 
 	await expect(search).toBeFocused();
 });
 
+// The hero and the header over it are dark in both themes. The build rewrites `light-dark()`, so
+// only the built site shows whether their tokens follow.
+test('the hero and its header read the same in the light and dark themes', async ({ page }) => {
+	// A fresh load each time, so no colour is read in the middle of its transition.
+	const coloursIn = async (colorScheme: 'light' | 'dark') => {
+		await page.emulateMedia({ colorScheme });
+		await page.goto('/');
+		await expect(page.locator('header .sign-in')).toBeVisible();
+		return page.evaluate(() => {
+			const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+			return {
+				page: style('body').backgroundColor,
+				ground: style('.hero').backgroundColor,
+				heading: style('.hero h1').color,
+				link: style('header .nav-link').color,
+				button: style('header .sign-in').backgroundColor
+			};
+		});
+	};
+	const { page: darkPage, ...dark } = await coloursIn('dark');
+	expect(dark.ground).toBe(darkPage);
+	expect(dark.heading).not.toBe(dark.ground);
+
+	const { page: lightPage, ...light } = await coloursIn('light');
+	expect(lightPage).not.toBe(darkPage);
+	expect(light).toEqual(dark);
+
+	// Light pinned by the reader while the system is dark.
+	await page.evaluate(() => localStorage.setItem('theme', 'light'));
+	expect(await coloursIn('dark')).toEqual({ page: lightPage, ...dark });
+});
+
 test('on a phone the search opens from its icon', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');

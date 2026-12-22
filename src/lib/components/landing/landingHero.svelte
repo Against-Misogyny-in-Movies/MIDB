@@ -42,7 +42,7 @@
 
 <div class="frame">
 	<!-- Dark in both themes, because its text sits on the backdrop's scrim. -->
-	<section class="hero" class:empty={!reel.film} aria-label="Introduction">
+	<section class="hero on-dark" class:empty={!reel.film} aria-label="Introduction">
 		<div class="backdrops" aria-hidden="true">
 			{#each reel.all as film (film.tmdbId)}
 				{#if requested.has(film.tmdbId)}
@@ -108,8 +108,6 @@
 
 	.hero {
 		@apply relative;
-		color-scheme: dark;
-		color: var(--ink);
 		background-color: var(--surface);
 		/* The header lies over the hero's top. */
 		padding-top: 4rem;
