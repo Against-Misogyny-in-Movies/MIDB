@@ -168,12 +168,13 @@ describe('getLandingFilms', () => {
 		}
 	});
 
-	it('keeps a harmful verdict, which no answer could change, without Does the Dog Die', async () => {
+	it('keeps a warning, but not a safe verdict, without Does the Dog Die', async () => {
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(answer([], true));
 		await listed('popular', 0, { um: { rapeOnScreen: true } });
 		await listed('popular', 1, { um: { sexAdultTeen: true } });
+		await listed('popular', 2, { um: {} });
 		const { popular } = (await getLandingFilms()).lists;
-		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'unknown']);
+		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'caution', 'unknown']);
 	});
 
 	it("matches Unconsenting Media on TMDB's title, not the stored one", async () => {

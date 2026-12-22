@@ -38,11 +38,17 @@ export interface LandingFilms {
  * goes on after the response, so the next reader finds its answer in the cache.
  */
 async function dddLookup(imdbId: string | null): Promise<DddLookup> {
-	const lookup = getTriggerTagsLive(imdbId).catch(() => failedDddLookup());
+	const lookup = getTriggerTagsLive(imdbId).catch((err: unknown) => {
+		console.error('[landing] Does the Dog Die lookup failed', err);
+		return failedDddLookup();
+	});
 	waitUntil(lookup);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<DddLookup>((resolve) => {
-		timer = setTimeout(() => resolve(failedDddLookup()), DDD_BUDGET_MS);
+		timer = setTimeout(() => {
+			console.warn('[landing] Does the Dog Die took longer than the page waits');
+			resolve(failedDddLookup());
+		}, DDD_BUDGET_MS);
 	});
 	try {
 		return await Promise.race([lookup, timeout]);
@@ -100,12 +106,13 @@ async function withEntry(row: Row): Promise<RatedRow | null> {
 }
 
 /**
- * The verdict of the film's own page. Without an answer from Does the Dog Die, a verdict it could
- * still raise reads as not enough data, so a film never reads safer here than there.
+ * The verdict of the film's own page. Without an answer from Does the Dog Die, a warning from
+ * Unconsenting Media stands, and "Safer to watch" reads as not enough data: nothing has cleared
+ * the film.
  */
 function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingFilm['safety'] {
 	const scored = scoreSafety(entry, result);
-	const { tier, label } = failed && scored.tier !== 'harmful' ? scoreSafety(null, result) : scored;
+	const { tier, label } = failed && scored.tier === 'safe' ? scoreSafety(null, result) : scored;
 	return { tier, label };
 }
 
