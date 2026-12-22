@@ -99,7 +99,7 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
 - **Source sync:**
   - When the repository moves, update the `if: github.repository == …` guards in `.github/workflows/sync-sources.yml` and `deploy.yml`, and set the secrets and variables there.
   - Without `TMDB_API_TOKEN` the synced films have no TMDB id, so a contributor's local landing page shows its heading and no films.
-  - Run the Sync sources workflow by hand after the deploy that carries `0008_landing_films`: until it has run, the landing page shows its heading and no films. Check the first Independent list against `db/lib/majorStudios.ts`.
+  - Check the first Independent list on the live landing page against `db/lib/majorStudios.ts`.
 - **Comments:**
   - The footer below a populated comment list moves when the list replaces its skeleton (CLS about 0.13–0.15); the reserved box cannot know the list's height.
   - Posting a comment inserts the reader's own row into the list, which moves the content below it.

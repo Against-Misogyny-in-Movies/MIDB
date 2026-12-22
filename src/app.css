@@ -92,10 +92,22 @@
 
 /* ─── Semantic tokens ───
    One definition per token: light-dark() picks the value from the active color-scheme, which
-   follows the system unless app.html's pre-paint script (or the theme toggle) pins data-theme. */
+   follows the system unless app.html's pre-paint script (or the theme toggle) pins data-theme.
+
+   .on-dark is a block that stays dark in both themes (the landing's hero and the header over it).
+   It repeats the tokens because the build rewrites light-dark() for older browsers into a value
+   that is fixed where the token is defined: a color-scheme alone would leave the page's tokens. */
 :root {
 	color-scheme: light dark;
+}
 
+.on-dark {
+	color-scheme: dark;
+	color: var(--ink);
+}
+
+:root,
+.on-dark {
 	--surface: light-dark(#fbfafc, #141217);
 	--surface-raised: light-dark(#ffffff, #1c1a20);
 	--surface-sunken: light-dark(#f2f0f4, #221f27);

@@ -52,13 +52,13 @@ Read the sections your task touches.
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.4K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.5K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
   - 68–336 Directory layout (~13.9K)
     - 327–336 File-organisation conventions (~450)
-  - 337–350 Styling & theming (~1.1K)
+  - 337–350 Styling & theming (~1.2K)
   - 351–363 Copy & voice (~540) ← 1
   - 364–403 Routes (~28.4K)
   - 404–449 User & roles (~4.4K)
@@ -95,7 +95,7 @@ STATUS.md, then the live plan section for the active phase.
 - `docs/phases/STATUS.md` — Phase status (~6.4K tok)
   - 5–16 Rules (~260)
   - 17–85 Phases (~2.9K)
-  - 86–155 Open items (~1.7K) ← 1
+  - 86–155 Open items (~1.6K) ← 1
   - 156–213 Standing decisions (~1.5K)
 
 ## Policies
