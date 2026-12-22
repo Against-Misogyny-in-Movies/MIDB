@@ -53,11 +53,22 @@ describe('filmSentence', () => {
 		});
 	});
 
+	test("without an answer from Does the Dog Die, no concerns are Unconsenting Media's alone", () => {
+		expect(filmSentence(film({ dddSexualViolence: null })).safety).toEqual({
+			text: 'has no Unconsenting Media concerns',
+			tone: 'pos'
+		});
+		const unanswered = { tier: 'unknown', label: 'Not enough data' } as const;
+		expect(filmSentence(film({ dddSexualViolence: null, safety: unanswered })).safety.tone).toBe(
+			'neutral'
+		);
+	});
+
 	test.each([0, null])(
 		'a Does the Dog Die warning is never read as no concerns (UM: %s)',
 		(umConcerns) => {
 			const s = filmSentence(film({ umConcerns, dddSexualViolence: true, safety: harmful }));
-			expect(s.safety).toEqual({ text: 'has sexual violence warnings', tone: 'neg' });
+			expect(s.safety).toEqual({ text: 'has a sexual violence warning', tone: 'neg' });
 			expect(s.joiner).toBe('but');
 		}
 	);

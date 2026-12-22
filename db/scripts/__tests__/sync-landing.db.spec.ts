@@ -35,7 +35,14 @@ const details =
 	async (id: number): Promise<TmdbFilm | null> =>
 		byId[id] === null
 			? null
-			: { backdropPath: `/${id}.jpg`, companies: MAJOR, adult: false, ...byId[id] };
+			: {
+					title: `T${id}`,
+					releaseDate: null,
+					backdropPath: `/${id}.jpg`,
+					companies: MAJOR,
+					adult: false,
+					...byId[id]
+				};
 
 async function stored(list: 'popular' | 'independent') {
 	const rows = await db
@@ -77,6 +84,13 @@ describe('syncLanding', () => {
 			quiet
 		);
 		expect(await stored('popular')).toEqual(['F6']);
+	});
+
+	it("stores TMDB's title and release date, which the film's own page matches on", async () => {
+		await film(1);
+		await syncLanding(db, details({ 1: { title: 'Le T', releaseDate: '2001-02-03' } }), quiet);
+		const [row] = await db.select().from(landingFilms);
+		expect(row).toMatchObject({ title: 'Le T', releaseDate: '2001-02-03', backdropPath: '/1.jpg' });
 	});
 
 	it('stops asking TMDB once both lists are full', async () => {

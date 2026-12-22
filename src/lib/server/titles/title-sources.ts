@@ -2,6 +2,7 @@ import { isHttpError } from '@sveltejs/kit';
 import type { TitleSources } from '#lib/media/types/title-sources.ts';
 import { getMovie, getSeries } from '#lib/server/integrations/tmdb/index.ts';
 import {
+	failedDddLookup,
 	getTriggerTagsForSeries,
 	getTriggerTagsLive,
 	type DddLookup
@@ -40,6 +41,6 @@ async function dddLookup(kind: TitleKind, tmdbId: string): Promise<DddLookup> {
 			: await getTriggerTagsForSeries(await getSeries(tmdbId));
 	} catch (err) {
 		if (isHttpError(err) && err.status === 404) throw err;
-		return { result: { itemId: null, tags: [], isSeries: kind === 'tv' }, failed: true };
+		return failedDddLookup(kind === 'tv');
 	}
 }

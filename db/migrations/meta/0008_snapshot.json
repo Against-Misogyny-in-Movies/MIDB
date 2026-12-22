@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "430068e9-3f63-4f47-839b-500932ed3bcb",
+  "id": "19585d8f-b200-401b-81c8-60960551e107",
   "prevId": "853d5c39-8bef-480e-b123-2aa2817f4112",
   "tables": {
     "account": {
@@ -2686,6 +2686,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "release_date": {
+          "name": "release_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "backdrop_path": {

@@ -3,6 +3,7 @@ import type { Series } from '#lib/media/types/series.ts';
 import type { DddResult, TriggerTag } from '#lib/media/types/ddd.ts';
 import type { UmEntry } from '#lib/media/types/um.ts';
 import { umFlagCount } from './metrics';
+import { settledUmEntry } from './umEntry';
 import {
 	scoreRepresentation,
 	scoreSafety,
@@ -68,8 +69,7 @@ export class TitleView<K extends 'movie' | 'tv'> {
 			void this.media.id; // track
 			return null;
 		});
-		const autoUm = $derived(this.umCandidates.length === 1 ? this.umCandidates[0] : null);
-		this.umData = $derived(data().umEntry ?? autoUm ?? this.selectedUm);
+		this.umData = $derived(settledUmEntry(data().umEntry, this.umCandidates) ?? this.selectedUm);
 		this.hasUmCandidates = $derived(this.umData === null && this.umCandidates.length > 1);
 		this.flagCount = $derived(umFlagCount(this.umData));
 

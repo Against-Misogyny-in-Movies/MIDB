@@ -261,8 +261,8 @@
 				</p>
 				<p>
 					A warning is shown when it has at least one yes vote and at least as many yes votes as no
-					votes. The data is fetched from Does the Dog Die when a title page opens (films by IMDb
-					id, series by title) and cached for one hour.
+					votes. The data is fetched from Does the Dog Die for title pages and for the films on the
+					landing page (films by IMDb id, series by title) and cached for one hour.
 				</p>
 			</MetricArticle>
 

@@ -7,9 +7,13 @@ import type { TriggerTag } from '#lib/media/types/ddd.ts';
 import { clearCache } from '#lib/server/cache/index.ts';
 import { getLandingFilms, REEL_SIZE } from '#lib/server/data/landing-films.ts';
 import { db } from '#lib/server/db.ts';
+import { waitUntilPromises } from '../../../../test/cloudflare-workers.stub.ts';
 import { getTriggerTagsLive, type DddLookup } from '#lib/server/integrations/ddd.ts';
 
-vi.mock('#lib/server/integrations/ddd.ts', () => ({ getTriggerTagsLive: vi.fn() }));
+vi.mock('#lib/server/integrations/ddd.ts', async (original) => ({
+	...(await original<object>()),
+	getTriggerTagsLive: vi.fn()
+}));
 
 type Flags = Record<keyof ReturnType<typeof umFlagColumns>, boolean>;
 const FLAGS = Object.fromEntries(Object.keys(umFlagColumns()).map((k) => [k, false])) as Flags;
@@ -55,9 +59,14 @@ async function listed(
 			.values({ umId: id, cleanName: title, cleanTitleKey: `bound ${id}`, ...FLAGS, ...um });
 		await db.insert(titleUm).values({ titleId: row.id, umId: id });
 	}
-	await db
-		.insert(landingFilms)
-		.values({ list, position, titleId: row.id, backdropPath: `/${id}.jpg` });
+	await db.insert(landingFilms).values({
+		list,
+		position,
+		titleId: row.id,
+		title,
+		releaseDate: '2000-05-01',
+		backdropPath: `/${id}.jpg`
+	});
 	return id;
 }
 
@@ -98,6 +107,17 @@ describe('getLandingFilms', () => {
 		});
 	});
 
+	it('is complete, with no Does the Dog Die finding, for a film it has no page for', async () => {
+		vi.mocked(getTriggerTagsLive).mockResolvedValue({
+			result: { itemId: null, tags: [], isSeries: false },
+			failed: false
+		});
+		await listed('popular', 0, { um: {} });
+		const { lists, complete } = await getLandingFilms();
+		expect(complete).toBe(true);
+		expect(lists.popular[0].dddSexualViolence).toBeNull();
+	});
+
 	it('shows REEL_SIZE films and asks Does the Dog Die about no other', async () => {
 		for (let i = 0; i < REEL_SIZE + 2; i++) await listed('popular', i);
 		expect((await getLandingFilms()).lists.popular).toHaveLength(REEL_SIZE);
@@ -131,7 +151,10 @@ describe('getLandingFilms', () => {
 		await listed('popular', 0, { um: {} });
 		const { lists, complete } = await getLandingFilms();
 		expect(complete).toBe(false);
-		expect(lists.popular[0].safety.tier).toBe('safe');
+		expect(lists.popular[0]).toMatchObject({
+			dddSexualViolence: null,
+			safety: { tier: 'unknown', label: 'Not enough data' }
+		});
 
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
 		expect((await getLandingFilms()).complete).toBe(false);
@@ -145,12 +168,32 @@ describe('getLandingFilms', () => {
 		}
 	});
 
-	it('does not wait for a slow Does the Dog Die', async () => {
+	it('keeps a harmful verdict, which no answer could change, without Does the Dog Die', async () => {
+		vi.mocked(getTriggerTagsLive).mockResolvedValue(answer([], true));
+		await listed('popular', 0, { um: { rapeOnScreen: true } });
+		await listed('popular', 1, { um: { sexAdultTeen: true } });
+		const { popular } = (await getLandingFilms()).lists;
+		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'unknown']);
+	});
+
+	it("matches Unconsenting Media on TMDB's title, not the stored one", async () => {
+		await db
+			.insert(umSource)
+			.values({ umId: 9100, cleanName: 'x', cleanTitleKey: 'tmdb name', year: 2000, ...FLAGS });
+		await listed('popular', 0, { title: 'Other name' });
+		await db.update(landingFilms).set({ title: 'TMDB Name' });
+		const [film] = (await getLandingFilms()).lists.popular;
+		expect(film).toMatchObject({ title: 'TMDB Name', umConcerns: 0 });
+	});
+
+	it('does not wait for a slow Does the Dog Die, whose lookup goes on after the response', async () => {
+		waitUntilPromises.length = 0;
 		vi.mocked(getTriggerTagsLive).mockReturnValue(new Promise(() => {}));
 		await listed('popular', 0);
 		const { lists, complete } = await getLandingFilms();
 		expect(lists.popular).toHaveLength(1);
 		expect(complete).toBe(false);
+		expect(waitUntilPromises.length).toBeGreaterThan(0);
 	});
 
 	it('is empty and incomplete before the first sync', async () => {

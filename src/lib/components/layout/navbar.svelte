@@ -15,15 +15,17 @@
 
 	// The landing page has no other search field, so there the bar keeps it open.
 	const openSearch = $derived(page.url.pathname === '/');
+	/** Below 768px the open search field takes the whole bar. */
+	let searching = $state(false);
 	const canModerate = $derived(
 		session.user?.role === 'moderator' || session.user?.role === 'administrator'
 	);
 </script>
 
-<nav>
+<nav class:searching>
 	<a href="/" class="logo">MIDB</a>
 	<div class="actions">
-		<NavbarSearch prominent={openSearch} />
+		<NavbarSearch prominent={openSearch} bind:expanded={searching} />
 		<a href="/resources" class="nav-link wide-only">Methodology</a>
 		<ThemeToggle />
 		<!-- SSR is user-agnostic (CDN-cached), so this slot renders empty and resolves on the
@@ -97,7 +99,7 @@
 	   signed-in, so the client-side session resolving never shifts the bar. The username
 	   truncates to fit. Signing out lives on the profile page and in the mobile menu. */
 	.auth-slot {
-		@apply flex items-center justify-end gap-md shrink-0 overflow-hidden;
+		@apply flex items-center justify-end gap-md shrink-0;
 		width: 8rem;
 		height: 2rem;
 	}
@@ -136,6 +138,11 @@
 
 	/* Below md the menu carries these links. */
 	@media (max-width: 767px) {
+		.searching .logo,
+		.searching .actions > :global(:not(.search)) {
+			display: none;
+		}
+
 		.wide-only {
 			display: none;
 		}
@@ -147,6 +154,14 @@
 
 		.username {
 			display: none;
+		}
+	}
+
+	/* A 44px touch target. */
+	@media (pointer: coarse) {
+		.sign-in,
+		.auth-slot {
+			height: 2.75rem;
 		}
 	}
 </style>

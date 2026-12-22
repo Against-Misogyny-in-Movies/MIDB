@@ -8,6 +8,8 @@ const read = (body: unknown, status?: number) => {
 };
 const FILM = {
 	id: 603,
+	title: 'Heat',
+	release_date: '1995-12-15',
 	adult: false,
 	backdrop_path: '/a_B-1.jpg',
 	production_companies: [{ id: 41077, name: 'A24', logo_path: null }]
@@ -16,7 +18,13 @@ const FILM = {
 describe('readTmdbFilm', () => {
 	it('reads the backdrop and the company names, with the token', async () => {
 		const { fetchImpl, film } = read(FILM);
-		expect(await film).toEqual({ backdropPath: '/a_B-1.jpg', companies: ['A24'], adult: false });
+		expect(await film).toEqual({
+			title: 'Heat',
+			releaseDate: '1995-12-15',
+			backdropPath: '/a_B-1.jpg',
+			companies: ['A24'],
+			adult: false
+		});
 		const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
 		expect(url).toMatch(/\/3\/movie\/603$/);
 		expect(init.headers).toMatchObject({ Authorization: 'Bearer secret' });
@@ -27,6 +35,10 @@ describe('readTmdbFilm', () => {
 		expect(await read({ ...FILM, backdrop_path: '/../x.jpg' }).film).toMatchObject({
 			backdropPath: null
 		});
+	});
+
+	it('has no release date when TMDB sends an empty one', async () => {
+		expect(await read({ ...FILM, release_date: '' }).film).toMatchObject({ releaseDate: null });
 	});
 
 	it('is null for an id TMDB no longer has', async () => {

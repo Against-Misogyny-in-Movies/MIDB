@@ -8,17 +8,19 @@
 	interface Props {
 		/** From 768px the field is always open (the landing page); below, it folds to the icon. */
 		prominent?: boolean;
+		/** Whether the reader opened the field; the bar makes room for it below 768px. */
+		expanded?: boolean;
 	}
 
-	let { prominent = false }: Props = $props();
+	// Non-intrusive by default: show only the search icon until the user opens it.
+	let { prominent = false, expanded = $bindable(false) }: Props = $props();
 
 	const search = new MovieSearchState();
 	const listboxId = $props.id();
 
 	let root = $state<HTMLElement | null>(null);
 	let input = $state<HTMLInputElement | null>(null);
-	// Non-intrusive by default: show only the search icon until the user opens it.
-	let expanded = $state(false);
+	let trigger = $state<HTMLButtonElement | null>(null);
 
 	$effect(() => search.connect());
 
@@ -51,14 +53,28 @@
 		if (!search.query.trim()) expanded = false;
 	}
 
+	/** Folds the field and gives the focus back to the icon, so it does not fall to the page. */
+	async function fold() {
+		search.reset();
+		expanded = false;
+		await tick();
+		trigger?.focus();
+	}
+
 	function onKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape') {
-			// First Escape closes the panel; collapse the field too if empty.
-			collapse();
+			// The first Escape closes the panel; an empty field folds too.
+			if (expanded && !search.query.trim()) void fold();
+			else collapse();
 		}
 		// Enter with no highlighted row opens the first result.
 		if (event.key === 'Enter' && search.activeIndex < 0) search.submit();
 		else search.handleKeydown(event);
+	}
+
+	/** Tab out of the search closes it. A press on the page has no `relatedTarget`; the window handles it. */
+	function onFocusOut(event: FocusEvent) {
+		if (event.relatedTarget instanceof Node && !root?.contains(event.relatedTarget)) collapse();
 	}
 
 	function onWindowPointerDown(event: PointerEvent) {
@@ -70,7 +86,13 @@
 
 <svelte:window onpointerdown={onWindowPointerDown} />
 
-<div class="root" class:is-expanded={expanded} class:prominent bind:this={root}>
+<div
+	class="root search"
+	class:is-expanded={expanded}
+	class:prominent
+	bind:this={root}
+	onfocusout={onFocusOut}
+>
 	{#if expanded || prominent}
 		<div class="field">
 			<i class="ri-search-line lead" aria-hidden="true"></i>
@@ -95,6 +117,11 @@
 			{#if search.loading || search.navigatingTo}
 				<i class="ri-loader-4-line spinner" aria-hidden="true"></i>
 			{/if}
+			{#if expanded}
+				<button type="button" class="close" onclick={fold} aria-label="Close search">
+					<i class="ri-close-line" aria-hidden="true"></i>
+				</button>
+			{/if}
 		</div>
 
 		{#if search.isOpen}
@@ -110,7 +137,7 @@
 		{/if}
 	{/if}
 	{#if !expanded}
-		<button class="trigger" onclick={open} aria-label="Search" title="Search">
+		<button bind:this={trigger} class="trigger" onclick={open} aria-label="Search" title="Search">
 			<i class="ri-search-line" aria-hidden="true"></i>
 		</button>
 	{/if}
@@ -134,18 +161,23 @@
 		right: 0;
 	}
 
-	/* Below md the theme toggle and menu sit right of the field, so `.root`'s right edge is
-	   mid-bar and a 22rem panel anchored there overhangs the viewport's left edge. Pin it to the
-	   viewport padding instead (the bar is `px-md`). The bar is sticky at the top, so a fixed `top`
-	   just below its 4rem height tracks the field. */
+	/* Below 768px the open field takes the whole bar (`navbar.svelte` hides the rest), and the
+	   results run its full width under it. */
 	@media (max-width: 767px) {
+		.root.is-expanded {
+			max-width: none;
+		}
+
 		.root.is-expanded :global(.panel) {
-			position: fixed;
-			top: 4rem;
-			left: var(--spacing-md);
-			right: var(--spacing-md);
-			width: auto;
-			margin-top: 0;
+			left: 0;
+			width: 100%;
+		}
+	}
+
+	/* From 768px a press outside folds the field, and the bar keeps its other controls. */
+	@media (min-width: 768px) {
+		.close {
+			display: none;
 		}
 	}
 
@@ -176,6 +208,14 @@
 		transition: color 0.15s ease;
 	}
 
+	.close {
+		@apply flex items-center justify-center shrink-0 text-ink-muted bg-transparent border-0 p-0 cursor-pointer text-lg;
+		width: 2.25rem;
+		height: 100%;
+		margin-right: calc(-1 * var(--spacing-sm));
+	}
+
+	.close:hover,
 	.trigger:hover {
 		@apply text-ink;
 	}
@@ -217,6 +257,24 @@
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);
+		}
+	}
+
+	/* A 44px touch target; the negative margin keeps the icon where it sits in the bar. */
+	@media (pointer: coarse) {
+		.trigger {
+			@apply items-center justify-center;
+			width: 2.75rem;
+			height: 2.75rem;
+			margin-inline: calc((1.125rem - 2.75rem) / 2);
+		}
+
+		.field {
+			height: 2.75rem;
+		}
+
+		.close {
+			width: 2.75rem;
 		}
 	}
 

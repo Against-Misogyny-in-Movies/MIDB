@@ -50,6 +50,11 @@ export class FilmReelState {
 		return this.films[(this.index + 1) % this.films.length];
 	}
 
+	/** Only a mouse pauses by hovering: a touch has no moment of leaving. */
+	hover(event: PointerEvent) {
+		this.hovering = event.type === 'pointerenter' && event.pointerType === 'mouse';
+	}
+
 	/** Only focus the keyboard put there pauses: a button clicked with the mouse keeps its focus. */
 	focusIn(event: FocusEvent) {
 		this.focused = event.target instanceof Element && event.target.matches(':focus-visible');

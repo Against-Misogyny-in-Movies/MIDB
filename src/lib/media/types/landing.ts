@@ -8,7 +8,7 @@ export interface CatalogueCounts {
 
 /** One film of the landing page's lists (see `#lib/server/data/landing-films.ts`). */
 export interface LandingFilm {
-	/** As stored, normally reading order ("The Matrix"); render with `displayTitle`, which also reorders "Matrix, The". */
+	/** TMDB's title, as on the film's page. */
 	title: string;
 	tmdbId: number;
 	/** TMDB's `backdrop_path` (`/abc.jpg`). */
@@ -17,9 +17,12 @@ export interface LandingFilm {
 	bechdelRating: number | null;
 	/** Null without an Unconsenting Media entry. */
 	umConcerns: number | null;
-	/** Whether Does the Dog Die has a sexual violence warning, by the rule that raises the verdict. */
-	dddSexualViolence: boolean;
-	/** The content safety verdict of the film's own page. */
+	/**
+	 * Whether Does the Dog Die has a sexual violence warning, by the rule that raises the verdict.
+	 * Null when it did not answer or has no page for the film.
+	 */
+	dddSexualViolence: boolean | null;
+	/** The content safety verdict of the film's own page; `unknown` while it could still get worse. */
 	safety: { tier: SafetyTier; label: string };
 }
 

@@ -3,20 +3,20 @@ import { removeLandingFilms, seedLandingFilm } from './support/db.ts';
 
 test.describe('with films', () => {
 	const FILMS = [
-		{ list: 'popular', position: 0, tmdbId: 920001, title: 'Landing One' },
-		{ list: 'popular', position: 1, tmdbId: 920002, title: 'Landing Two' },
-		{ list: 'independent', position: 0, tmdbId: 920003, title: 'Landing Three' }
+		{ list: 'popular', position: -2, tmdbId: 920001, title: 'Landing One' },
+		{ list: 'popular', position: -1, tmdbId: 920002, title: 'Landing Two' },
+		{ list: 'independent', position: -1, tmdbId: 920003, title: 'Landing Three' }
 	] as const;
 
 	test.beforeAll(() => FILMS.forEach(seedLandingFilm));
-	test.afterAll(removeLandingFilms);
+	test.afterAll(() => removeLandingFilms(FILMS.map((film) => film.tmdbId)));
 
 	test('the reel changes the finding, which links to the film', async ({ page }) => {
 		// An empty answer is cached for a minute, so the films may take that long to show.
 		test.setTimeout(100_000);
 		await expect(async () => {
 			await page.goto('/');
-			await expect(page.getByRole('switch', { name: 'Rotate films' })).toBeVisible({
+			await expect(page.getByRole('button', { name: /^Landing Two/ })).toBeVisible({
 				timeout: 2000
 			});
 		}).toPass({ timeout: 90_000, intervals: [5000] });

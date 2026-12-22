@@ -8,6 +8,7 @@ const MAJOR_STUDIOS = [
 	// Disney
 	'walt disney',
 	'disney',
+	'disneytoon',
 	'pixar',
 	'marvel studios',
 	'marvel entertainment',
@@ -18,22 +19,29 @@ const MAJOR_STUDIOS = [
 	'searchlight pictures',
 	'fox searchlight',
 	'fox 2000',
+	'fox atomic',
 	'blue sky studios',
 	'touchstone pictures',
 	'hollywood pictures',
 	// Warner Bros. Discovery
 	'warner bros',
 	'warner animation',
+	'warner independent pictures',
 	'new line cinema',
+	'new line productions',
 	'castle rock entertainment',
 	'dc studios',
 	'dc films',
 	'dc entertainment',
 	'hbo',
 	// Universal
-	'universal',
+	'universal pictures',
+	'universal studios',
+	'universal international',
+	'universal animation studios',
+	'universal 1440 entertainment',
 	'focus features',
-	'illumination',
+	'illumination entertainment',
 	'working title films',
 	'dreamworks',
 	'amblin',
@@ -42,8 +50,10 @@ const MAJOR_STUDIOS = [
 	'nickelodeon',
 	'skydance',
 	'miramax',
+	'dimension films',
 	// Sony
 	'columbia pictures',
+	'columbia tristar',
 	'sony pictures',
 	'tristar',
 	'screen gems',
@@ -74,13 +84,15 @@ const MAJOR_STUDIOS = [
 	// South Korea
 	'cj entertainment',
 	'cj enm',
-	'lotte',
+	'lotte entertainment',
+	'lotte cultureworks',
 	'showbox',
 	// China
 	'china film',
 	'huayi brothers',
 	'bona film',
-	'wanda',
+	'wanda pictures',
+	'wanda media',
 	'tencent pictures',
 	'alibaba pictures',
 	'beijing enlight',
@@ -97,20 +109,25 @@ const MAJOR_STUDIOS = [
 	'constantin film'
 ];
 
-/** Lower case, accents dropped, every run of other characters one space: "Metro-Goldwyn-Mayer" → "metro goldwyn mayer". */
+/** Studios whose whole name is one common word: other companies' names start with it. */
+const MAJOR_STUDIO_NAMES = new Set(['illumination', 'universal']);
+
+/** Lower case, accents dropped, every run of other characters one space, no leading "the": "The Walt Disney Company" → "walt disney company". */
 function normalizeCompany(name: string): string {
 	return name
 		.normalize('NFD')
 		.replace(/\p{M}/gu, '')
 		.toLowerCase()
 		.replace(/[^\p{L}\p{N}]+/gu, ' ')
-		.trim();
+		.trim()
+		.replace(/^the /, '');
 }
 
-/** Whether any of a film's production companies is a major studio (`MAJOR_STUDIOS`). */
+/** Whether any of a film's production companies is a major studio (`MAJOR_STUDIOS`, `MAJOR_STUDIO_NAMES`). */
 export function hasMajorStudio(companies: readonly string[]): boolean {
 	return companies.some((company) => {
 		const name = normalizeCompany(company);
+		if (MAJOR_STUDIO_NAMES.has(name)) return true;
 		return MAJOR_STUDIOS.some((studio) => name === studio || name.startsWith(`${studio} `));
 	});
 }

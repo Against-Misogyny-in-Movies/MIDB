@@ -74,7 +74,10 @@ export function removeSeededComments(prefix: string): void {
 	d1(`DELETE FROM comments WHERE id LIKE '${prefix.replace(/'/g, "''")}%'`);
 }
 
-/** Inserts a film with a Bechdel Test rating at a place in one of the landing page's lists. */
+/**
+ * Inserts a film with a Bechdel Test rating into one of the landing page's lists. A negative
+ * position puts it ahead of the films a local sync picked, and replaces none of them.
+ */
 export function seedLandingFilm(film: {
 	list: 'popular' | 'independent';
 	position: number;
@@ -91,7 +94,10 @@ export function seedLandingFilm(film: {
 	);
 }
 
-/** Empties the landing page's lists. */
-export function removeLandingFilms(): void {
-	d1('DELETE FROM landing_films');
+/** Takes seeded films off the landing page's lists. */
+export function removeLandingFilms(tmdbIds: number[]): void {
+	d1(
+		`DELETE FROM landing_films WHERE title_id IN
+		 (SELECT id FROM titles WHERE kind = 'movie' AND tmdb_id IN (${tmdbIds.join(', ')}))`
+	);
 }

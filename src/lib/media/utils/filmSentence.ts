@@ -27,8 +27,12 @@ function safetyClause({ umConcerns, dddSexualViolence, safety }: LandingFilm): S
 			tone: safetyTierTone(safety.tier)
 		};
 	}
-	if (dddSexualViolence) return { text: 'has sexual violence warnings', tone: 'neg' };
+	if (dddSexualViolence) return { text: 'has a sexual violence warning', tone: 'neg' };
 	if (umConcerns === null) return { text: 'has no Unconsenting Media entry', tone: 'neutral' };
+	// Only one source looked: the sentence names it.
+	if (dddSexualViolence === null) {
+		return { text: 'has no Unconsenting Media concerns', tone: safetyTierTone(safety.tier) };
+	}
 	return { text: 'has no sexual violence concerns', tone: 'pos' };
 }
 

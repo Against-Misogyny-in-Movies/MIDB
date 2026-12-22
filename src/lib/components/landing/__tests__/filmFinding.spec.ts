@@ -69,11 +69,14 @@ describe('filmFinding', () => {
 		expect(screen.queryByRole('button', { name: /^One/ })).toBeNull();
 	});
 
-	it('holds while the pointer is on the films', async () => {
+	it('holds while a mouse, not a touch, is on the films', async () => {
 		render(FilmFinding, { lists });
-		await fireEvent.mouseEnter(document.querySelector('.strip')!);
+		const strip = document.querySelector('.strip')!;
+		await fireEvent.pointerEnter(strip, { pointerType: 'touch' });
+		expect(progress().classList).not.toContain('paused');
+		await fireEvent.pointerEnter(strip, { pointerType: 'mouse' });
 		expect(progress().classList).toContain('paused');
-		await fireEvent.mouseLeave(document.querySelector('.strip')!);
+		await fireEvent.pointerLeave(strip, { pointerType: 'mouse' });
 		expect(progress().classList).not.toContain('paused');
 	});
 

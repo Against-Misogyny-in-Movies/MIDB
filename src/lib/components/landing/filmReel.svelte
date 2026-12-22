@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { LandingList } from '#lib/media/types/landing.ts';
-	import { displayTitle } from '#lib/media/utils/format.ts';
 	import { tmdbImageUrl } from '#lib/media/utils/tmdbImage.ts';
 	import { safetyTierTone } from '#lib/media/utils/tones.ts';
 	import type { FilmReelState } from './filmReel.svelte.js';
@@ -9,20 +8,29 @@
 		reel: FilmReelState;
 		rotating: boolean;
 		reducedMotion: boolean;
-		/** Seconds each film stays before the next. */
-		seconds?: number;
 	}
 
-	let { reel, rotating, reducedMotion, seconds = 7 }: Props = $props();
+	let { reel, rotating, reducedMotion }: Props = $props();
 
+	/** How long each film stays before the next. */
+	const SECONDS = 7;
 	const LABELS: Record<LandingList, string> = {
 		popular: 'Popular',
 		independent: 'Independent'
 	};
 	// What each list holds; `db/scripts/sync/sync-landing.ts` picks the films.
 	const NOTES: Record<LandingList, string> = {
-		popular: 'The rated films most popular on TMDB.',
-		independent: "Popular rated films with no major studio among TMDB's production companies."
+		popular: 'Films with a Bechdel Test rating or an Unconsenting Media entry, by TMDB popularity.',
+		independent:
+			'The next films by TMDB popularity with no major studio among their production companies.'
+	};
+
+	// A still that fails to load leaves its plain plate, not the browser's broken-image icon. The
+	// listener is attached, because the content security policy blocks an inline `onerror`.
+	const hideBroken = (img: HTMLImageElement) => {
+		const hide = () => (img.style.visibility = 'hidden');
+		if (img.complete && img.naturalWidth === 0) return void hide();
+		img.addEventListener('error', hide);
 	};
 
 	let strip = $state<HTMLElement | null>(null);
@@ -45,7 +53,7 @@
 
 <section
 	class="reel"
-	style="--seconds: {seconds}s"
+	style="--seconds: {SECONDS}s"
 	aria-label="Films"
 	onfocusin={(event) => reel.focusIn(event)}
 	onfocusout={() => (reel.focused = false)}
@@ -77,8 +85,8 @@
 	<ul
 		class="strip"
 		bind:this={strip}
-		onmouseenter={() => (reel.hovering = true)}
-		onmouseleave={() => (reel.hovering = false)}
+		onpointerenter={(event) => reel.hover(event)}
+		onpointerleave={(event) => reel.hover(event)}
 	>
 		{#each reel.films as film, i (film.tmdbId)}
 			<li>
@@ -100,6 +108,7 @@
 							width="780"
 							height="439"
 							decoding="async"
+							{@attach hideBroken}
 						/>
 						{#if i === reel.index}
 							<!-- The timer: when the bar has filled, the next film shows. -->
@@ -112,7 +121,7 @@
 							></span>
 						{/if}
 					</span>
-					<span class="name">{displayTitle(film.title)}</span>
+					<span class="name">{film.title}</span>
 					<span class="verdict tone-{safetyTierTone(film.safety.tier)}">{film.safety.label}</span>
 				</button>
 			</li>

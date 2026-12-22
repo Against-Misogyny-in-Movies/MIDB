@@ -147,7 +147,7 @@ export class MovieSearchState {
 		}
 	}
 
-	/** The search button and Enter with no highlighted row: open the highlighted or first result. */
+	/** Enter: open the highlighted result, else the first. */
 	submit() {
 		const item = this.results[this.activeIndex] ?? this.results[0];
 		if (item) this.select(item);

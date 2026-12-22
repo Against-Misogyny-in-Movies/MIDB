@@ -1,3 +1,4 @@
+import { waitUntil } from 'cloudflare:workers';
 import { asc, eq } from 'drizzle-orm';
 import { landingFilms } from '#db/schema/landing.ts';
 import { titleBechdel, titleUm, umSource } from '#db/schema/sources.ts';
@@ -5,10 +6,15 @@ import { titles } from '#db/schema/titles.ts';
 import type { LandingFilm, LandingLists } from '#lib/media/types/landing.ts';
 import type { UmEntry } from '#lib/media/types/um.ts';
 import { umFlagCount } from '#lib/media/utils/metrics.ts';
+import { settledUmEntry } from '#lib/media/utils/umEntry.ts';
 import { hasSexualViolenceWarning, scoreSafety } from '#lib/media/utils/verdict.ts';
 import { getCached } from '#lib/server/cache/index.ts';
 import { db } from '#lib/server/db.ts';
-import { getTriggerTagsLive, type DddLookup } from '#lib/server/integrations/ddd.ts';
+import {
+	failedDddLookup,
+	getTriggerTagsLive,
+	type DddLookup
+} from '#lib/server/integrations/ddd.ts';
 import { toUmEntry } from './sources.ts';
 import { getUnconsentingCandidates } from './um-candidates.ts';
 
@@ -19,7 +25,7 @@ const TTL_MS = 60 * 60 * 1000;
 /** An empty or incomplete answer is kept briefly, so the page fills in soon after. */
 const INCOMPLETE_TTL_MS = 60 * 1000;
 /** How long the page waits for Does the Dog Die before it renders without it. */
-const DDD_BUDGET_MS = 2500;
+const DDD_BUDGET_MS = 1000;
 
 export interface LandingFilms {
 	lists: LandingLists;
@@ -27,16 +33,19 @@ export interface LandingFilms {
 	complete: boolean;
 }
 
-const NO_ANSWER: DddLookup = { result: { itemId: null, tags: [], isSeries: false }, failed: true };
-
-/** The film's Does the Dog Die answer; an error or a slow answer counts as failed, as on its title page. */
+/**
+ * The film's Does the Dog Die answer; an error or a slow answer counts as failed. A slow lookup
+ * goes on after the response, so the next reader finds its answer in the cache.
+ */
 async function dddLookup(imdbId: string | null): Promise<DddLookup> {
+	const lookup = getTriggerTagsLive(imdbId).catch(() => failedDddLookup());
+	waitUntil(lookup);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<DddLookup>((resolve) => {
-		timer = setTimeout(() => resolve(NO_ANSWER), DDD_BUDGET_MS);
+		timer = setTimeout(() => resolve(failedDddLookup()), DDD_BUDGET_MS);
 	});
 	try {
-		return await Promise.race([getTriggerTagsLive(imdbId).catch(() => NO_ANSWER), timeout]);
+		return await Promise.race([lookup, timeout]);
 	} finally {
 		clearTimeout(timer);
 	}
@@ -47,8 +56,8 @@ async function readRows() {
 		.select({
 			list: landingFilms.list,
 			backdropPath: landingFilms.backdropPath,
-			title: titles.title,
-			year: titles.year,
+			title: landingFilms.title,
+			releaseDate: landingFilms.releaseDate,
 			tmdbId: titles.tmdbId,
 			imdbId: titles.imdbId,
 			rating: titleBechdel.rating,
@@ -70,29 +79,40 @@ interface RatedRow extends Row {
 }
 
 /**
- * A row with its Unconsenting Media entry, by the title page's rule (`TitleView`): the bound
- * entry, else a lone candidate. Null when the film has no page, no rating, or several candidates
- * (its title page then asks the reader which one is right).
+ * A row with its Unconsenting Media entry, by the title page's rule (`settledUmEntry`). Null when
+ * the film has no page, no rating, or several candidates (its title page then asks the reader
+ * which one is right).
  */
 async function withEntry(row: Row): Promise<RatedRow | null> {
 	const { tmdbId } = row;
 	if (tmdbId === null) return null;
 	const candidates = row.um
-		? [toUmEntry(row.um)]
+		? []
 		: await getUnconsentingCandidates({
 				title: row.title,
 				imdbId: row.imdbId,
 				tmdbId: String(tmdbId),
-				releaseDate: row.year === null ? '' : String(row.year)
+				releaseDate: row.releaseDate ?? ''
 			});
-	if (candidates.length > 1 || (candidates.length === 0 && row.rating === null)) return null;
-	return { ...row, tmdbId, entry: candidates[0] ?? null };
+	const entry = settledUmEntry(row.um && toUmEntry(row.um), candidates);
+	if (entry === null && (candidates.length > 1 || row.rating === null)) return null;
+	return { ...row, tmdbId, entry };
 }
 
-/** The film as the page shows it: the entry and Does the Dog Die, scored as on its title page. */
+/**
+ * The verdict of the film's own page. Without an answer from Does the Dog Die, a verdict it could
+ * still raise reads as not enough data, so a film never reads safer here than there.
+ */
+function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingFilm['safety'] {
+	const scored = scoreSafety(entry, result);
+	const { tier, label } = failed && scored.tier !== 'harmful' ? scoreSafety(null, result) : scored;
+	return { tier, label };
+}
+
+/** The film as the page shows it, and whether Does the Dog Die failed to answer for it. */
 async function toLandingFilm(row: RatedRow): Promise<{ film: LandingFilm; failed: boolean }> {
-	const { result: ddd, failed } = await dddLookup(row.imdbId);
-	const { tier, label } = scoreSafety(row.entry, ddd);
+	const lookup = await dddLookup(row.imdbId);
+	const { result: ddd, failed } = lookup;
 	return {
 		failed,
 		film: {
@@ -101,8 +121,8 @@ async function toLandingFilm(row: RatedRow): Promise<{ film: LandingFilm; failed
 			backdropPath: row.backdropPath,
 			bechdelRating: row.rating,
 			umConcerns: row.entry ? umFlagCount(row.entry) : null,
-			dddSexualViolence: hasSexualViolenceWarning(ddd),
-			safety: { tier, label }
+			dddSexualViolence: failed || ddd.itemId === null ? null : hasSexualViolenceWarning(ddd),
+			safety: verdict(row.entry, lookup)
 		}
 	};
 }

@@ -1,8 +1,12 @@
 import { z } from 'zod';
+import { TMDB_IMAGE_FILE } from '../../../lib/tmdbImageFile.ts';
 import { tmdbGet, type TmdbGetOptions } from './tmdb-api.ts';
 
 /** What the landing lists need of a film's TMDB details. */
 export interface TmdbFilm {
+	title: string;
+	/** `YYYY-MM-DD`, or null when TMDB has none. */
+	releaseDate: string | null;
 	/** TMDB's `backdrop_path` (`/abc.jpg`), or null when the film has no backdrop. */
 	backdropPath: string | null;
 	/** Names of the production companies TMDB lists. */
@@ -11,10 +15,12 @@ export interface TmdbFilm {
 }
 
 const filmSchema = z.object({
-	// The shape the image route serves (`TMDB_IMAGE_FILE`), so a stored path always loads.
+	title: z.string().min(1),
+	release_date: z.string().nullish(),
+	// Only a file the image route serves, so a stored path always loads.
 	backdrop_path: z
 		.string()
-		.regex(/^\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/)
+		.refine((path) => path.startsWith('/') && TMDB_IMAGE_FILE.test(path.slice(1)))
 		.nullable()
 		.catch(null),
 	production_companies: z.array(z.object({ name: z.string() })),
@@ -34,6 +40,8 @@ export async function readTmdbFilm(
 		throw new Error(`TMDB's answer for film ${tmdbId} is not a film.`, { cause: parsed.error });
 	}
 	return {
+		title: parsed.data.title,
+		releaseDate: parsed.data.release_date || null,
 		backdropPath: parsed.data.backdrop_path,
 		companies: parsed.data.production_companies.map((c) => c.name),
 		adult: parsed.data.adult

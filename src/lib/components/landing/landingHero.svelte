@@ -3,7 +3,6 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import { filmSentence } from '#lib/media/utils/filmSentence.ts';
-	import { displayTitle } from '#lib/media/utils/format.ts';
 	import { tmdbImageUrl } from '#lib/media/utils/tmdbImage.ts';
 	import type { FilmReelState } from './filmReel.svelte.js';
 
@@ -15,37 +14,28 @@
 
 	let { reel, rotating }: Props = $props();
 
-	const sentences = $derived(
-		reel.all.map((film) => ({
-			film,
-			title: displayTitle(film.title),
-			sentence: filmSentence(film)
-		}))
-	);
+	const sentences = $derived(reel.all.map((film) => ({ film, sentence: filmSentence(film) })));
 
 	// A backdrop is requested once its film is shown or about to be, and fades in when it has
-	// loaded: until then the one before it stays. The server renders the first film's.
+	// loaded. Until then, or when it fails, the film shows on the plain dark ground: another
+	// film's picture would put the finding on the wrong film. The server renders the first one.
 	const first = untrack(() => reel.film?.tmdbId);
 	const requested = new SvelteSet<number>(first === undefined ? [] : [first]);
 	const loaded = new SvelteSet<number>(requested);
-	let settled = $state(first);
 	const active = $derived(reel.film?.tmdbId);
-	const shown = $derived(active !== undefined && loaded.has(active) ? active : settled);
 
 	// Listeners are attached here, not as `onload` attributes: Svelte renders those into the HTML
-	// as inline handlers, which the content security policy blocks. A backdrop that fails to load
-	// counts too, so its film shows on the plain dark ground instead of another film's picture.
+	// as inline handlers, which the content security policy blocks.
 	const whenLoaded = (id: number) => (img: HTMLImageElement) => {
-		const done = () => loaded.add(id);
-		if (img.complete) return void done();
-		img.addEventListener('load', done);
-		img.addEventListener('error', done);
+		const failed = () => loaded.delete(id);
+		if (img.complete) return void (img.naturalWidth > 0 ? loaded.add(id) : failed());
+		img.addEventListener('load', () => loaded.add(id));
+		img.addEventListener('error', failed);
 	};
 
 	$effect(() => {
 		if (active === undefined) return;
 		requested.add(active);
-		if (loaded.has(active)) settled = active;
 		if (rotating && reel.following) requested.add(reel.following.tmdbId);
 	});
 </script>
@@ -56,7 +46,7 @@
 		{#each reel.all as film (film.tmdbId)}
 			{#if requested.has(film.tmdbId)}
 				<img
-					class:shown={film.tmdbId === shown}
+					class:shown={film.tmdbId === active && loaded.has(film.tmdbId)}
 					src={tmdbImageUrl('w1280', film.backdropPath)}
 					alt=""
 					width="1280"
@@ -79,14 +69,14 @@
 				aria-label="Film shown"
 				aria-live={reel.picked ? 'polite' : 'off'}
 				data-testid="hero-headline"
-				onmouseenter={() => (reel.hovering = true)}
-				onmouseleave={() => (reel.hovering = false)}
+				onpointerenter={(event) => reel.hover(event)}
+				onpointerleave={(event) => reel.hover(event)}
 				onfocusin={(event) => reel.focusIn(event)}
 				onfocusout={() => (reel.focused = false)}
 			>
-				{#each sentences as { film, title, sentence } (film.tmdbId)}
+				{#each sentences as { film, sentence } (film.tmdbId)}
 					<p class:active={film.tmdbId === active} inert={film.tmdbId !== active}>
-						<a href={resolve('/movie/[movieId]', { movieId: String(film.tmdbId) })}>{title}</a>
+						<a href={resolve('/movie/[movieId]', { movieId: String(film.tmdbId) })}>{film.title}</a>
 						<mark class="highlight tone-{sentence.safety.tone}">{sentence.safety.text}</mark>
 						{sentence.joiner}
 						<mark class="highlight tone-{sentence.bechdel.tone}">{sentence.bechdel.text}</mark>.
@@ -113,20 +103,33 @@
 		padding-top: 4rem;
 	}
 
-	/* ── Backdrop: black and white, so only the finding carries colour, under a scrim ── */
+	/* ── Backdrop: black and white, so only the finding carries colour ── */
 	.backdrops {
 		@apply absolute inset-0 overflow-hidden;
-		filter: grayscale(1) contrast(0.94);
+		isolation: isolate;
+		background-color: var(--surface);
+	}
+
+	/* Text stays legible over any picture: the first layer caps its highlights and leaves the
+	   rest as it is, so the scrim over it can stay light. */
+	.backdrops::before,
+	.backdrops::after {
+		@apply absolute inset-0;
+		z-index: 1;
+		content: '';
+	}
+
+	.backdrops::before {
+		background-color: rgb(128 128 128);
+		mix-blend-mode: darken;
 	}
 
 	.backdrops::after {
-		@apply absolute inset-0;
-		content: '';
 		background: linear-gradient(
 			to bottom,
-			rgb(20 18 23 / 0.76) 0,
-			rgb(20 18 23 / 0.8) 40%,
-			rgb(20 18 23 / 0.95) 100%
+			rgb(20 18 23 / 0.55) 0,
+			rgb(20 18 23 / 0.62) 40%,
+			rgb(20 18 23 / 0.9) 100%
 		);
 	}
 
@@ -137,6 +140,7 @@
 	img {
 		@apply absolute inset-0 w-full h-full object-cover;
 		object-position: 50% 30%;
+		filter: grayscale(1);
 		opacity: 0;
 		transition: opacity 0.6s ease;
 	}
@@ -236,13 +240,20 @@
 	@media (min-width: 976px) {
 		.backdrops::after {
 			background:
-				linear-gradient(to bottom, rgb(20 18 23 / 0.7) 0, rgb(20 18 23 / 0.1) 26%),
+				linear-gradient(to bottom, rgb(20 18 23 / 0.5) 0, rgb(20 18 23 / 0) 26%),
 				linear-gradient(
 					to top right,
-					rgb(20 18 23 / 0.97) 12%,
-					rgb(20 18 23 / 0.9) 54%,
-					rgb(20 18 23 / 0.45) 94%
+					rgb(20 18 23 / 0.9) 12%,
+					rgb(20 18 23 / 0.7) 54%,
+					rgb(20 18 23 / 0.2) 94%
 				);
+		}
+	}
+
+	/* A short window (a phone on its side, 200% zoom) keeps the heading on the first screen. */
+	@media (max-height: 500px) {
+		.content {
+			min-height: 0;
 		}
 	}
 

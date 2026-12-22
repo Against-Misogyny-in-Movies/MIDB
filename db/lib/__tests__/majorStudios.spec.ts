@@ -9,13 +9,25 @@ describe('hasMajorStudio', () => {
 		'Netflix',
 		'Pathé',
 		'TOHO',
-		'T-Series'
+		'T-Series',
+		'Illumination',
+		'The Walt Disney Company',
+		'DisneyToon Studios',
+		'Dimension Films',
+		'Warner Independent Pictures',
+		'Columbia TriStar'
 	])('knows %s, whatever its punctuation, case and accents', (company) => {
 		expect(hasMajorStudio(['A24', company])).toBe(true);
 	});
 
-	it('reads whole words only, so a longer name is another company', () => {
-		expect(hasMajorStudio(['Universality Films', 'Tohoku Film', 'Wandavision Indie'])).toBe(false);
+	it.each([
+		'Wanda Visión',
+		'Wanda Films',
+		'Illumination Films',
+		'Universal Production Partners',
+		'Tohoku Film'
+	])('does not take %s for the studio its name starts like', (company) => {
+		expect(hasMajorStudio([company])).toBe(false);
 	});
 
 	it('is false for independent companies and for none', () => {

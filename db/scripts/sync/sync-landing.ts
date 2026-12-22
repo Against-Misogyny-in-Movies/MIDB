@@ -55,17 +55,23 @@ export async function syncLanding(
 
 	const rows: ListRow[] = [];
 	const counts: Record<ListName, number> = { popular: 0, independent: 0 };
-	const add = (list: ListName, titleId: string, backdropPath: string) =>
-		rows.push({ list, position: counts[list]++, titleId, backdropPath });
 
 	for (const { id, tmdbId } of candidates) {
 		if (counts.popular >= LANDING_LIST_SIZE && counts.independent >= LANDING_LIST_SIZE) break;
 		const film = await lookUp(tmdbId!);
 		if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
 		if (!film?.backdropPath || film.adult) continue;
-		if (counts.popular < LANDING_LIST_SIZE) add('popular', id, film.backdropPath);
-		else if (film.companies.length > 0 && !hasMajorStudio(film.companies))
-			add('independent', id, film.backdropPath);
+		const list = counts.popular < LANDING_LIST_SIZE ? 'popular' : 'independent';
+		if (list === 'independent' && (film.companies.length === 0 || hasMajorStudio(film.companies)))
+			continue;
+		rows.push({
+			list,
+			position: counts[list]++,
+			titleId: id,
+			title: film.title,
+			releaseDate: film.releaseDate,
+			backdropPath: film.backdropPath
+		});
 	}
 
 	if (rows.length === 0) {
@@ -78,7 +84,8 @@ export async function syncLanding(
 }
 
 if (isMain(import.meta.url)) {
-	await runSync(process.argv.slice(2), async (db) => {
+	await runSync(process.argv.slice(2), async (db, _sources, { fixtures }) => {
+		if (fixtures) throw new Error('The landing lists are read from TMDB; there are no fixtures.');
 		const token = process.env.TMDB_API_TOKEN;
 		if (!token) throw new Error('TMDB_API_TOKEN env var is required');
 		await syncLanding(db, (tmdbId) => readTmdbFilm(tmdbId, token));

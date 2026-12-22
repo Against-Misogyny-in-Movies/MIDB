@@ -42,51 +42,51 @@ Read the sections your task touches.
 
 - `README.md` — MIDB (~2.4K tok)
 - `PRODUCT.md` — Product (~960 tok)
-- `DESIGN.md` — Design (~10.2K tok)
+- `DESIGN.md` — Design (~10.3K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~930)
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~5.9K) ← 1
+  - 37–70 Components (~6.0K) ← 1
   - 71–81 Pages (~2.7K) ← 1
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~102.5K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~103.1K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
-  - 68–333 Directory layout (~13.8K)
-    - 324–333 File-organisation conventions (~450)
-  - 334–347 Styling & theming (~1.1K)
-  - 348–360 Copy & voice (~540) ← 1
-  - 361–400 Routes (~28.4K)
-  - 401–446 User & roles (~4.4K)
-    - 439–446 Migrations (~490)
-  - 447–477 Source sync (~2.1K) ← 4
-  - 478–552 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.4K)
-  - 553–603 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 604–623 UM Disambiguation (~830)
-  - 624–632 UM flag rendering (~250)
-  - 633–641 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 642–652 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
-  - 653–666 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 667–678 Shared marker pattern (metric row markers) (~410) ← 5
-  - 679–724 Component library (`src/lib/components/`) (~20.0K)
-  - 725–734 Live search (`src/lib/components/search/`) (~550)
-  - 735–748 Server cache (`src/lib/server/cache/`) (~700)
-  - 749–764 TMDB integration (~830)
-  - 765–783 Auth flow (Better Auth) (~2.1K)
-  - 784–806 Caching policy (~2.1K) ← 9
-  - 807–864 Configuration & environment (~4.0K)
-    - 824–836 Local run sequence (~130)
-    - 837–840 npm scripts (~200)
-    - 841–851 CI (`.github/workflows/tests.yml`) (~490)
-    - 852–864 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 865–881 Testing (~1.2K)
-    - 876–881 Verification baseline (~80)
-  - 882–890 Known gaps / TODO (~180) ← 1
-  - 891–899 Related docs (~140)
+  - 68–334 Directory layout (~13.8K)
+    - 325–334 File-organisation conventions (~450)
+  - 335–348 Styling & theming (~1.1K)
+  - 349–361 Copy & voice (~540) ← 1
+  - 362–401 Routes (~28.4K)
+  - 402–447 User & roles (~4.4K)
+    - 440–447 Migrations (~490)
+  - 448–478 Source sync (~2.1K) ← 4
+  - 479–553 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
+  - 554–604 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
+  - 605–624 UM Disambiguation (~830)
+  - 625–633 UM flag rendering (~250)
+  - 634–642 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 643–653 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 654–667 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
+  - 668–679 Shared marker pattern (metric row markers) (~410) ← 5
+  - 680–725 Component library (`src/lib/components/`) (~20.4K)
+  - 726–735 Live search (`src/lib/components/search/`) (~590)
+  - 736–749 Server cache (`src/lib/server/cache/`) (~700)
+  - 750–765 TMDB integration (~830)
+  - 766–784 Auth flow (Better Auth) (~2.1K)
+  - 785–807 Caching policy (~2.1K) ← 9
+  - 808–865 Configuration & environment (~4.0K)
+    - 825–837 Local run sequence (~130)
+    - 838–841 npm scripts (~200)
+    - 842–852 CI (`.github/workflows/tests.yml`) (~490)
+    - 853–865 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 866–882 Testing (~1.2K)
+    - 877–882 Verification baseline (~80)
+  - 883–891 Known gaps / TODO (~180) ← 1
+  - 892–900 Related docs (~140)
 
 ## Phases
 
@@ -109,8 +109,8 @@ Read when a task names the plan.
 Read before a change that touches what they describe.
 
 - `CONTRIBUTING.md` — Contributing (~640 tok)
-- `SECURITY.md` — Security (~7.5K tok)
-  - 5–30 Network (~6.8K)
+- `SECURITY.md` — Security (~7.6K tok)
+  - 5–30 Network (~6.9K)
   - 31–41 Supply chain (~570)
   - 42–47 Reporting a vulnerability (~90)
 - `PRIVACY.md` — Privacy (~5.1K tok)

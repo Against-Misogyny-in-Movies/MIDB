@@ -6,8 +6,9 @@ export const landingList = ['popular', 'independent'] as const;
 
 /**
  * The films of the landing page's two lists, replaced as a whole by the daily sync
- * (`db/scripts/sync/sync-landing.ts`). A row holds only what the lists add: the film itself and
- * its ratings are read through `title_id`. `backdrop_path` is TMDB's (`/abc.jpg`).
+ * (`db/scripts/sync/sync-landing.ts`). The ratings are read through
+ * `title_id`; the title, the release date (`YYYY-MM-DD`) and the backdrop (`/abc.jpg`) are TMDB's,
+ * so the page names and matches a film as its own page does.
  */
 export const landingFilms = sqliteTable(
 	'landing_films',
@@ -17,6 +18,8 @@ export const landingFilms = sqliteTable(
 		titleId: text('title_id')
 			.notNull()
 			.references(() => titles.id, { onDelete: 'cascade' }),
+		title: text('title').notNull(),
+		releaseDate: text('release_date'),
 		backdropPath: text('backdrop_path').notNull()
 	},
 	(t) => [
