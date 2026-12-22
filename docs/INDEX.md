@@ -45,7 +45,7 @@ Read the sections your task touches.
 - `DESIGN.md` — Design (~9.9K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~930)
-  - 25–31 Type (~150)
+  - 25–31 Type (~150) ← 1
   - 32–36 Shapes and elevation (~80)
   - 37–68 Components (~5.9K) ← 1
   - 69–76 Pages (~2.5K)
@@ -97,6 +97,12 @@ STATUS.md, then the live plan section for the active phase.
   - 17–82 Phases (~2.8K)
   - 83–152 Open items (~1.6K) ← 1
   - 153–207 Standing decisions (~1.4K)
+
+## Live plans
+
+Read when a task names the plan.
+
+- `docs/plans/plan-landing-refactor.md` — Landing refactor (~1.3K tok)
 
 ## Policies
 
