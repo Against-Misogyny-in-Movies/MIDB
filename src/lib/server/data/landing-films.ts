@@ -21,7 +21,12 @@ import { getUnconsentingCandidates } from './um-candidates.ts';
 /** Films the page shows per list, drawn from the ones the sync stored (`LANDING_LIST_SIZE`). */
 export const REEL_SIZE = 4;
 
-const TTL_MS = 60 * 60 * 1000;
+const POOL_TTL_MS = 60 * 60 * 1000;
+/**
+ * A day, so most draws find their films cached and the page seldom waits for Does the Dog Die. A
+ * verdict here can trail the film's own page by as long.
+ */
+const FILM_TTL_MS = 24 * 60 * 60 * 1000;
 /** No films yet, or a film without its Does the Dog Die answer, is kept briefly. */
 const INCOMPLETE_TTL_MS = 60 * 1000;
 /** How long the page waits for Does the Dog Die before it renders without it. */
@@ -126,7 +131,7 @@ function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingF
 async function toLandingFilm(row: Row, ask: AskDdd): Promise<LandingFilm | null> {
 	const { film } = await getCached<{ film: LandingFilm | null; failed: boolean }>(
 		`landing:film:v1:${row.tmdbId}`,
-		({ failed }) => (failed ? INCOMPLETE_TTL_MS : TTL_MS),
+		({ failed }) => (failed ? INCOMPLETE_TTL_MS : FILM_TTL_MS),
 		async () => {
 			const entry = await settledEntry(row);
 			if (entry === undefined) return { film: null, failed: false };
@@ -166,12 +171,12 @@ async function draw(rows: Row[], ask: AskDdd): Promise<LandingFilm[]> {
 
 /**
  * The landing page's two lists, each a new random draw per call from the films the daily sync
- * stored. The stored films and each film's values are cached for an hour, the draw never.
+ * stored. The stored films are cached for an hour and each film's values for a day, the draw never.
  */
 export async function getLandingFilms(): Promise<LandingLists> {
 	const rows = await getCached(
 		'landing:pool:v1',
-		(pool) => (pool.length > 0 ? TTL_MS : INCOMPLETE_TTL_MS),
+		(pool) => (pool.length > 0 ? POOL_TTL_MS : INCOMPLETE_TTL_MS),
 		readRows
 	);
 	const ask = dddQueue();
