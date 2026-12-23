@@ -33,16 +33,39 @@ export interface LandingFilms {
 	complete: boolean;
 }
 
+type AskDdd = (imdbId: string | null) => Promise<DddLookup>;
+
 /**
- * The film's Does the Dog Die answer; an error or a slow answer counts as failed. A slow lookup
- * goes on after the response, so the next reader finds its answer in the cache.
+ * Asks Does the Dog Die about one film at a time, in the order asked, as a visit to each title
+ * page would: a burst for every film at once can be refused. An error counts as failed.
  */
-async function dddLookup(imdbId: string | null): Promise<DddLookup> {
-	const lookup = getTriggerTagsLive(imdbId).catch(() => failedDddLookup());
+function dddQueue(): AskDdd {
+	let last: Promise<unknown> = Promise.resolve();
+	return (imdbId) => {
+		const lookup = last
+			.then(() => getTriggerTagsLive(imdbId))
+			.catch((err: unknown) => {
+				console.error('[landing] Does the Dog Die lookup failed', err);
+				return failedDddLookup();
+			});
+		last = lookup;
+		return lookup;
+	};
+}
+
+/**
+ * The film's Does the Dog Die answer; one that takes too long counts as failed. Its lookup goes
+ * on after the response, so the next reader finds the answer in the cache.
+ */
+async function dddLookup(ask: AskDdd, imdbId: string | null): Promise<DddLookup> {
+	const lookup = ask(imdbId);
 	waitUntil(lookup);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<DddLookup>((resolve) => {
-		timer = setTimeout(() => resolve(failedDddLookup()), DDD_BUDGET_MS);
+		timer = setTimeout(() => {
+			console.warn('[landing] Does the Dog Die took longer than the page waits');
+			resolve(failedDddLookup());
+		}, DDD_BUDGET_MS);
 	});
 	try {
 		return await Promise.race([lookup, timeout]);
@@ -100,18 +123,22 @@ async function withEntry(row: Row): Promise<RatedRow | null> {
 }
 
 /**
- * The verdict of the film's own page. Without an answer from Does the Dog Die, a verdict it could
- * still raise reads as not enough data, so a film never reads safer here than there.
+ * The verdict of the film's own page. Without an answer from Does the Dog Die, a warning from
+ * Unconsenting Media stands, and "Safer to watch" reads as not enough data: nothing has cleared
+ * the film.
  */
 function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingFilm['safety'] {
 	const scored = scoreSafety(entry, result);
-	const { tier, label } = failed && scored.tier !== 'harmful' ? scoreSafety(null, result) : scored;
+	const { tier, label } = failed && scored.tier === 'safe' ? scoreSafety(null, result) : scored;
 	return { tier, label };
 }
 
 /** The film as the page shows it, and whether Does the Dog Die failed to answer for it. */
-async function toLandingFilm(row: RatedRow): Promise<{ film: LandingFilm; failed: boolean }> {
-	const lookup = await dddLookup(row.imdbId);
+async function toLandingFilm(
+	row: RatedRow,
+	ask: AskDdd
+): Promise<{ film: LandingFilm; failed: boolean }> {
+	const lookup = await dddLookup(ask, row.imdbId);
 	const { result: ddd, failed } = lookup;
 	return {
 		failed,
@@ -139,12 +166,13 @@ export function getLandingFilms(): Promise<LandingFilms> {
 			const rows = (await Promise.all((await readRows()).map(withEntry))).filter(
 				(row) => row !== null
 			);
+			const ask = dddQueue();
 			const read = (list: keyof LandingLists) =>
 				Promise.all(
 					rows
 						.filter((row) => row.list === list)
 						.slice(0, REEL_SIZE)
-						.map(toLandingFilm)
+						.map((row) => toLandingFilm(row, ask))
 				);
 			const [popular, independent] = await Promise.all([read('popular'), read('independent')]);
 			const shown = [...popular, ...independent];

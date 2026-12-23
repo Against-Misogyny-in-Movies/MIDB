@@ -168,12 +168,13 @@ describe('getLandingFilms', () => {
 		}
 	});
 
-	it('keeps a harmful verdict, which no answer could change, without Does the Dog Die', async () => {
+	it('keeps a warning, but not a safe verdict, without Does the Dog Die', async () => {
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(answer([], true));
 		await listed('popular', 0, { um: { rapeOnScreen: true } });
 		await listed('popular', 1, { um: { sexAdultTeen: true } });
+		await listed('popular', 2, { um: {} });
 		const { popular } = (await getLandingFilms()).lists;
-		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'unknown']);
+		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'caution', 'unknown']);
 	});
 
 	it("matches Unconsenting Media on TMDB's title, not the stored one", async () => {
@@ -194,6 +195,32 @@ describe('getLandingFilms', () => {
 		expect(lists.popular).toHaveLength(1);
 		expect(complete).toBe(false);
 		expect(waitUntilPromises.length).toBeGreaterThan(0);
+	});
+
+	it('asks Does the Dog Die about one film at a time, and about the rest after one fails', async () => {
+		let open = 0;
+		let most = 0;
+		vi.mocked(getTriggerTagsLive).mockImplementation(async () => {
+			most = Math.max(most, ++open);
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			open--;
+			if (vi.mocked(getTriggerTagsLive).mock.calls.length === 1) throw new Error('network');
+			return answer();
+		});
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		for (let i = 0; i < 2; i++) {
+			await listed('popular', i, { um: {} });
+			await listed('independent', i, { um: {} });
+		}
+		const { popular, independent } = (await getLandingFilms()).lists;
+		log.mockRestore();
+		expect(most).toBe(1);
+		expect([...popular, ...independent].map((f) => f.safety.tier)).toEqual([
+			'unknown',
+			'safe',
+			'safe',
+			'safe'
+		]);
 	});
 
 	it('is empty and incomplete before the first sync', async () => {

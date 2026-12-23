@@ -277,10 +277,12 @@ describe('a non-OK upstream answer', () => {
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(failed)
 			.mockResolvedValueOnce(mockSearchResponse([]));
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const { getTriggerTagsLive } = await import('#lib/server/integrations/ddd.ts');
 		await clearCache();
 
 		expect((await getTriggerTagsLive('tt0000009')).failed).toBe(true);
+		expect(log).toHaveBeenCalledWith('[ddd] search answered 503');
 		await getTriggerTagsLive('tt0000009');
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 
