@@ -14,18 +14,34 @@ const index = buildCleanTitleIndex([
 ]);
 
 describe('matchUmFilm', () => {
-	it('matches the only film with the key, whatever the years', () => {
-		expect(matchUmFilm(index, 'breach', 1999)).toEqual({ kind: 'matched', titleId: 'c' });
-		expect(matchUmFilm(index, 'breach', null)).toEqual({ kind: 'matched', titleId: 'c' });
+	it.each([
+		[2020, 'exact'],
+		[2019, 'near'],
+		[2021, 'near'],
+		[null, 'unknown']
+	])('matches the only film with the key when UM says %s', (year, fit) => {
+		expect(matchUmFilm(index, 'breach', year)).toEqual({ kind: 'matched', titleId: 'c', fit });
+	});
+
+	it.each([2018, 2022, 1999])('leaves the only film with the key when UM says %s', (year) => {
+		expect(matchUmFilm(index, 'breach', year)).toEqual({
+			kind: 'ambiguous',
+			candidateYears: [2020]
+		});
+	});
+
+	it('matches the only film with the key when its own year is unknown', () => {
+		const undated = buildCleanTitleIndex([{ id: 'x', cleanTitle: 'x', year: null }]);
+		expect(matchUmFilm(undated, 'x', 1999)).toMatchObject({ kind: 'matched', titleId: 'x' });
 	});
 
 	it('picks among several by the exact year', () => {
-		expect(matchUmFilm(index, 'ava', 2017)).toEqual({ kind: 'matched', titleId: 'b' });
-		expect(matchUmFilm(index, 'ava', 2020)).toEqual({ kind: 'matched', titleId: 'a' });
+		expect(matchUmFilm(index, 'ava', 2017)).toMatchObject({ kind: 'matched', titleId: 'b' });
+		expect(matchUmFilm(index, 'ava', 2020)).toMatchObject({ kind: 'matched', titleId: 'a' });
 	});
 
 	it('picks among several by the one film a year off when no year is equal', () => {
-		expect(matchUmFilm(index, 'witch', 2015)).toEqual({ kind: 'matched', titleId: 'f' });
+		expect(matchUmFilm(index, 'witch', 2015)).toMatchObject({ kind: 'matched', titleId: 'f' });
 	});
 
 	it('leaves several unmatched when more than one film is a year off', () => {

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { umFlagColumns } from '#db/schema/columns.ts';
 import { landingFilms } from '#db/schema/landing.ts';
@@ -152,6 +153,35 @@ describe('getLandingFilms', () => {
 			expect((await getLandingFilms()).popular[0].safety.tier).toBe('safe');
 			now.mockReturnValue(start + 25 * HOUR);
 			expect((await getLandingFilms()).popular[0].safety.tier).toBe('harmful');
+		} finally {
+			now.mockRestore();
+		}
+	});
+
+	it.each([
+		['bound to the film', true],
+		['matched when read', false]
+	])('shows within the hour an entry the sync has added, %s', async (_, bind) => {
+		const id = await listed('popular', 0, { title: 'Late' });
+		expect((await getLandingFilms()).popular[0].umConcerns).toBeNull();
+
+		await db.insert(umSource).values({
+			umId: 9200,
+			cleanName: 'x',
+			cleanTitleKey: bind ? 'other' : 'late',
+			year: 2000,
+			...FLAGS,
+			rapeOnScreen: true
+		});
+		const [row] = await db.select().from(titles).where(eq(titles.tmdbId, id));
+		if (bind) await db.insert(titleUm).values({ titleId: row.id, umId: 9200 });
+
+		const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61 * 60 * 1000);
+		try {
+			const [film] = (await getLandingFilms()).popular;
+			expect(film).toMatchObject({ umConcerns: 1, safety: { tier: 'harmful' } });
+			// Does the Dog Die's answer is still the kept one.
+			expect(getTriggerTagsLive).toHaveBeenCalledTimes(1);
 		} finally {
 			now.mockRestore();
 		}

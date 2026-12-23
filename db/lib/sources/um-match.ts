@@ -19,8 +19,24 @@ export interface TitleCandidate {
 /** `cleanTitle` → the films with that key. */
 export type CleanTitleIndex = Map<string, TitleCandidate[]>;
 
+/** How well a UM year fits a film's, best first; `far` is another film of the same name. */
+const YEAR_FITS = ['exact', 'near', 'unknown', 'far'] as const;
+export type YearFit = (typeof YEAR_FITS)[number];
+
+function yearFit(a: number | null, b: number | null): YearFit {
+	if (a === null || b === null) return 'unknown';
+	if (a === b) return 'exact';
+	return isNearYear(a, b) ? 'near' : 'far';
+}
+
+/** Whether `a` fits at least as well as `b`. */
+export function fitsAsWell(a: YearFit, b: YearFit): boolean {
+	return YEAR_FITS.indexOf(a) <= YEAR_FITS.indexOf(b);
+}
+
+/** `ambiguous`: films have the title key, but the years do not settle on one of them. */
 export type UmMatch =
-	| { kind: 'matched'; titleId: string }
+	| { kind: 'matched'; titleId: string; fit: YearFit }
 	| { kind: 'ambiguous'; candidateYears: (number | null)[] }
 	| { kind: 'no_match' };
 
@@ -38,25 +54,30 @@ export function buildCleanTitleIndex(
 }
 
 /**
- * Binds a UM film to a `titles` film by title key and year. One film with the key is a match
- * whatever its year; several need the UM year to equal one of theirs, or else to be near
- * (`isNearYear`) exactly one of theirs. The rule is the
- * build-time twin of the runtime picker in `src/lib/server/data/um-candidates.ts`.
+ * Binds a UM film to a `titles` film by title key and year. The only film with the key is a match
+ * unless its year and UM's are both known and further apart than `isNearYear` allows: that is a
+ * remake or another film of the name. Several films need the UM year to equal one of theirs, or
+ * else to be near exactly one of theirs. The rule is the build-time twin of the runtime picker in
+ * `src/lib/server/data/um-candidates.ts`.
  */
 export function matchUmFilm(
 	index: CleanTitleIndex,
 	cleanTitleKey: string,
 	year: number | null
 ): UmMatch {
-	const candidates = index.get(cleanTitleKey) ?? [];
-	if (candidates.length === 1) return { kind: 'matched', titleId: candidates[0].id };
-	if (candidates.length > 1) {
-		const byYear = year !== null ? candidates.find((c) => c.year === year) : undefined;
-		if (byYear) return { kind: 'matched', titleId: byYear.id };
-		const near =
-			year !== null ? candidates.filter((c) => c.year !== null && isNearYear(c.year, year)) : [];
-		if (near.length === 1) return { kind: 'matched', titleId: near[0].id };
-		return { kind: 'ambiguous', candidateYears: candidates.map((c) => c.year) };
-	}
-	return { kind: 'no_match' };
+	const films = (index.get(cleanTitleKey) ?? []).map(({ id, year: filmYear }) => ({
+		id,
+		year: filmYear,
+		fit: yearFit(year, filmYear)
+	}));
+	if (films.length === 0) return { kind: 'no_match' };
+
+	const near = films.filter((film) => film.fit === 'near');
+	const match =
+		films.length === 1
+			? films.find((film) => film.fit !== 'far')
+			: (films.find((film) => film.fit === 'exact') ?? (near.length === 1 ? near[0] : undefined));
+	return match
+		? { kind: 'matched', titleId: match.id, fit: match.fit }
+		: { kind: 'ambiguous', candidateYears: films.map((film) => film.year) };
 }
