@@ -28,6 +28,7 @@ const lists = {
 const sentence = () => document.querySelector('.finding p.active')!;
 const progress = () => document.querySelector('.progress')!;
 const card = (name: RegExp) => screen.getByRole('button', { name });
+const tab = (name: string) => screen.getByRole('link', { name });
 
 describe('filmFinding', () => {
 	it('opens on the first popular film: its finding, linked to its page', () => {
@@ -62,11 +63,28 @@ describe('filmFinding', () => {
 		expect(document.querySelector('.finding')?.getAttribute('aria-live')).toBe('polite');
 	});
 
-	it('switches to the other list and its first film', async () => {
-		render(FilmFinding, { lists });
-		await fireEvent.click(card(/^Independent/));
+	it('opens the list the URL names, and links to each', () => {
+		render(FilmFinding, { lists, list: 'independent' });
 		expect(sentence().textContent).toContain('Three');
 		expect(screen.queryByRole('button', { name: /^One/ })).toBeNull();
+		expect(tab('Popular').getAttribute('href')).toBe('/');
+		expect(tab('Popular').getAttribute('aria-current')).toBeNull();
+		expect(tab('Independent').getAttribute('href')).toBe('/?list=independent');
+		expect(tab('Independent').getAttribute('aria-current')).toBe('true');
+	});
+
+	it('opens each list on its first film when the URL changes, back included', async () => {
+		const { rerender } = render(FilmFinding, { lists });
+		await fireEvent.click(card(/^Two/));
+		await rerender({ list: 'independent' });
+		expect(sentence().textContent).toContain('Three');
+		await rerender({ list: null });
+		expect(sentence().textContent).toContain('One');
+	});
+
+	it.each(['', 'other', 'constructor'])('opens on Popular for ?list=%s', (list) => {
+		render(FilmFinding, { lists, list });
+		expect(sentence().textContent).toContain('One');
 	});
 
 	it('holds while a mouse, not a touch, is on the films', async () => {
@@ -83,7 +101,7 @@ describe('filmFinding', () => {
 	it('offers no toggle for one list, and opens on it', () => {
 		render(FilmFinding, { lists: { popular: [], independent: lists.independent } });
 		expect(sentence().textContent).toContain('Three');
-		expect(screen.queryByRole('button', { name: 'Independent' })).toBeNull();
+		expect(screen.queryByRole('link', { name: 'Independent' })).toBeNull();
 	});
 
 	it('shows the heading alone without films', () => {

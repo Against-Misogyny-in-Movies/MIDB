@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PUBLIC_NO_STORE, PUBLIC_PAGE } from '#lib/server/http/cache.ts';
+import { PUBLIC_NO_STORE } from '#lib/server/http/cache.ts';
 
 // Plain functions, not `vi.fn`: the spy would track the rejected promise and report it as unhandled.
 const data = vi.hoisted(() => ({ films: () => Promise.resolve<unknown>(undefined) }));
@@ -15,14 +15,8 @@ const run = () => (load as unknown as (event: unknown) => Promise<unknown>)({ se
 describe('landing page load', () => {
 	beforeEach(() => setHeaders.mockReset());
 
-	it('lets the edge keep a complete page', async () => {
-		data.films = async () => ({ lists, complete: true });
-		expect(await run()).toEqual({ counts: COUNTS, lists });
-		expect(setHeaders).toHaveBeenCalledExactlyOnceWith(PUBLIC_PAGE);
-	});
-
-	it('lets nothing keep a page whose films are incomplete', async () => {
-		data.films = async () => ({ lists, complete: false });
+	it('lets nothing keep the page, because each load draws its own films', async () => {
+		data.films = async () => lists;
 		expect(await run()).toEqual({ counts: COUNTS, lists });
 		expect(setHeaders).toHaveBeenCalledExactlyOnceWith(PUBLIC_NO_STORE);
 	});

@@ -206,6 +206,7 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
   - `pnpm preview` and e2e run the built Worker on `wrangler dev`, because adapter-cloudflare 8 emulates `cloudflare:workers` only in `vite dev` (user decision, 2026-11-12).
 - **Landing:**
   - The first screen shows a film's finding over its black and white backdrop, with a film reel of two lists, Popular and Independent, to change it; no button and no play icon (user decision, 2026-12-22).
+  - Each load draws its films at random from the top 50 or so of each list, and the open list is a URL parameter (user decision, 2026-12-22).
   - Below it: one statement, the sources as one two-by-two card led by the totals, and a card per verdict, left-aligned, with one Methodology link per section (user decision, 2026-12-22).
 - **Sources and repository:**
   - Landing popularity comes from TMDB's daily export, not IMDb (user decision, 2026-11-12).

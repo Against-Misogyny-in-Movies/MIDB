@@ -4,6 +4,7 @@ import { landingFilms } from '#db/schema/landing.ts';
 import { titleBechdel, titleUm, umSource } from '#db/schema/sources.ts';
 import { titles } from '#db/schema/titles.ts';
 import type { TriggerTag } from '#lib/media/types/ddd.ts';
+import type { LandingFilm } from '#lib/media/types/landing.ts';
 import { clearCache } from '#lib/server/cache/index.ts';
 import { getLandingFilms, REEL_SIZE } from '#lib/server/data/landing-films.ts';
 import { db } from '#lib/server/db.ts';
@@ -70,8 +71,11 @@ async function listed(
 	return id;
 }
 
+/** The films by title, because their order is random. */
+const byTitle = (films: LandingFilm[]) => films.toSorted((a, b) => a.title.localeCompare(b.title));
+
 describe('getLandingFilms', () => {
-	it('returns each list in its stored order, with the ratings and the verdict', async () => {
+	it('returns the films of each list, with the ratings and the verdict', async () => {
 		await listed('popular', 1, { title: 'Second' });
 		const first = await listed('popular', 0, {
 			title: 'First',
@@ -80,10 +84,10 @@ describe('getLandingFilms', () => {
 		});
 		await listed('independent', 0, { title: 'Indie', rating: 1, um: {} });
 
-		const { lists, complete } = await getLandingFilms();
-		expect(complete).toBe(true);
-		expect(lists.popular.map((f) => f.title)).toEqual(['First', 'Second']);
-		expect(lists.popular[0]).toEqual({
+		const lists = await getLandingFilms();
+		const popular = byTitle(lists.popular);
+		expect(popular.map((f) => f.title)).toEqual(['First', 'Second']);
+		expect(popular[0]).toEqual({
 			title: 'First',
 			tmdbId: first,
 			backdropPath: `/${first}.jpg`,
@@ -92,14 +96,14 @@ describe('getLandingFilms', () => {
 			dddSexualViolence: false,
 			safety: { tier: 'harmful', label: 'Harmful content' }
 		});
-		expect(lists.popular[1]).toMatchObject({ umConcerns: null, safety: { tier: 'unknown' } });
+		expect(popular[1]).toMatchObject({ umConcerns: null, safety: { tier: 'unknown' } });
 		expect(lists.independent[0]).toMatchObject({ umConcerns: 0, safety: { tier: 'safe' } });
 	});
 
 	it('raises the verdict on a Does the Dog Die warning, as the title page does', async () => {
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
 		await listed('popular', 0, { um: {} });
-		const [film] = (await getLandingFilms()).lists.popular;
+		const [film] = (await getLandingFilms()).popular;
 		expect(film).toMatchObject({
 			umConcerns: 0,
 			dddSexualViolence: true,
@@ -107,21 +111,39 @@ describe('getLandingFilms', () => {
 		});
 	});
 
-	it('is complete, with no Does the Dog Die finding, for a film it has no page for', async () => {
+	it('has no Does the Dog Die finding for a film it has no page for', async () => {
 		vi.mocked(getTriggerTagsLive).mockResolvedValue({
 			result: { itemId: null, tags: [], isSeries: false },
 			failed: false
 		});
 		await listed('popular', 0, { um: {} });
-		const { lists, complete } = await getLandingFilms();
-		expect(complete).toBe(true);
+		const lists = await getLandingFilms();
 		expect(lists.popular[0].dddSexualViolence).toBeNull();
 	});
 
 	it('shows REEL_SIZE films and asks Does the Dog Die about no other', async () => {
 		for (let i = 0; i < REEL_SIZE + 2; i++) await listed('popular', i);
-		expect((await getLandingFilms()).lists.popular).toHaveLength(REEL_SIZE);
+		expect((await getLandingFilms()).popular).toHaveLength(REEL_SIZE);
 		expect(getTriggerTagsLive).toHaveBeenCalledTimes(REEL_SIZE);
+	});
+
+	it('draws different films on each call, none twice in one draw', async () => {
+		for (let i = 0; i < REEL_SIZE * 3; i++) await listed('popular', i);
+		const seen = new Set<number>();
+		for (let call = 0; call < 20; call++) {
+			const ids = (await getLandingFilms()).popular.map((f) => f.tmdbId);
+			expect(new Set(ids).size).toBe(REEL_SIZE);
+			ids.forEach((id) => seen.add(id));
+		}
+		expect(seen.size).toBeGreaterThan(REEL_SIZE);
+		// Each film's values are cached, so drawing it again asks nothing.
+		expect(getTriggerTagsLive).toHaveBeenCalledTimes(seen.size);
+	});
+
+	it('draws another film for each one it cannot show', async () => {
+		for (let i = 0; i < REEL_SIZE; i++) await listed('popular', i, { rating: null });
+		for (let i = 0; i < REEL_SIZE; i++) await listed('popular', REEL_SIZE + i);
+		expect((await getLandingFilms()).popular).toHaveLength(REEL_SIZE);
 	});
 
 	it('reads a lone unbound entry, and leaves out a film with several', async () => {
@@ -133,36 +155,33 @@ describe('getLandingFilms', () => {
 		]);
 		await listed('popular', 0, { title: 'Twins' });
 		await listed('popular', 1, { title: 'Lone' });
-		const { popular } = (await getLandingFilms()).lists;
+		const { popular } = await getLandingFilms();
 		expect(popular.map((f) => [f.title, f.umConcerns])).toEqual([['Lone', 1]]);
 	});
 
 	it('leaves out a film whose ratings are gone', async () => {
 		await listed('popular', 0, { rating: null });
 		await listed('popular', 1, { title: 'Rated' });
-		expect((await getLandingFilms()).lists.popular.map((f) => f.title)).toEqual(['Rated']);
+		expect((await getLandingFilms()).popular.map((f) => f.title)).toEqual(['Rated']);
 	});
 
 	it.each([
 		['a failed answer', async () => answer([], true)],
 		['an error', async () => Promise.reject(new Error('network'))]
-	])('is incomplete, and read again after a minute, on %s', async (_, reply) => {
+	])('reads as not enough data, and is asked again after a minute, on %s', async (_, reply) => {
 		vi.mocked(getTriggerTagsLive).mockImplementation(reply);
 		await listed('popular', 0, { um: {} });
-		const { lists, complete } = await getLandingFilms();
-		expect(complete).toBe(false);
+		const lists = await getLandingFilms();
 		expect(lists.popular[0]).toMatchObject({
 			dddSexualViolence: null,
 			safety: { tier: 'unknown', label: 'Not enough data' }
 		});
 
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
-		expect((await getLandingFilms()).complete).toBe(false);
+		expect((await getLandingFilms()).popular[0].safety.tier).toBe('unknown');
 		const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
 		try {
-			const later = await getLandingFilms();
-			expect(later.complete).toBe(true);
-			expect(later.lists.popular[0].safety.tier).toBe('harmful');
+			expect((await getLandingFilms()).popular[0].safety.tier).toBe('harmful');
 		} finally {
 			now.mockRestore();
 		}
@@ -170,11 +189,11 @@ describe('getLandingFilms', () => {
 
 	it('keeps a warning, but not a safe verdict, without Does the Dog Die', async () => {
 		vi.mocked(getTriggerTagsLive).mockResolvedValue(answer([], true));
-		await listed('popular', 0, { um: { rapeOnScreen: true } });
-		await listed('popular', 1, { um: { sexAdultTeen: true } });
-		await listed('popular', 2, { um: {} });
-		const { popular } = (await getLandingFilms()).lists;
-		expect(popular.map((f) => f.safety.tier)).toEqual(['harmful', 'caution', 'unknown']);
+		await listed('popular', 0, { title: 'A', um: { rapeOnScreen: true } });
+		await listed('popular', 1, { title: 'B', um: { sexAdultTeen: true } });
+		await listed('popular', 2, { title: 'C', um: {} });
+		const { popular } = await getLandingFilms();
+		expect(byTitle(popular).map((f) => f.safety.tier)).toEqual(['harmful', 'caution', 'unknown']);
 	});
 
 	it("matches Unconsenting Media on TMDB's title, not the stored one", async () => {
@@ -183,7 +202,7 @@ describe('getLandingFilms', () => {
 			.values({ umId: 9100, cleanName: 'x', cleanTitleKey: 'tmdb name', year: 2000, ...FLAGS });
 		await listed('popular', 0, { title: 'Other name' });
 		await db.update(landingFilms).set({ title: 'TMDB Name' });
-		const [film] = (await getLandingFilms()).lists.popular;
+		const [film] = (await getLandingFilms()).popular;
 		expect(film).toMatchObject({ title: 'TMDB Name', umConcerns: 0 });
 	});
 
@@ -191,9 +210,8 @@ describe('getLandingFilms', () => {
 		waitUntilPromises.length = 0;
 		vi.mocked(getTriggerTagsLive).mockReturnValue(new Promise(() => {}));
 		await listed('popular', 0);
-		const { lists, complete } = await getLandingFilms();
+		const lists = await getLandingFilms();
 		expect(lists.popular).toHaveLength(1);
-		expect(complete).toBe(false);
 		expect(waitUntilPromises.length).toBeGreaterThan(0);
 	});
 
@@ -212,21 +230,21 @@ describe('getLandingFilms', () => {
 			await listed('popular', i, { um: {} });
 			await listed('independent', i, { um: {} });
 		}
-		const { popular, independent } = (await getLandingFilms()).lists;
+		const { popular, independent } = await getLandingFilms();
 		log.mockRestore();
 		expect(most).toBe(1);
-		expect([...popular, ...independent].map((f) => f.safety.tier)).toEqual([
-			'unknown',
-			'safe',
-			'safe',
-			'safe'
-		]);
+		const tiers = [...popular, ...independent].map((f) => f.safety.tier);
+		expect(tiers.toSorted()).toEqual(['safe', 'safe', 'safe', 'unknown']);
 	});
 
-	it('is empty and incomplete before the first sync', async () => {
-		expect(await getLandingFilms()).toEqual({
-			lists: { popular: [], independent: [] },
-			complete: false
-		});
+	it('is empty before the first sync, and read again after a minute', async () => {
+		expect(await getLandingFilms()).toEqual({ popular: [], independent: [] });
+		await listed('popular', 0);
+		const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
+		try {
+			expect((await getLandingFilms()).popular).toHaveLength(1);
+		} finally {
+			now.mockRestore();
+		}
 	});
 });

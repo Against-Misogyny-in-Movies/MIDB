@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { LandingList } from '#lib/media/types/landing.ts';
 	import { tmdbImageUrl } from '#lib/media/utils/tmdbImage.ts';
 	import { safetyTierTone } from '#lib/media/utils/tones.ts';
@@ -18,11 +19,18 @@
 		popular: 'Popular',
 		independent: 'Independent'
 	};
-	// What each list holds; `db/scripts/sync/sync-landing.ts` picks the films.
+	// The list is in the address, so a link can open either one. Popular is the default.
+	const HREFS: Record<LandingList, string> = {
+		popular: resolve('/'),
+		independent: `${resolve('/')}?list=independent`
+	};
+	// What each list holds: `db/scripts/sync/sync-landing.ts` stores the films, and each page load
+	// draws from them (`#lib/server/data/landing-films.ts`).
 	const NOTES: Record<LandingList, string> = {
 		popular:
-			'The most popular films on TMDB with a Bechdel Test rating or an Unconsenting Media entry.',
-		independent: 'The next films after the Popular list, leaving out those from major studios.'
+			'A random pick from the most popular films on TMDB with a Bechdel Test rating or an Unconsenting Media entry.',
+		independent:
+			'A random pick from the next most popular films, leaving out those from major studios.'
 	};
 
 	// A still that fails to load leaves its plain plate, not the browser's broken-image icon. The
@@ -60,11 +68,16 @@
 >
 	<div class="bar">
 		{#if reel.names.length > 1}
-			<div class="lists" role="group" aria-label="Film list">
+			<!-- Changing the list keeps the scroll position and the focus. -->
+			<div class="lists" role="group" aria-label="Film list" data-sveltekit-reset="false">
 				{#each reel.names as name (name)}
-					<button type="button" aria-pressed={name === reel.list} onclick={() => reel.open(name)}>
+					<a
+						href={HREFS[name]}
+						aria-current={name === reel.list ? 'true' : undefined}
+						onclick={() => (reel.picked = true)}
+					>
 						{LABELS[name]}
-					</button>
+					</a>
 				{/each}
 			</div>
 		{/if}
@@ -161,23 +174,22 @@
 		background-color: var(--surface-raised);
 	}
 
-	.lists button {
-		@apply border-0 cursor-pointer;
+	.lists a {
+		@apply inline-flex items-center no-underline;
 		height: 2.25rem;
 		padding-inline: 18px;
 		border-radius: 9999px;
-		background: none;
 		color: var(--ink);
 		font-size: 0.875rem;
 		font-weight: 600;
 		transition: background-color 0.15s ease;
 	}
 
-	.lists button:hover {
+	.lists a:hover {
 		background-color: var(--surface-sunken);
 	}
 
-	.lists button[aria-pressed='true'] {
+	.lists a[aria-current] {
 		background-color: var(--ink);
 		color: var(--on-ink);
 	}
@@ -344,7 +356,7 @@
 
 	/* A 44px touch target, as on the buttons. */
 	@media (pointer: coarse) {
-		.lists button,
+		.lists a,
 		.switch {
 			height: 2.75rem;
 		}
@@ -360,7 +372,7 @@
 			display: none;
 		}
 
-		.lists button,
+		.lists a,
 		.track,
 		.thumb,
 		.still,

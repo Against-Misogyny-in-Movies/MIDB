@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PageData } from './$types';
+	import { page } from '$app/state';
 	import FilmFinding from '#lib/components/landing/filmFinding.svelte';
 	import SourceGrid from '#lib/components/landing/sourceGrid.svelte';
 	import VerdictCards from '#lib/components/landing/verdictCards.svelte';
@@ -15,7 +16,7 @@
 	/>
 </svelte:head>
 
-<FilmFinding lists={data.lists} />
+<FilmFinding lists={data.lists} list={page.url.searchParams.get('list')} />
 
 {#snippet heading(id: string, title: string, methodology: string)}
 	<div class="heading">

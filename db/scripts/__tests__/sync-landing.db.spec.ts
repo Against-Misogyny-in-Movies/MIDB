@@ -70,7 +70,9 @@ describe('syncLanding', () => {
 			}),
 			quiet
 		);
-		expect(await stored('popular')).toEqual(['F1', 'F2', 'F3', 'F4', 'F5', 'F6']);
+		expect(await stored('popular')).toEqual(
+			Array.from({ length: LANDING_LIST_SIZE }, (_, i) => `F${i + 1}`)
+		);
 		expect(await stored('independent')).toEqual([`F${indie}`]);
 	});
 
@@ -93,7 +95,7 @@ describe('syncLanding', () => {
 		expect(row).toMatchObject({ title: 'Le T', releaseDate: '2001-02-03', backdropPath: '/1.jpg' });
 	});
 
-	it('stops asking TMDB once both lists are full', async () => {
+	it('fills both lists, over several statements, and then stops asking TMDB', async () => {
 		for (let n = 1; n <= LANDING_LIST_SIZE * 2 + 5; n++) await film(n);
 		const asked: number[] = [];
 		const lookUp = details();
@@ -106,6 +108,8 @@ describe('syncLanding', () => {
 			quiet
 		);
 		expect(asked).toHaveLength(LANDING_LIST_SIZE * 2);
+		expect(await stored('popular')).toHaveLength(LANDING_LIST_SIZE);
+		expect(await stored('independent')).toHaveLength(LANDING_LIST_SIZE);
 	});
 
 	it('replaces the lists on the next run, and keeps them when no film qualifies or TMDB fails', async () => {

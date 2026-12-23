@@ -1,6 +1,6 @@
 import type { LandingFilm, LandingList, LandingLists } from '#lib/media/types/landing.ts';
 
-/** The lists in the order the page offers them; the first one with films opens. */
+/** The lists in the order the page offers them; the first one with films opens by default. */
 const LISTS: readonly LandingList[] = ['popular', 'independent'];
 
 /**
@@ -10,8 +10,17 @@ const LISTS: readonly LandingList[] = ['popular', 'independent'];
  */
 export class FilmReelState {
 	readonly #lists: () => LandingLists;
-	list = $state<LandingList>('popular');
-	index = $state(0);
+	readonly #requested: () => string | null;
+	/** The open list: the requested one when it has films, else the first that has. */
+	readonly list: LandingList = $derived.by(() => {
+		const requested = this.#requested();
+		return this.names.find((name) => name === requested) ?? this.names[0] ?? 'popular';
+	});
+	/** The film shown, by its place in the open list. Another list opens on its first film. */
+	index = $derived.by(() => {
+		void this.list;
+		return 0;
+	});
 	/** The "Rotate films" switch. */
 	rotating = $state(true);
 	/** The pointer or the keyboard focus is on what would change. */
@@ -20,10 +29,10 @@ export class FilmReelState {
 	/** After a reader picks a film or a list, the change is announced; rotation stays quiet. */
 	picked = $state(false);
 
-	constructor(lists: () => LandingLists) {
+	/** `requested` is the page's `?list=` value, which may be missing or name no list. */
+	constructor(lists: () => LandingLists, requested: () => string | null) {
 		this.#lists = lists;
-		const all = lists();
-		this.list = LISTS.find((name) => all[name].length > 0) ?? 'popular';
+		this.#requested = requested;
 	}
 
 	/** The lists that have films. */
@@ -73,13 +82,6 @@ export class FilmReelState {
 	pick(index: number) {
 		this.index = index;
 		this.rotating = false;
-		this.picked = true;
-	}
-
-	open(list: LandingList) {
-		if (list === this.list) return;
-		this.list = list;
-		this.index = 0;
 		this.picked = true;
 	}
 }

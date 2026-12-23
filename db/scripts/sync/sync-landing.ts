@@ -1,5 +1,6 @@
-import { and, desc, eq, isNotNull, or } from 'drizzle-orm';
+import { and, desc, eq, getTableColumns, isNotNull, or } from 'drizzle-orm';
 import type { Db } from '../../client.ts';
+import { chunkForD1 } from '../../lib/chunkForD1.ts';
 import { hasMajorStudio } from '../../lib/majorStudios.ts';
 import { landingFilms, type landingList } from '../../schema/landing.ts';
 import { titleBechdel, titleUm } from '../../schema/sources.ts';
@@ -8,10 +9,12 @@ import { isMain } from '../../../scripts/lib/is-main.ts';
 import { runSync } from './lib/run.ts';
 import { readTmdbFilm, type TmdbFilm } from './lib/tmdb-film.ts';
 
-/** Films stored per list: the page shows fewer, and leaves out one whose title page has no settled answer. */
-export const LANDING_LIST_SIZE = 6;
+/** Films stored per list: the pool each page load draws its few films from. */
+export const LANDING_LIST_SIZE = 50;
 /** How far down the popularity order the sync looks, one TMDB request per film. */
 const MAX_CANDIDATES = 300;
+// A row binds every column of its table.
+const ROW_COLUMNS = Object.keys(getTableColumns(landingFilms)).length;
 const DELAY_MS = 250; // stay under TMDB rate limit (40 req/10s)
 
 type ListName = (typeof landingList)[number];
@@ -78,7 +81,10 @@ export async function syncLanding(
 		log('Landing: no rated film has a TMDB backdrop, so the lists stay as they were.');
 		return counts;
 	}
-	await db.batch([db.delete(landingFilms), db.insert(landingFilms).values(rows)]);
+	await db.batch([
+		db.delete(landingFilms),
+		...chunkForD1(rows, ROW_COLUMNS).map((chunk) => db.insert(landingFilms).values(chunk))
+	]);
 	log(`Landing: ${counts.popular} popular and ${counts.independent} independent films listed.`);
 	return counts;
 }

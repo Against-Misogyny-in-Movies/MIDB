@@ -7,11 +7,16 @@
 
 	interface Props {
 		lists: LandingLists;
+		/** The `?list=` parameter: the list to open. */
+		list?: string | null;
 	}
 
-	let { lists }: Props = $props();
+	let { lists, list = null }: Props = $props();
 
-	const reel = new FilmReelState(() => lists);
+	const reel = new FilmReelState(
+		() => lists,
+		() => list
+	);
 	const rotating = $derived(
 		reel.rotating && reel.films.length > 1 && !prefersReducedMotion.current
 	);

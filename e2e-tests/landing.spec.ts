@@ -38,9 +38,23 @@ test.describe('with films', () => {
 		await expect(link).toHaveAttribute('href', /^\/movie\/\d+$/);
 		await expect(rotate).not.toBeChecked();
 
-		await page.getByRole('button', { name: 'Independent' }).click();
+		// The list is in the address: changing it keeps the films, and a reload keeps the list.
+		const lists = page.getByRole('group', { name: 'Film list' });
+		const popular = await films.locator('.name').allInnerTexts();
+		const independent = lists.getByRole('link', { name: 'Independent' });
+		await page.evaluate(() => window.scrollTo(0, 200));
+		await independent.click();
+		await expect(page).toHaveURL('/?list=independent');
+		await expect(independent).toBeFocused();
+		expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 		await expect(link).not.toHaveText(second);
 		await expect(link).toHaveText(await nameOf(0));
+		await page.goBack();
+		await expect(page).toHaveURL('/');
+		await expect(films.locator('.name')).toHaveText(popular);
+		await page.goForward();
+		await page.reload();
+		await expect(independent).toHaveAttribute('aria-current', 'true');
 		expect(violations).toEqual([]);
 	});
 });
