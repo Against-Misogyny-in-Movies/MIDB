@@ -4,7 +4,7 @@ import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
 
 const props = {
 	id: 'bechdel',
-	title: 'Bechdel Test, criterion by criterion',
+	title: 'Passes the Bechdel Test',
 	source: 'BechdelTest.com',
 	sourceLabel: 'BechdelTest.com',
 	sourceHref: 'https://bechdeltest.com/view/1',

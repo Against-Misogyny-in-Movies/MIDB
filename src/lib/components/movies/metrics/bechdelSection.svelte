@@ -17,7 +17,9 @@
 {#if bechdel}
 	<SourceRow
 		id="bechdel"
-		title="Bechdel Test, criterion by criterion"
+		title={bechdel.rating === 3
+			? BECHDEL_TIERS[3].label
+			: `Scores ${bechdel.rating} of 3 on the Bechdel Test`}
 		source="BechdelTest.com"
 		sourceLabel="BechdelTest.com"
 		sourceHref="https://bechdeltest.com/view/{bechdel.bechdelId}"
