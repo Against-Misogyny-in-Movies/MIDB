@@ -58,11 +58,17 @@ function dddHeaders() {
 	return { 'X-API-KEY': env.DDD_API_KEY ?? '', Accept: 'application/json' };
 }
 
+/** Whether DDD answered the request; an error status is logged, since callers only see `failed`. */
+function answered(step: 'search' | 'media', response: Response): boolean {
+	if (!response.ok) console.error(`[ddd] ${step} answered ${response.status}`);
+	return response.ok;
+}
+
 async function fetchMediaTags(
 	itemId: number
 ): Promise<{ tags: TriggerTag[]; isSeries: boolean; failed: boolean }> {
 	const mediaRes = await fetch(`${DDD_BASE}/media/${itemId}`, { headers: dddHeaders() });
-	if (!mediaRes.ok) return { tags: [], isSeries: false, failed: true };
+	if (!answered('media', mediaRes)) return { tags: [], isSeries: false, failed: true };
 
 	const mediaData: DddMediaItem = await mediaRes.json();
 	const isSeries = mediaData.item?.itemType?.index1 === 'season';
@@ -102,7 +108,7 @@ export async function getTriggerTagsLive(imdbId: string | null): Promise<DddLook
 		const searchRes = await fetch(`${DDD_BASE}/dddsearch?imdb=${encodeURIComponent(imdbId)}`, {
 			headers: dddHeaders()
 		});
-		if (!searchRes.ok) return { result: EMPTY, failed: true };
+		if (!answered('search', searchRes)) return { result: EMPTY, failed: true };
 
 		const searchData = (await searchRes.json()) as { items?: DddSearchItem[] } | null;
 		const items: DddSearchItem[] = searchData?.items ?? [];
@@ -137,7 +143,7 @@ export async function getTriggerTagsForSeries(series: {
 		const searchRes = await fetch(`${DDD_BASE}/dddsearch?q=${encodeURIComponent(series.title)}`, {
 			headers: dddHeaders()
 		});
-		if (!searchRes.ok) return { result: empty, failed: true };
+		if (!answered('search', searchRes)) return { result: empty, failed: true };
 
 		const searchData = (await searchRes.json()) as { items?: DddSearchItem[] } | null;
 		const items: DddSearchItem[] = searchData?.items ?? [];

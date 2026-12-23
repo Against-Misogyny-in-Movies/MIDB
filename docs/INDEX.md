@@ -64,7 +64,7 @@ Read the sections your task touches.
   - 404–449 User & roles (~4.4K)
     - 442–449 Migrations (~490)
   - 450–480 Source sync (~2.1K) ← 3
-  - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
+  - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.6K)
   - 556–606 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
   - 607–626 UM Disambiguation (~830)
   - 627–635 UM flag rendering (~250)

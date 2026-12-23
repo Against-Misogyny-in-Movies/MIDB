@@ -27,16 +27,39 @@ const INCOMPLETE_TTL_MS = 60 * 1000;
 /** How long the page waits for Does the Dog Die before it renders without it. */
 const DDD_BUDGET_MS = 1000;
 
+type AskDdd = (imdbId: string | null) => Promise<DddLookup>;
+
 /**
- * The film's Does the Dog Die answer; an error or a slow answer counts as failed. A slow lookup
- * goes on after the response, so the next reader finds its answer in the cache.
+ * Asks Does the Dog Die about one film at a time, in the order asked, as a visit to each title
+ * page would: a burst for every film at once can be refused. An error counts as failed.
  */
-async function dddLookup(imdbId: string | null): Promise<DddLookup> {
-	const lookup = getTriggerTagsLive(imdbId).catch(() => failedDddLookup());
+function dddQueue(): AskDdd {
+	let last: Promise<unknown> = Promise.resolve();
+	return (imdbId) => {
+		const lookup = last
+			.then(() => getTriggerTagsLive(imdbId))
+			.catch((err: unknown) => {
+				console.error('[landing] Does the Dog Die lookup failed', err);
+				return failedDddLookup();
+			});
+		last = lookup;
+		return lookup;
+	};
+}
+
+/**
+ * The film's Does the Dog Die answer; one that takes too long counts as failed. Its lookup goes
+ * on after the response, so the next reader finds the answer in the cache.
+ */
+async function dddLookup(ask: AskDdd, imdbId: string | null): Promise<DddLookup> {
+	const lookup = ask(imdbId);
 	waitUntil(lookup);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const timeout = new Promise<DddLookup>((resolve) => {
-		timer = setTimeout(() => resolve(failedDddLookup()), DDD_BUDGET_MS);
+		timer = setTimeout(() => {
+			console.warn('[landing] Does the Dog Die took longer than the page waits');
+			resolve(failedDddLookup());
+		}, DDD_BUDGET_MS);
 	});
 	try {
 		return await Promise.race([lookup, timeout]);
@@ -89,24 +112,25 @@ async function settledEntry(row: Row): Promise<UmEntry | null | undefined> {
 }
 
 /**
- * The verdict of the film's own page. Without an answer from Does the Dog Die, a verdict it could
- * still raise reads as not enough data, so a film never reads safer here than there.
+ * The verdict of the film's own page. Without an answer from Does the Dog Die, a warning from
+ * Unconsenting Media stands, and "Safer to watch" reads as not enough data: nothing has cleared
+ * the film.
  */
 function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingFilm['safety'] {
 	const scored = scoreSafety(entry, result);
-	const { tier, label } = failed && scored.tier !== 'harmful' ? scoreSafety(null, result) : scored;
+	const { tier, label } = failed && scored.tier === 'safe' ? scoreSafety(null, result) : scored;
 	return { tier, label };
 }
 
 /** The film as the page shows it, or null when it cannot be shown. Cached per film. */
-async function toLandingFilm(row: Row): Promise<LandingFilm | null> {
+async function toLandingFilm(row: Row, ask: AskDdd): Promise<LandingFilm | null> {
 	const { film } = await getCached<{ film: LandingFilm | null; failed: boolean }>(
 		`landing:film:v1:${row.tmdbId}`,
 		({ failed }) => (failed ? INCOMPLETE_TTL_MS : TTL_MS),
 		async () => {
 			const entry = await settledEntry(row);
 			if (entry === undefined) return { film: null, failed: false };
-			const lookup = await dddLookup(row.imdbId);
+			const lookup = await dddLookup(ask, row.imdbId);
 			const { result: ddd, failed } = lookup;
 			return {
 				failed,
@@ -126,7 +150,7 @@ async function toLandingFilm(row: Row): Promise<LandingFilm | null> {
 }
 
 /** Up to `REEL_SIZE` films at random, drawing again for each one that cannot be shown. */
-async function draw(rows: Row[]): Promise<LandingFilm[]> {
+async function draw(rows: Row[], ask: AskDdd): Promise<LandingFilm[]> {
 	const left = [...rows];
 	const films: LandingFilm[] = [];
 	while (films.length < REEL_SIZE && left.length > 0) {
@@ -134,7 +158,8 @@ async function draw(rows: Row[]): Promise<LandingFilm[]> {
 			{ length: Math.min(REEL_SIZE - films.length, left.length) },
 			() => left.splice(Math.floor(Math.random() * left.length), 1)[0]
 		);
-		films.push(...(await Promise.all(drawn.map(toLandingFilm))).filter((film) => film !== null));
+		const shown = await Promise.all(drawn.map((row) => toLandingFilm(row, ask)));
+		films.push(...shown.filter((film) => film !== null));
 	}
 	return films;
 }
@@ -149,7 +174,12 @@ export async function getLandingFilms(): Promise<LandingLists> {
 		(pool) => (pool.length > 0 ? TTL_MS : INCOMPLETE_TTL_MS),
 		readRows
 	);
-	const from = (list: LandingList) => draw(rows.filter((row) => row.list === list));
+	const ask = dddQueue();
+	const from = (list: LandingList) =>
+		draw(
+			rows.filter((row) => row.list === list),
+			ask
+		);
 	const [popular, independent] = await Promise.all([from('popular'), from('independent')]);
 	return { popular, independent };
 }
