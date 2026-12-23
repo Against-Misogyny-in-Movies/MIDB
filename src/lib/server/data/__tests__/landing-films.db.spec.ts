@@ -140,6 +140,23 @@ describe('getLandingFilms', () => {
 		expect(getTriggerTagsLive).toHaveBeenCalledTimes(seen.size);
 	});
 
+	it('keeps a film with its answer for a day, then asks again', async () => {
+		await listed('popular', 0, { um: {} });
+		expect((await getLandingFilms()).popular[0].safety.tier).toBe('safe');
+		vi.mocked(getTriggerTagsLive).mockResolvedValue(ASSAULT);
+		const start = Date.now();
+		const now = vi.spyOn(Date, 'now');
+		const HOUR = 60 * 60 * 1000;
+		try {
+			now.mockReturnValue(start + 23 * HOUR);
+			expect((await getLandingFilms()).popular[0].safety.tier).toBe('safe');
+			now.mockReturnValue(start + 25 * HOUR);
+			expect((await getLandingFilms()).popular[0].safety.tier).toBe('harmful');
+		} finally {
+			now.mockRestore();
+		}
+	});
+
 	it('draws another film for each one it cannot show', async () => {
 		for (let i = 0; i < REEL_SIZE; i++) await listed('popular', i, { rating: null });
 		for (let i = 0; i < REEL_SIZE; i++) await listed('popular', REEL_SIZE + i);
