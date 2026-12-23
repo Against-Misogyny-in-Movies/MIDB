@@ -27,10 +27,8 @@
 	// What each list holds: `db/scripts/sync/sync-landing.ts` stores the films, and each page load
 	// draws from them (`#lib/server/data/landing-films.ts`).
 	const NOTES: Record<LandingList, string> = {
-		popular:
-			'A random pick from the most popular films on TMDB with a Bechdel Test rating or an Unconsenting Media entry.',
-		independent:
-			'A random pick from the next most popular films, leaving out those from major studios.'
+		popular: 'Taken from the most popular films on TMDB.',
+		independent: 'Taken from popular films on TMDB, major studios excluded.'
 	};
 
 	// A still that fails to load leaves its plain plate, not the browser's broken-image icon. The
