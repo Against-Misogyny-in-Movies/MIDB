@@ -17,12 +17,7 @@ export interface LandingFilm {
 	bechdelRating: number | null;
 	/** Null without an Unconsenting Media entry. */
 	umConcerns: number | null;
-	/**
-	 * Whether Does the Dog Die has a sexual violence warning, by the rule that raises the verdict.
-	 * Null when it did not answer or has no page for the film.
-	 */
-	dddSexualViolence: boolean | null;
-	/** The content safety verdict of the film's own page; `unknown` while it could still get worse. */
+	/** The content safety verdict on Unconsenting Media alone; `unknown` without an entry. */
 	safety: { tier: SafetyTier; label: string };
 }
 

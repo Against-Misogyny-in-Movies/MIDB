@@ -8,16 +8,16 @@ const film = (over: Partial<LandingFilm>): LandingFilm => ({
 	backdropPath: '/x.jpg',
 	bechdelRating: 3,
 	umConcerns: 0,
-	dddSexualViolence: false,
 	safety: { tier: 'safe', label: 'Safer to watch' },
 	...over
 });
+const unknown = { tier: 'unknown', label: 'Not enough data' } as const;
 const harmful = { tier: 'harmful', label: 'Harmful content' } as const;
 
 describe('filmSentence', () => {
 	test('both good: "and"', () => {
 		expect(filmSentence(film({}))).toEqual({
-			safety: { text: 'has no sexual violence concerns', tone: 'pos' },
+			safety: { text: 'has no Unconsenting Media concerns', tone: 'pos' },
 			joiner: 'and',
 			bechdel: { text: 'passes the Bechdel Test', tone: 'pos' }
 		});
@@ -44,7 +44,7 @@ describe('filmSentence', () => {
 	});
 
 	test('a missing rating or entry says so, in the neutral tone', () => {
-		const noEntry = filmSentence(film({ bechdelRating: 0, umConcerns: null }));
+		const noEntry = filmSentence(film({ bechdelRating: 0, umConcerns: null, safety: unknown }));
 		expect(noEntry.safety).toEqual({ text: 'has no Unconsenting Media entry', tone: 'neutral' });
 		expect(noEntry.joiner).toBe('and');
 		expect(filmSentence(film({ bechdelRating: null })).bechdel).toEqual({
@@ -52,24 +52,4 @@ describe('filmSentence', () => {
 			tone: 'neutral'
 		});
 	});
-
-	test("without an answer from Does the Dog Die, no concerns are Unconsenting Media's alone", () => {
-		expect(filmSentence(film({ dddSexualViolence: null })).safety).toEqual({
-			text: 'has no Unconsenting Media concerns',
-			tone: 'pos'
-		});
-		const unanswered = { tier: 'unknown', label: 'Not enough data' } as const;
-		expect(filmSentence(film({ dddSexualViolence: null, safety: unanswered })).safety.tone).toBe(
-			'neutral'
-		);
-	});
-
-	test.each([0, null])(
-		'a Does the Dog Die warning is never read as no concerns (UM: %s)',
-		(umConcerns) => {
-			const s = filmSentence(film({ umConcerns, dddSexualViolence: true, safety: harmful }));
-			expect(s.safety).toEqual({ text: 'has a sexual violence warning', tone: 'neg' });
-			expect(s.joiner).toBe('but');
-		}
-	);
 });

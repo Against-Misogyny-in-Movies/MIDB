@@ -47,8 +47,6 @@ export async function syncLanding(
 			and(
 				eq(titles.kind, 'movie'),
 				isNotNull(titles.tmdbId),
-				// The page looks up Does the Dog Die by IMDb id.
-				isNotNull(titles.imdbId),
 				isNotNull(titles.popularity),
 				or(isNotNull(titleBechdel.titleId), isNotNull(titleUm.titleId))
 			)
