@@ -21,13 +21,14 @@ import { getUnconsentingCandidates } from './um-candidates.ts';
 /** Films the page shows per list, drawn from the ones the sync stored (`LANDING_LIST_SIZE`). */
 export const REEL_SIZE = 4;
 
+/** The stored films and their Unconsenting Media entries, so a sync shows here within the hour. */
 const POOL_TTL_MS = 60 * 60 * 1000;
 /**
- * A day, so most draws find their films cached and the page seldom waits for Does the Dog Die. A
- * verdict here can trail the film's own page by as long.
+ * A day, so most draws find the answers cached and the page seldom waits for Does the Dog Die. A
+ * verdict here can trail that source by as long.
  */
-const FILM_TTL_MS = 24 * 60 * 60 * 1000;
-/** No films yet, or a film without its Does the Dog Die answer, is kept briefly. */
+const DDD_TTL_MS = 24 * 60 * 60 * 1000;
+/** No films yet, or a failed Does the Dog Die answer, is kept briefly. */
 const INCOMPLETE_TTL_MS = 60 * 1000;
 /** How long the page waits for Does the Dog Die before it renders without it. */
 const DDD_BUDGET_MS = 1000;
@@ -105,12 +106,14 @@ type Row = Awaited<ReturnType<typeof readRows>>[number];
 async function settledEntry(row: Row): Promise<UmEntry | null | undefined> {
 	const candidates = row.bound
 		? []
-		: await getUnconsentingCandidates({
-				title: row.title,
-				imdbId: row.imdbId,
-				tmdbId: String(row.tmdbId),
-				releaseDate: row.releaseDate ?? ''
-			});
+		: await getCached(`landing:um:v1:${row.tmdbId}`, POOL_TTL_MS, () =>
+				getUnconsentingCandidates({
+					title: row.title,
+					imdbId: row.imdbId,
+					tmdbId: String(row.tmdbId),
+					releaseDate: row.releaseDate ?? ''
+				})
+			);
 	const entry = settledUmEntry(row.bound, candidates);
 	if (entry === null && (candidates.length > 1 || row.rating === null)) return undefined;
 	return entry;
@@ -127,31 +130,27 @@ function verdict(entry: UmEntry | null, { result, failed }: DddLookup): LandingF
 	return { tier, label };
 }
 
-/** The film as the page shows it, or null when it cannot be shown. Cached per film. */
+/** The film as the page shows it, or null when it cannot be shown. */
 async function toLandingFilm(row: Row, ask: AskDdd): Promise<LandingFilm | null> {
-	const { film } = await getCached<{ film: LandingFilm | null; failed: boolean }>(
-		`landing:film:v1:${row.tmdbId}`,
-		({ failed }) => (failed ? INCOMPLETE_TTL_MS : FILM_TTL_MS),
-		async () => {
-			const entry = await settledEntry(row);
-			if (entry === undefined) return { film: null, failed: false };
-			const lookup = await dddLookup(ask, row.imdbId);
-			const { result: ddd, failed } = lookup;
-			return {
-				failed,
-				film: {
-					title: row.title,
-					tmdbId: row.tmdbId,
-					backdropPath: row.backdropPath,
-					bechdelRating: row.rating,
-					umConcerns: entry ? umFlagCount(entry) : null,
-					dddSexualViolence: failed || ddd.itemId === null ? null : hasSexualViolenceWarning(ddd),
-					safety: verdict(entry, lookup)
-				}
-			};
-		}
+	const entry = await settledEntry(row);
+	if (entry === undefined) return null;
+	// Only this answer is kept for a day: with the entry in it, a film the sync has just found one
+	// for would read as having none, unlike its own page.
+	const lookup = await getCached(
+		`landing:ddd:v1:${row.tmdbId}`,
+		({ failed }) => (failed ? INCOMPLETE_TTL_MS : DDD_TTL_MS),
+		() => dddLookup(ask, row.imdbId)
 	);
-	return film;
+	const { result: ddd, failed } = lookup;
+	return {
+		title: row.title,
+		tmdbId: row.tmdbId,
+		backdropPath: row.backdropPath,
+		bechdelRating: row.rating,
+		umConcerns: entry ? umFlagCount(entry) : null,
+		dddSexualViolence: failed || ddd.itemId === null ? null : hasSexualViolenceWarning(ddd),
+		safety: verdict(entry, lookup)
+	};
 }
 
 /** Up to `REEL_SIZE` films at random, drawing again for each one that cannot be shown. */
@@ -171,7 +170,8 @@ async function draw(rows: Row[], ask: AskDdd): Promise<LandingFilm[]> {
 
 /**
  * The landing page's two lists, each a new random draw per call from the films the daily sync
- * stored. The stored films are cached for an hour and each film's values for a day, the draw never.
+ * stored. The stored films and their Unconsenting Media entries are cached for an hour, the Does
+ * the Dog Die answers for a day, the draw never.
  */
 export async function getLandingFilms(): Promise<LandingLists> {
 	const rows = await getCached(

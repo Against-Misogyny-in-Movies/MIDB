@@ -4,6 +4,7 @@ import type { Db } from '../../client.ts';
 import { titles } from '../../schema/titles.ts';
 import { titleUm, umSource } from '../../schema/sources.ts';
 import { chunkForD1 } from '../../lib/chunkForD1.ts';
+import { normalizeTitle } from '../../lib/normalizeTitle.ts';
 import { parseUmFeed, UM_FLAG_KEYS, type UmSourceRow } from '../../lib/sources/um-feed.ts';
 import { buildCleanTitleIndex, matchUmFilm } from '../../lib/sources/um-match.ts';
 import { isMain } from '../../../scripts/lib/is-main.ts';
@@ -215,10 +216,14 @@ interface BindingPlan {
 /** The bindings the films and the feed imply, against those stored. One UM film per title: the highest id wins. */
 async function planBindings(db: Db, rows: readonly UmSourceRow[]): Promise<BindingPlan> {
 	const films = await db
-		.select({ id: titles.id, cleanTitle: titles.cleanTitle, year: titles.year })
+		.select({ id: titles.id, title: titles.title, year: titles.year })
 		.from(titles)
 		.where(eq(titles.kind, 'movie'));
-	const index = buildCleanTitleIndex(films);
+	// Keyed here, not from the stored `clean_title`, which keeps an older rule's key until the
+	// Bechdel sync reads the film's year again.
+	const index = buildCleanTitleIndex(
+		films.map(({ title, ...film }) => ({ ...film, cleanTitle: normalizeTitle(title) }))
+	);
 	const current = new Map(
 		(await db.select({ titleId: titleUm.titleId, umId: titleUm.umId }).from(titleUm)).map((r) => [
 			r.titleId,

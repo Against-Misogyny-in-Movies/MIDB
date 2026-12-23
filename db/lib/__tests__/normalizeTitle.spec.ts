@@ -34,12 +34,24 @@ describe('normalizeTitle', () => {
 		expect(normalizeTitle('Amélie')).toBe('amelie');
 	});
 
-	it('matches UM cleanNameArticles convention for "A Quiet Place"', () => {
-		expect(normalizeTitle('A Quiet Place')).toBe('quiet place');
+	it.each([
+		['Spider-Man', 'Spider Man', 'spider man'],
+		['Face/Off', 'FaceOff', 'faceoff'],
+		['Ghostbusters II', 'Ghostbusters 2', 'ghostbusters 2'],
+		['Stan & Ollie', 'Stan and Ollie', 'stan and ollie'],
+		['Imagine Me &amp; You', 'Imagine Me &Amp; You', 'imagine me and you']
+	])('gives %s and %s one key', (a, b, key) => {
+		expect(normalizeTitle(a)).toBe(key);
+		expect(normalizeTitle(b)).toBe(key);
 	});
 
-	it('matches UM cleanNameArticles for "A Quiet Place Part II"', () => {
-		expect(normalizeTitle('A Quiet Place Part II')).toBe('quiet place part ii');
+	it.each([
+		['Die Hard', 'die hard'],
+		['I, Tonya', 'i tonya'],
+		['La La Land', 'la la land'],
+		['Malcolm X', 'malcolm x']
+	])('keeps the words of %s', (title, key) => {
+		expect(normalizeTitle(title)).toBe(key);
 	});
 
 	it('collapses multiple spaces', () => {

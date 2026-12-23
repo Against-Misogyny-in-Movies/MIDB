@@ -52,7 +52,7 @@ Read the sections your task touches.
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.8K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~105.0K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
@@ -63,7 +63,7 @@ Read the sections your task touches.
   - 364–403 Routes (~28.4K)
   - 404–449 User & roles (~4.4K)
     - 442–449 Migrations (~490)
-  - 450–480 Source sync (~2.1K) ← 3
+  - 450–480 Source sync (~2.2K) ← 3
   - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.6K)
   - 556–606 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
   - 607–626 UM Disambiguation (~830)
@@ -74,7 +74,7 @@ Read the sections your task touches.
   - 670–681 Shared marker pattern (metric row markers) (~410) ← 5
   - 682–727 Component library (`src/lib/components/`) (~21.9K)
   - 728–737 Live search (`src/lib/components/search/`) (~590)
-  - 738–751 Server cache (`src/lib/server/cache/`) (~720)
+  - 738–751 Server cache (`src/lib/server/cache/`) (~730)
   - 752–767 TMDB integration (~830)
   - 768–786 Auth flow (Better Auth) (~2.1K)
   - 787–809 Caching policy (~2.1K) ← 9

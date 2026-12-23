@@ -32,6 +32,16 @@ describe('parseUmFeed', () => {
 		expect(row.sourceUpdatedAt).toEqual(new Date(item(1449).updatedAt as string));
 	});
 
+	it.each([
+		['Iron Man 2', 'iron man ii', 'iron man 2'],
+		['Deadpool & Wolverine', 'deadpool andamp; wolverine', 'deadpool and wolverine'],
+		["It's a Wonderful Life", 'skits a wonderful life', 'its a wonderful life'],
+		['君の名は', '君の名は', '君の名は']
+	])('keys %s on its title, not on UM’s respelling', (name, cleanNameArticles, key) => {
+		const [row] = parseUmFeed([{ ...item(1449), name, cleanName: name, cleanNameArticles }]);
+		expect(row.cleanTitleKey).toBe(key);
+	});
+
 	it('takes the key and the year from UM’s own name, stripping a trailing year', () => {
 		const row = parseUmFeed(feed).find((r) => r.umId === 10475)!;
 		expect(row).toMatchObject({ cleanName: '10 31 2017', cleanTitleKey: '10 31', year: 2017 });

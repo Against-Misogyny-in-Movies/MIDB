@@ -227,6 +227,18 @@ describe('source sync (fixtures)', () => {
 		expect(await bindingsByTitle()).not.toHaveProperty('22 Jump Street');
 	});
 
+	it('binds a film whose stored key is from an older rule', async () => {
+		await db.insert(titles).values({
+			kind: 'movie',
+			imdbId: 'tt1',
+			title: '22 Jump-Street',
+			cleanTitle: '22 jumpstreet',
+			year: 2014
+		});
+		await syncUm(db, await sources.umFeed(), quiet);
+		expect(await bindingsByTitle()).toEqual({ '22 Jump-Street': 1449 });
+	});
+
 	it('upserts a changed Bechdel title and a changed rating, leaving the rest', async () => {
 		await syncBechdel(db, sources, quiet);
 		await trackWrites('titles', 'title_bechdel');

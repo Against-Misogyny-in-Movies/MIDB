@@ -72,13 +72,14 @@ export function parseUmFeed(json: unknown): UmSourceRow[] {
 		}
 		const item = parsed.data;
 
-		// UM's own normalised name is the canonical key. Its `cleanNameArticles` may end in the year
-		// ("wuthering heights 2026"), so the year is stripped for a stable key and kept as the year.
+		// The key comes from UM's title, by the rule that keys the films. UM's `cleanNameArticles` is
+		// not it: it respells titles ("iron man ii", "deadpool andamp; wolverine", "skits a wonderful
+		// life"). A year at the end ("Emma (2020)") is stripped from the key and kept as the year.
 		const name = item.name?.trim() ?? '';
 		const cleanName = item.cleanName?.trim() ?? '';
 		const cleanNameArticles = item.cleanNameArticles?.trim() ?? '';
 		const { key, year: embeddedYear } = stripTrailingYear(
-			cleanNameArticles || cleanName || normalizeTitle(name)
+			normalizeTitle(name) || cleanNameArticles || cleanName
 		);
 		const feedYear = item.yearOfRelease ?? null;
 		rows.push({
