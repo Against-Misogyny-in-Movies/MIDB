@@ -89,15 +89,16 @@ describe('source sync (fixtures)', () => {
 			inserted: 21,
 			updated: 0,
 			deleted: 0,
-			matchedFilms: 14,
+			matchedFilms: 11,
 			bindings: 10,
-			ambiguous: 0,
+			ambiguous: 3,
 			noMatch: 5
 		});
 		expect(await tally()).toMatchObject({ um: 21, bindings: 10 });
 
-		// With several UM items on one film, the highest id is bound.
-		expect(await bindingsByTitle()).toMatchObject({ Ava: 6489, 'The Call': 14975, 'Emma.': 8551 });
+		// The films are from 2020: Ava (2017), The Call (2013) and Emma (1996) are other films. Of two
+		// entries that fit as well, the highest id is bound (The Call).
+		expect(await bindingsByTitle()).toMatchObject({ Ava: 6489, 'The Call': 14975, 'Emma.': 3888 });
 
 		// A binding holds only (title_id, um_id); every flag is read from um_source.
 		const [binding] = await db.select().from(titleUm).limit(1);
@@ -194,9 +195,10 @@ describe('source sync (fixtures)', () => {
 		).toEqual([]);
 
 		const bound = await bindingsByTitle();
-		expect(bound.Ava).toBe(4433);
+		// Ava (2017) does not take the place of the 2020 film's entry.
+		expect(bound.Ava).toBeUndefined();
 		expect(bound["I'm Thinking of Ending Things"]).toBeUndefined();
-		expect(await tally()).toMatchObject({ um: 19, bindings: 9 });
+		expect(await tally()).toMatchObject({ um: 19, bindings: 8 });
 	});
 
 	it('binds a film added after the UM sync on the next run, and unbinds one that turns ambiguous', async () => {
@@ -211,7 +213,7 @@ describe('source sync (fixtures)', () => {
 			year: 2014
 		});
 		const added = await syncUm(db, await sources.umFeed(), quiet);
-		expect(added).toMatchObject({ inserted: 0, bindingsWritten: 1 });
+		expect(added).toMatchObject({ inserted: 0, bindingsWritten: 1, ambiguous: 3 });
 		expect(await bindingsByTitle()).toMatchObject({ '22 Jump Street': 1449 });
 
 		// A second film with the key makes it ambiguous: UM's year for the item is unknown.
@@ -223,8 +225,37 @@ describe('source sync (fixtures)', () => {
 			year: 1990
 		});
 		const ambiguous = await syncUm(db, await sources.umFeed(), quiet);
-		expect(ambiguous).toMatchObject({ ambiguous: 1, bindingsRemoved: 1 });
+		expect(ambiguous).toMatchObject({ ambiguous: 4, bindingsRemoved: 1 });
 		expect(await bindingsByTitle()).not.toHaveProperty('22 Jump Street');
+	});
+
+	it('binds the entry whose year fits best, and none from another year', async () => {
+		await db.insert(titles).values([
+			{ kind: 'movie', imdbId: 'tt1', title: 'Psycho', cleanTitle: 'psycho', year: 1960 },
+			{ kind: 'movie', imdbId: 'tt2', title: 'Solaris', cleanTitle: 'solaris', year: 2002 },
+			{ kind: 'movie', imdbId: 'tt3', title: 'Hidden', cleanTitle: 'hidden', year: 2015 }
+		]);
+		const items = await feed();
+		const entry = (id: number, name: string, yearOfRelease: number) => ({
+			...items.find((i) => i.id === 1449)!,
+			id,
+			name,
+			yearOfRelease
+		});
+		await syncUm(
+			db,
+			[
+				...items,
+				entry(90001, 'Psycho', 1960),
+				entry(90002, 'Psycho (1998)', 1998),
+				entry(90003, 'Solaris', 1972),
+				entry(90004, 'Hidden', 2015),
+				entry(90005, 'Hidden', 2016),
+				entry(90006, 'Hidden', 0)
+			],
+			quiet
+		);
+		expect(await bindingsByTitle()).toEqual({ Psycho: 90001, Hidden: 90004 });
 	});
 
 	it('binds a film whose stored key is from an older rule', async () => {

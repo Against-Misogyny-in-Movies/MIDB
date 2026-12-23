@@ -46,6 +46,9 @@ const itemSchema = z.object({
 	})
 });
 
+/** UM writes 0 for "year unknown", and has typing slips (206, 2918): neither is a year to match on. */
+const isFilmYear = (year: number) => year >= 1870 && year < 2100;
+
 const kindSchema = z.object({ itemType: z.string() });
 
 /**
@@ -87,8 +90,7 @@ export function parseUmFeed(json: unknown): UmSourceRow[] {
 			kind,
 			cleanName: cleanNameArticles || cleanName || name,
 			cleanTitleKey: key,
-			// UM writes "0" for "year unknown", so a non-positive year is null, never 0.
-			year: embeddedYear ?? (feedYear !== null && feedYear > 0 ? feedYear : null),
+			year: embeddedYear ?? (feedYear !== null && isFilmYear(feedYear) ? feedYear : null),
 			...(Object.fromEntries(UM_FLAG_KEYS.map((key) => [key, item[key]])) as Record<
 				UmFlagKey,
 				boolean

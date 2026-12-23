@@ -52,6 +52,10 @@ describe('parseUmFeed', () => {
 		expect(parseUmFeed(feed).find((r) => r.umId === 1449)!.year).toBeNull();
 	});
 
+	it.each([206, 2918])('stores the impossible year %s as unknown', (yearOfRelease) => {
+		expect(parseUmFeed([{ ...item(1449), yearOfRelease }])[0].year).toBeNull();
+	});
+
 	it('returns no rows for an empty feed, for the caller to reject', () => {
 		expect(parseUmFeed([])).toEqual([]);
 	});

@@ -6,7 +6,12 @@ import { titleUm, umSource } from '../../schema/sources.ts';
 import { chunkForD1 } from '../../lib/chunkForD1.ts';
 import { normalizeTitle } from '../../lib/normalizeTitle.ts';
 import { parseUmFeed, UM_FLAG_KEYS, type UmSourceRow } from '../../lib/sources/um-feed.ts';
-import { buildCleanTitleIndex, matchUmFilm } from '../../lib/sources/um-match.ts';
+import {
+	buildCleanTitleIndex,
+	fitsAsWell,
+	matchUmFilm,
+	type YearFit
+} from '../../lib/sources/um-match.ts';
 import { isMain } from '../../../scripts/lib/is-main.ts';
 import { runBatches } from './lib/batch.ts';
 import { runSync } from './lib/run.ts';
@@ -213,7 +218,10 @@ interface BindingPlan {
 	noMatch: string[];
 }
 
-/** The bindings the films and the feed imply, against those stored. One UM film per title: the highest id wins. */
+/**
+ * The bindings the films and the feed imply, against those stored. One UM film per title: the one
+ * whose year fits best, then the highest id (`rows` are in id order).
+ */
 async function planBindings(db: Db, rows: readonly UmSourceRow[]): Promise<BindingPlan> {
 	const films = await db
 		.select({ id: titles.id, title: titles.title, year: titles.year })
@@ -231,7 +239,7 @@ async function planBindings(db: Db, rows: readonly UmSourceRow[]): Promise<Bindi
 		])
 	);
 
-	const desired = new Map<string, number>();
+	const best = new Map<string, { umId: number; fit: YearFit }>();
 	const ambiguous: string[] = [];
 	const noMatch: string[] = [];
 	let matchedFilms = 0;
@@ -242,7 +250,10 @@ async function planBindings(db: Db, rows: readonly UmSourceRow[]): Promise<Bindi
 		const label = `${row.umId}\t${row.cleanName}\t${row.year ?? ''}`;
 		if (match.kind === 'matched') {
 			matchedFilms++;
-			desired.set(match.titleId, row.umId);
+			const held = best.get(match.titleId);
+			if (!held || fitsAsWell(match.fit, held.fit)) {
+				best.set(match.titleId, { umId: row.umId, fit: match.fit });
+			}
 		} else if (match.kind === 'ambiguous') {
 			ambiguous.push(`${label}\tambiguous\t${match.candidateYears.map((y) => y ?? '').join(',')}`);
 		} else {
@@ -250,6 +261,7 @@ async function planBindings(db: Db, rows: readonly UmSourceRow[]): Promise<Bindi
 		}
 	}
 
+	const desired = new Map([...best].map(([titleId, { umId }]) => [titleId, umId]));
 	const toWrite = [...desired]
 		.filter(([titleId, umId]) => current.get(titleId) !== umId)
 		.map(([titleId, umId]) => ({ titleId, umId }));
