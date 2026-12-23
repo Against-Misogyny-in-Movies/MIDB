@@ -11,7 +11,9 @@ import {
 	type RepVerdict,
 	type SafetyVerdict
 } from './verdict';
-import { sourceIndex, type SourceIndexItem } from './sourceIndex';
+import { dddStatus, type DddStatus } from './dddStatus';
+import { representationCard, safetyCard, type VerdictCardView } from './verdictCard';
+import { letterboxdFact, movieFacts, seriesFacts, type Fact } from './titleFacts';
 import { createTitleSourcesRequest } from './titleSources';
 import { createDddState } from './dddStream.svelte.js';
 import { createLetterboxdState } from './letterboxdStream.svelte.js';
@@ -53,10 +55,13 @@ export class TitleView<K extends 'movie' | 'tv'> {
 	ddd: DddResult | null;
 	/** Tags for the current selection: all tags on movies, the episode filter's on TV. */
 	visibleTags: TriggerTag[];
+	dddStatus: DddStatus;
 	safety: SafetyVerdict;
 	representation: RepVerdict;
-	/** The source index under the verdict. */
-	sources: SourceIndexItem[];
+	/** The two verdicts as their cards show them. */
+	cards: { safety: VerdictCardView; representation: VerdictCardView };
+	/** The About section's facts, with the Letterboxd rating on a film when its keys are set. */
+	facts: Fact[];
 
 	constructor(data: () => TitleViewData<Media<K>>, kind: K) {
 		this.kind = kind;
@@ -86,12 +91,14 @@ export class TitleView<K extends 'movie' | 'tv'> {
 		this.episodes = episodes;
 		this.visibleTags = $derived(episodes ? episodes.visibleTags : (this.ddd?.tags ?? []));
 
-		this.safety = $derived(
-			scoreSafety(
-				this.umData,
-				episodes && this.ddd ? { ...this.ddd, tags: this.visibleTags } : this.ddd
-			)
+		this.dddStatus = $derived(
+			dddStatus(this.ddd, this.visibleTags.length, episodes ? episodes.season !== null : false)
 		);
+
+		const scoredDdd = $derived(
+			episodes && this.ddd ? { ...this.ddd, tags: this.visibleTags } : this.ddd
+		);
+		this.safety = $derived(scoreSafety(this.umData, scoredDdd));
 		this.representation = $derived(
 			scoreRepresentation({
 				cast: this.media.cast,
@@ -102,18 +109,21 @@ export class TitleView<K extends 'movie' | 'tv'> {
 				isSeries
 			})
 		);
-		this.sources = $derived(
-			sourceIndex({
-				kind,
-				bechdelRating: isSeries ? null : (data().bechdel?.rating ?? null),
-				umConcerns: this.umData ? this.flagCount : null,
-				umCandidateCount: this.hasUmCandidates ? this.umCandidates.length : 0,
-				ddd: this.ddd,
-				dddVisibleCount: this.visibleTags.length,
-				dddSeasonPicked: episodes ? episodes.season !== null : false,
-				letterboxd: data().letterboxdEnabled ? { result: letterboxd.current } : undefined
-			})
-		);
+		this.cards = $derived({
+			safety: safetyCard({
+				verdict: this.safety,
+				umData: this.umData,
+				umUnpicked: this.hasUmCandidates,
+				ddd: scoredDdd,
+				dddState: this.dddStatus.state
+			}),
+			representation: representationCard(this.representation)
+		});
+		this.facts = $derived.by(() => {
+			if (isSeries) return seriesFacts(this.media as Series);
+			const facts = movieFacts(this.media as Movie);
+			return data().letterboxdEnabled ? [...facts, letterboxdFact(letterboxd.current)] : facts;
+		});
 	}
 
 	selectUm(entry: UmEntry) {

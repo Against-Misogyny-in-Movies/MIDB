@@ -10,24 +10,28 @@ export type RepTier = 'strong' | 'mixed' | 'poor' | 'unknown';
 export interface VerdictSignal {
 	label: string;
 	detail: string;
-	present: boolean;
-	tone?: VerdictTone;
+	tone: VerdictTone;
 }
 
 export interface AxisVerdict<Tier extends string> {
 	axis: 'safety' | 'representation';
 	tier: Tier;
 	label: string;
-	summary: string;
+	tone: VerdictTone;
+}
+
+export interface SafetyVerdict extends AxisVerdict<SafetyTier> {
+	axis: 'safety';
+	/** Does the Dog Die has not answered yet, so the tier can still rise. */
+	pending: boolean;
+}
+
+export interface RepVerdict extends AxisVerdict<RepTier> {
+	axis: 'representation';
 	signals: VerdictSignal[];
 	signalsPresent: number;
 	signalsTotal: number;
-	tone: VerdictTone;
-	pending?: boolean;
 }
-
-export type SafetyVerdict = AxisVerdict<SafetyTier> & { axis: 'safety' };
-export type RepVerdict = AxisVerdict<RepTier> & { axis: 'representation' };
 
 export interface BechdelLike {
 	rating: number;
@@ -39,14 +43,14 @@ export interface ToneTokens {
 	soft: string;
 }
 
-/** What a verdict's callout says about a tier. */
+/** What the landing and `/resources` say about a tier. */
 export interface TierMeta {
 	label: string;
 	summary: string;
 	tone: VerdictTone;
 }
 
-/** The rated safety tiers, best first. The landing and `/resources` list them from here. */
+/** The rated safety tiers, best first. */
 export const SAFETY_META: Record<Exclude<SafetyTier, 'unknown'>, TierMeta> = {
 	safe: {
 		label: 'Safer to watch',
@@ -84,10 +88,6 @@ export const REP_META: Record<Exclude<RepTier, 'unknown'>, TierMeta> = {
 	}
 };
 
-const UM_LABELS: Record<UmFlagKey, string> = Object.fromEntries(
-	UM_FLAGS.map((f) => [f.key, f.label])
-) as Record<UmFlagKey, string>;
-
 function subTone(score: number | null): VerdictTone {
 	if (score === 2) return 'success';
 	if (score === 1) return 'warn';
@@ -104,6 +104,20 @@ export const SAFETY_HARMFUL_FLAGS: UmFlagKey[] = [
 ];
 
 export const SAFETY_CAUTION_FLAGS: UmFlagKey[] = ['sexHarOnScrn', 'sexAdultTeen', 'rapeMenDisImp'];
+
+/** A concern an Unconsenting Media entry raises. */
+export interface Concern {
+	key: UmFlagKey;
+	label: string;
+	/** `danger` for a flag that makes the verdict harmful, `warn` for one that asks for caution. */
+	tone: 'danger' | 'warn';
+}
+
+/** Every concern flag, the most severe first: the order the title page lists them in. */
+export const CONCERNS_BY_SEVERITY: readonly Concern[] = [
+	...SAFETY_HARMFUL_FLAGS.map((key) => ({ key, tone: 'danger' as const })),
+	...SAFETY_CAUTION_FLAGS.map((key) => ({ key, tone: 'warn' as const }))
+].map(({ key, tone }) => ({ key, tone, label: UM_FLAGS.find((f) => f.key === key)!.label }));
 
 export const SV_DDD_MATCHERS: string[] = [
 	'rape',
@@ -186,11 +200,8 @@ export function scoreSafety(
 	umData: Record<UmFlagKey, boolean> | null,
 	ddd: DddResult | null
 ): SafetyVerdict {
-	// Signal presence
 	const hasUm = umData !== null;
 	const hasDdd = ddd !== null && ddd.tags.length > 0;
-	const signalsPresent = (hasUm ? 1 : 0) + (hasDdd ? 1 : 0);
-	const signalsTotal = 2;
 	const pending = ddd === null; // DDD still streaming
 
 	// Not enough data
@@ -199,10 +210,6 @@ export function scoreSafety(
 			axis: 'safety',
 			tier: 'unknown',
 			label: 'Not enough data',
-			summary: 'Not enough data to rate content safety.',
-			signals: [],
-			signalsPresent: 0,
-			signalsTotal,
 			tone: 'neutral',
 			pending
 		};
@@ -229,58 +236,11 @@ export function scoreSafety(
 		.sort((a, b) => severityOrder.indexOf(b) - severityOrder.indexOf(a))[0];
 	const tier = finalTierStr ?? 'safe';
 
-	// Build signals list
-	const signals: VerdictSignal[] = [];
-
-	// TRUE UM flags in declaration order, skipping noRape
-	if (hasUm) {
-		for (const f of UM_FLAGS) {
-			if (f.key === 'noRape') continue;
-			if (umData[f.key]) {
-				signals.push({
-					label: UM_LABELS[f.key],
-					detail: 'Flagged',
-					present: true,
-					tone: SAFETY_HARMFUL_FLAGS.includes(f.key)
-						? 'danger'
-						: SAFETY_CAUTION_FLAGS.includes(f.key)
-							? 'warn'
-							: 'neutral'
-				});
-			}
-		}
-	}
-
-	// DDD line when tags present
-	if (hasDdd) {
-		const n = ddd.tags.length;
-		signals.push({
-			label: 'Does the Dog Die warnings',
-			detail: String(n),
-			present: true,
-			tone: dddEscalates ? 'danger' : 'neutral'
-		});
-	}
-
-	// Safe sentinel when nothing flagged
-	if (signals.length === 0) {
-		signals.push({
-			label: 'No sexual violence flagged',
-			detail: 'None',
-			present: false,
-			tone: 'success'
-		});
-	}
-
 	const meta = SAFETY_META[tier];
 	return {
 		axis: 'safety',
 		tier,
 		label: meta.label,
-		summary: meta.summary,
-		signals,
-		signalsPresent,
-		signalsTotal,
 		tone: meta.tone,
 		pending
 	};
@@ -316,32 +276,28 @@ export function scoreRepresentation(input: {
 	// Build signals (single site; included in both unknown and final return)
 	const leadsN = Math.min(5, castMembers.length);
 	const signals: VerdictSignal[] = [];
-	if (castScore !== null)
-		signals.push({
-			label: 'Women in cast',
-			detail: `${Math.round(castS! * 100)}%`,
-			present: true,
-			tone: subTone(castScore)
-		});
 	if (leadsScore !== null)
 		signals.push({
 			label: 'Women in top 5 billed',
 			detail: `${Math.round(leadsS! * leadsN)} of ${leadsN}`,
-			present: true,
 			tone: subTone(leadsScore)
 		});
 	if (crewScore !== null)
 		signals.push({
 			label: 'Women in key crew',
 			detail: `${Math.round(crewS! * 100)}%`,
-			present: true,
 			tone: subTone(crewScore)
+		});
+	if (castScore !== null)
+		signals.push({
+			label: 'Women in cast',
+			detail: `${Math.round(castS! * 100)}%`,
+			tone: subTone(castScore)
 		});
 	if (bechdelScore !== null)
 		signals.push({
 			label: 'Bechdel Test',
-			detail: `${bechdel!.rating}/3`,
-			present: true,
+			detail: `${bechdel!.rating} of 3`,
 			tone: subTone(bechdelScore)
 		});
 
@@ -355,7 +311,6 @@ export function scoreRepresentation(input: {
 			axis: 'representation',
 			tier: 'unknown',
 			label: 'Not enough data',
-			summary: 'Not enough data to rate representation.',
 			signals,
 			signalsPresent,
 			signalsTotal,
@@ -371,7 +326,6 @@ export function scoreRepresentation(input: {
 		axis: 'representation',
 		tier,
 		label: meta.label,
-		summary: meta.summary,
 		signals,
 		signalsPresent,
 		signalsTotal,

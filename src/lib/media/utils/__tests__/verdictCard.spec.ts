@@ -1,0 +1,160 @@
+import { describe, expect, test } from 'vitest';
+import type { DddResult, TriggerTag } from '#lib/media/types/ddd.ts';
+import { dddStatus } from '#lib/media/utils/dddStatus.ts';
+import { UM_FLAGS, type UmFlagKey } from '#lib/media/utils/metrics.ts';
+import {
+	CONCERNS_BY_SEVERITY,
+	scoreSafety,
+	type RepVerdict,
+	type VerdictSignal
+} from '#lib/media/utils/verdict.ts';
+import { representationCard, safetyCard } from '#lib/media/utils/verdictCard.ts';
+
+const um = (...raised: UmFlagKey[]) =>
+	Object.fromEntries(UM_FLAGS.map((f) => [f.key, raised.includes(f.key)])) as Record<
+		UmFlagKey,
+		boolean
+	>;
+
+const tag = (doesName: string, episode: number | null = null): TriggerTag => ({
+	topicItemId: 1,
+	topicId: 1,
+	doesName,
+	yesSum: 10,
+	noSum: 0,
+	comment: null,
+	category: null,
+	season: episode,
+	episode
+});
+const ddd = (tags: TriggerTag[], itemId: number | null = 1): DddResult => ({
+	itemId,
+	tags,
+	isSeries: false
+});
+
+const DDD_STATES: Record<string, DddResult | null> = {
+	loading: null,
+	missing: ddd([], null),
+	none: ddd([]),
+	other: ddd([tag('a dog dies')]),
+	escalating: ddd([tag('someone is raped')])
+};
+
+function card(
+	umData: Record<UmFlagKey, boolean> | null,
+	result: DddResult | null,
+	{ umUnpicked = false, visible = result?.tags ?? [] } = {}
+) {
+	const scored = result && { ...result, tags: visible };
+	return safetyCard({
+		verdict: scoreSafety(umData, scored),
+		umData,
+		umUnpicked,
+		ddd: scored,
+		dddState: dddStatus(result, visible.length).state
+	});
+}
+const lines = (c: ReturnType<typeof card>) => [
+	...c.reasons.map((r) => r.label),
+	...(c.more ? [`+${c.more}`] : []),
+	...(c.last ? [c.last.label] : [])
+];
+
+describe('safetyCard', () => {
+	test('Does the Dog Die answering never changes the number of lines', () => {
+		const keys = CONCERNS_BY_SEVERITY.map((c) => c.key);
+		for (const entry of [null, um(), ...keys.map((_, i) => um(...keys.slice(0, i + 1)))]) {
+			const counts = Object.values(DDD_STATES).map((result) => lines(card(entry, result)).length);
+			expect(new Set(counts).size).toBe(1);
+		}
+	});
+
+	test('lists up to four concerns, and three with a link past that', () => {
+		const keys = CONCERNS_BY_SEVERITY.map((c) => c.key);
+		const four = card(um(...keys.slice(0, 4)), DDD_STATES.none);
+		expect([four.reasons.length, four.more]).toEqual([4, 0]);
+		const five = card(um(...keys.slice(0, 5)), DDD_STATES.none);
+		expect([five.reasons.length, five.more]).toEqual([3, 2]);
+	});
+
+	test('the most severe concern comes first, whatever the order of the flags', () => {
+		const c = card(um('sexHarOnScrn', 'rapeOnScreen'), DDD_STATES.none);
+		expect(c.reasons).toEqual([
+			{ label: 'Rape on screen', tone: 'danger' },
+			{ label: 'Sexual harassment on screen', tone: 'warn' }
+		]);
+	});
+
+	test('a harmful concern is rated before Does the Dog Die answers', () => {
+		const c = card(um('rapeOnScreen'), null);
+		expect(c).toMatchObject({ label: 'Harmful content', tone: 'danger', busy: true });
+		expect(c.last?.label).toBe('Waiting for Does the Dog Die.');
+	});
+
+	test('without a concern the rating waits for both sources', () => {
+		for (const entry of [null, um()]) {
+			expect(card(entry, null)).toMatchObject({ label: 'Checking', tone: 'neutral', busy: true });
+		}
+		expect(card(um(), DDD_STATES.none)).toMatchObject({ label: 'Safer to watch', busy: false });
+	});
+
+	test('a sexual violence warning is named as a reason', () => {
+		const warning = { label: 'Does the Dog Die: sexual violence', tone: 'danger' };
+		expect(card(um('sexHarOnScrn'), DDD_STATES.escalating)).toMatchObject({
+			label: 'Harmful content',
+			last: warning
+		});
+		expect(card(null, DDD_STATES.escalating)).toMatchObject({
+			reasons: [warning],
+			last: { label: 'No data from Unconsenting Media.' }
+		});
+	});
+
+	test('says what is missing', () => {
+		expect(lines(card(null, DDD_STATES.missing))).toEqual([
+			'No data from Unconsenting Media.',
+			'No data from Does the Dog Die.'
+		]);
+		expect(card(null, DDD_STATES.missing).label).toBe('Not enough data');
+		expect(lines(card(um(), DDD_STATES.missing))).toEqual([
+			'No sexual violence flagged',
+			'No data from Does the Dog Die.'
+		]);
+		expect(lines(card(null, DDD_STATES.none, { umUnpicked: true }))).toEqual([
+			'Unconsenting Media entry not picked.',
+			'No warnings on Does the Dog Die.'
+		]);
+	});
+
+	test('a series with warnings on episodes only says so', () => {
+		const c = card(um(), ddd([tag('a dog dies', 1)]), { visible: [] });
+		expect(c.last?.label).toBe('Does the Dog Die warns by episode.');
+	});
+});
+
+describe('representationCard', () => {
+	const signal: VerdictSignal = { label: 'Women in cast', detail: '41%', tone: 'warn' };
+	const verdict = (signals: VerdictSignal[], total: number): RepVerdict => ({
+		axis: 'representation',
+		tier: signals.length < 2 ? 'unknown' : 'mixed',
+		label: 'Mixed representation',
+		tone: 'warn',
+		signals,
+		signalsPresent: signals.length,
+		signalsTotal: total
+	});
+
+	test('gives each signal its figure and nothing else when all are there', () => {
+		const c = representationCard(verdict([signal, signal], 2));
+		expect(c.reasons[0]).toEqual({ label: 'Women in cast', value: '41%', tone: 'warn' });
+		expect(c.last).toBeNull();
+	});
+
+	test('says what is missing', () => {
+		expect(representationCard(verdict([signal, signal], 4)).last?.label).toBe(
+			'Based on 2 of 4 signals.'
+		);
+		expect(representationCard(verdict([], 4)).last?.label).toBe('No cast or crew data on TMDB.');
+	});
+});

@@ -36,7 +36,7 @@
 		</div>
 
 		<ul class="legend">
-			{#each segments as seg (seg.key)}
+			{#each segments.filter((s) => breakdown[s.key] > 0) as seg (seg.key)}
 				<li class="legend-item">
 					<span class="swatch" style="--seg: var({seg.color});" aria-hidden="true"></span>
 					<span>{seg.label}</span>
@@ -75,7 +75,7 @@
 	}
 
 	.legend {
-		@apply flex flex-wrap gap-x-lg gap-y-xs list-none p-0 m-0 text-sm;
+		@apply flex flex-wrap gap-x-lg gap-y-xs list-none p-0 m-0;
 	}
 
 	.legend-item {

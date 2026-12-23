@@ -1,21 +1,21 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import CollapsibleSection from '#lib/components/movies/sections/collapsibleSection.svelte';
+	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
 	import DddTags from './dddTags.svelte';
 	import DddCategoryFilter from './dddCategoryFilter.svelte';
-	import { dddStatus } from '#lib/media/utils/dddStatus.ts';
+	import type { DddStatus } from '#lib/media/utils/dddStatus.ts';
 	import { dddUrl } from '#lib/media/utils/metrics.ts';
 	import type { DddResult, TriggerTag } from '#lib/media/types/ddd.ts';
 
 	interface Props {
 		ddd: DddResult | null;
 		visibleTags: TriggerTag[];
+		status: DddStatus;
+		/** The season and episode pickers, on a series with warnings by episode. */
 		selector?: Snippet;
-		/** A season (or episode) is picked, so no warnings reads "No warnings". */
-		seasonPicked?: boolean;
 	}
 
-	let { ddd, visibleTags, selector, seasonPicked = false }: Props = $props();
+	let { ddd, visibleTags, status, selector }: Props = $props();
 
 	let selectedCategory = $state<string | null>(null);
 
@@ -25,7 +25,13 @@
 		selectedCategory = null;
 	});
 
-	const status = $derived(dddStatus(ddd, visibleTags.length, seasonPicked));
+	const emptyNote = $derived(
+		status.state === 'byEpisode'
+			? 'Every warning is about an episode. Picking a season lists its warnings.'
+			: status.state === 'missing'
+				? 'No data from Does the Dog Die.'
+				: 'No warnings on Does the Dog Die.'
+	);
 
 	const filteredTags = $derived(
 		selectedCategory === null
@@ -34,18 +40,13 @@
 	);
 </script>
 
-<CollapsibleSection
-	title="Does the Dog Die"
-	icon="ri-alarm-warning-fill"
-	hue="var(--src-ddd)"
+<SourceRow
 	id="ddd"
-	openOnHash
-	status={status.label}
-	busy={status.busy}
-	open={false}
+	title={status.label}
+	source="Does the Dog Die"
+	busy={status.state === 'loading'}
 	sourceLabel="DoesTheDogDie.com"
 	sourceHref={dddUrl(ddd?.itemId ?? null)}
-	learnHref="/resources#ddd"
 >
 	{#if ddd === null}
 		<div class="skeleton" role="status">
@@ -70,10 +71,10 @@
 		{#if visibleTags.length > 0}
 			<DddTags tags={filteredTags} />
 		{:else}
-			<p class="no-data">No warnings on Does the Dog Die.</p>
+			<p class="no-data">{emptyNote}</p>
 		{/if}
 	{/if}
-</CollapsibleSection>
+</SourceRow>
 
 <style lang="postcss">
 	@reference "../../../../app.css";

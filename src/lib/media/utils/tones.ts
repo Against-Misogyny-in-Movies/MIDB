@@ -40,12 +40,6 @@ export function umTone(entry: Record<UmFlagKey, boolean> | null): BadgeTone {
 	return 'pos';
 }
 
-/** Mirrors the representation verdict's share thresholds: 70% or more → 2, 40% → 1. */
-export function shareTone(share: number | null): BadgeTone {
-	if (share === null) return 'neutral';
-	return share >= 0.7 ? 'pos' : share >= 0.4 ? 'mid' : 'neg';
-}
-
 /** A comment's status as its author sees it: awaiting review copper, rejected or hidden raspberry. */
 export function commentStatusTone(status: CommentStatus): BadgeTone {
 	if (status === 'pending') return 'mid';

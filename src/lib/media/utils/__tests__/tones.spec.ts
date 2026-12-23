@@ -3,7 +3,6 @@ import {
 	bechdelTone,
 	commentStatusTone,
 	safetyTierTone,
-	shareTone,
 	umTone,
 	verdictBadgeTone
 } from '#lib/media/utils/tones.ts';
@@ -51,15 +50,5 @@ describe('tones', () => {
 		expect(umTone({ ...NONE, noRape: true })).toBe('pos');
 		expect(umTone({ ...NONE, sexHarOnScrn: true })).toBe('mid');
 		expect(umTone({ ...NONE, sexHarOnScrn: true, rapeOnScreen: true })).toBe('neg');
-	});
-
-	test('shareTone uses the 70% / 40% thresholds', () => {
-		expect([0.7, 0.69, 0.4, 0.39, null].map(shareTone)).toEqual([
-			'pos',
-			'mid',
-			'mid',
-			'neg',
-			'neutral'
-		]);
 	});
 });

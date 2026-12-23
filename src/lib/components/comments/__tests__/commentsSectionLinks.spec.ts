@@ -98,20 +98,10 @@ describe('CommentsSection links to a comment', () => {
 			expect(el?.className).toMatch(/comment--linked/);
 			return el as HTMLElement;
 		});
-		expect(container.querySelector('details')?.id).toBe('comments');
+		expect(container.querySelector('#comments')?.contains(article)).toBe(true);
 		expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
 		expect(document.activeElement).toBe(article);
 		expect(threadCalls(fetcher)).toEqual([]);
-	});
-
-	it('opens a section the reader closed when the hash changes to a comment', async () => {
-		const { container } = mount(api());
-		await screen.findByText('Text of first');
-		const details = container.querySelector('details') as HTMLDetailsElement;
-		details.open = false;
-		history.replaceState(null, '', '/movie/603#comment-first');
-		window.dispatchEvent(new HashChangeEvent('hashchange'));
-		expect(details.open).toBe(true);
 	});
 
 	it('fetches the thread of a comment on a later page and pins it above the list', async () => {

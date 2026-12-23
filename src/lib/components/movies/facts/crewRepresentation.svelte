@@ -102,7 +102,7 @@
 	}
 
 	.rep-table {
-		@apply w-full text-sm border-collapse;
+		@apply w-full border-collapse;
 	}
 
 	th,
@@ -195,6 +195,21 @@
 	@media (prefers-reduced-motion: reduce) {
 		.chevron {
 			transition: none;
+		}
+	}
+
+	/* The four counts and the bar fit a phone: the legend above already gives the colours. */
+	@media (max-width: 767px) {
+		.swatch {
+			display: none;
+		}
+
+		.bar-col {
+			min-width: 3rem;
+		}
+
+		.count-col {
+			min-width: 2rem;
 		}
 	}
 </style>

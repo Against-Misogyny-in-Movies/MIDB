@@ -4,17 +4,19 @@
 	interface Props {
 		/** Noun phrase shown in the toggle, e.g. "cast by billing order". */
 		label: string;
+		/** The noun phrase once open, when it is shorter than `label`. */
+		hideLabel?: string;
 		children: Snippet;
 	}
 
-	let { label, children }: Props = $props();
+	let { label, hideLabel = label, children }: Props = $props();
 
 	let open = $state(false);
 </script>
 
 <div class="disclosure">
 	<button class="toggle" type="button" aria-expanded={open} onclick={() => (open = !open)}>
-		{open ? `Hide ${label}` : `Show ${label}`}
+		{open ? `Hide ${hideLabel}` : `Show ${label}`}
 		<i class="ri-arrow-down-s-line chevron" class:chevron--open={open} aria-hidden="true"></i>
 	</button>
 
@@ -31,8 +33,15 @@
 	}
 
 	.toggle {
-		@apply inline-flex items-center gap-xs self-start text-sm bg-transparent border-0 p-0 cursor-pointer;
+		@apply inline-flex items-center gap-xs self-start bg-transparent border-0 p-0 cursor-pointer text-left;
+		min-height: 1.75rem;
 		color: var(--brand);
+	}
+
+	@media (pointer: coarse) {
+		.toggle {
+			min-height: 2.75rem;
+		}
 	}
 
 	.toggle:hover {

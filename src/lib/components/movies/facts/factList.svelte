@@ -1,6 +1,8 @@
 <script lang="ts">
+	import type { Fact } from '#lib/media/utils/titleFacts.ts';
+
 	interface Props {
-		facts: { label: string; value: string }[];
+		facts: Fact[];
 	}
 
 	let { facts }: Props = $props();
@@ -8,9 +10,21 @@
 
 <dl class="facts">
 	{#each facts as fact (fact.label)}
-		<div class="fact">
+		<div>
 			<dt>{fact.label}</dt>
-			<dd>{fact.value}</dd>
+			<dd class="tabular-nums" aria-busy={fact.busy}>
+				{#if fact.href}
+					<a
+						class="link"
+						href={fact.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={fact.ariaLabel}>{fact.value}</a
+					>
+				{:else}
+					{fact.value}
+				{/if}
+			</dd>
 		</div>
 	{/each}
 </dl>
@@ -19,39 +33,17 @@
 	@reference "../../../../app.css";
 
 	.facts {
-		@apply grid;
-		grid-template-columns: 1fr;
-		column-gap: var(--spacing-lg);
+		@apply grid gap-md;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
 	@media (min-width: 768px) {
 		.facts {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
-
-	.fact {
-		@apply grid gap-md border-b border-border;
-		grid-template-columns: 8rem minmax(0, 1fr);
-		padding-block: var(--spacing-sm);
-	}
-
-	/* No rule under the last row (the last two in two columns): the card edge closes the list. */
-	.fact:last-child {
-		border-bottom: 0;
-	}
-
-	@media (min-width: 768px) {
-		.fact:nth-last-child(2):nth-child(odd) {
-			border-bottom: 0;
+			grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
 		}
 	}
 
 	dt {
 		@apply text-ink-muted;
-	}
-
-	dd {
-		@apply text-ink;
 	}
 </style>

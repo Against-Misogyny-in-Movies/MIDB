@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StatusRow from '#lib/components/movies/metrics/statusRow.svelte';
 	import { BECHDEL_TIERS } from '#lib/media/utils/metrics.ts';
 
 	// The three cumulative criteria (levels 0–2); the fourth tier is the "passes" outcome.
@@ -8,10 +9,7 @@
 <figure class="example" aria-label="Bechdel Test steps">
 	<ol>
 		{#each criteria as criterion (criterion.level)}
-			<li>
-				<span class="marker" aria-hidden="true">{criterion.level + 1}</span>
-				<span>{criterion.label}</span>
-			</li>
+			<StatusRow tone="brand" label={criterion.label} />
 		{/each}
 	</ol>
 </figure>
@@ -24,21 +22,8 @@
 		border-radius: 12px;
 		background-color: var(--brand-wash);
 	}
+
 	ol {
-		@apply flex flex-col list-none m-0 p-0;
-	}
-
-	/* Shared marker pattern: see docs/architecture.md, Shared marker pattern. */
-	li {
-		@apply flex items-center gap-sm text-sm text-ink font-medium;
-		padding-block: var(--spacing-xs);
-	}
-
-	.marker {
-		@apply flex items-center justify-center rounded-full text-xs font-semibold shrink-0;
-		width: 1.375rem;
-		height: 1.375rem;
-		background-color: color-mix(in oklab, var(--brand) 14%, transparent);
-		color: var(--brand);
+		@apply flex flex-col gap-sm list-none m-0 p-0 text-ink;
 	}
 </style>

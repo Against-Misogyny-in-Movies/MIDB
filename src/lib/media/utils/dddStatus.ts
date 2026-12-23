@@ -1,30 +1,31 @@
 import type { DddResult } from '#lib/media/types/ddd.ts';
 
+/** `byEpisode`: a series with warnings on episodes only. `missing`: no entry, or no answer. */
+export type DddState = 'loading' | 'warnings' | 'byEpisode' | 'none' | 'missing';
+
 export interface DddStatus {
+	state: DddState;
+	/** The finding, as the Does the Dog Die row's title. */
 	label: string;
-	/** The label is a real reading (a warning count or "Warnings by episode"). */
-	hasData: boolean;
-	/** The lookup is still streaming. */
-	busy: boolean;
 }
 
 /**
- * The header status of the Does the Dog Die section and its source-index item. `visibleCount` is
- * the warnings the current selection shows. A series with warnings only on episodes, and no season
- * picked, reads "Warnings by episode"; a picked season or episode with none reads "No warnings".
+ * What Does the Dog Die says about a title. `visibleCount` is the warnings the current selection
+ * shows. A series with warnings only on episodes, and no season picked, has them "by episode"; a
+ * picked season or episode with none has none.
  */
 export function dddStatus(
 	ddd: DddResult | null,
 	visibleCount: number,
 	seasonPicked = false
 ): DddStatus {
-	if (ddd === null) return { label: 'Loading…', hasData: false, busy: true };
+	if (ddd === null) return { state: 'loading', label: 'Loading content warnings' };
 	if (visibleCount > 0) {
-		const label = `${visibleCount} warning${visibleCount === 1 ? '' : 's'}`;
-		return { label, hasData: true, busy: false };
+		const label = `${visibleCount} content warning${visibleCount === 1 ? '' : 's'}`;
+		return { state: 'warnings', label };
 	}
 	if (ddd.tags.length > 0 && !seasonPicked)
-		return { label: 'Warnings by episode', hasData: true, busy: false };
-	if (ddd.itemId === null) return { label: 'No data', hasData: false, busy: false };
-	return { label: 'No warnings', hasData: false, busy: false };
+		return { state: 'byEpisode', label: 'Content warnings by episode' };
+	if (ddd.itemId === null) return { state: 'missing', label: 'No content warning data' };
+	return { state: 'none', label: 'No content warnings' };
 }

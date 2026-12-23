@@ -6,6 +6,7 @@
 		REPORT_FRAMING_LABELS,
 		reportFraming
 	} from '#lib/media/utils/communityReports.ts';
+	import StatusMarker from './statusMarker.svelte';
 	import { categoryFigures, type Figure } from '#lib/media/utils/reportFigures.ts';
 
 	interface Props {
@@ -59,9 +60,7 @@
 							{@const tally = counts.flags[flag.key]}
 							{@const raised = tally.yes > 0}
 							<li class="flag" class:flag--raised={raised}>
-								<span class="flag-marker" aria-hidden="true">
-									<i class={raised ? 'ri-alert-line' : 'ri-subtract-line'}></i>
-								</span>
+								<StatusMarker tone={raised ? 'warn' : 'off'} />
 								<span class="flag-label">{flag.label}</span>
 								<span class="flag-figures">
 									Yes <span class="n">{tally.yes}</span> · No <span class="n">{tally.no}</span> ·
@@ -102,7 +101,7 @@
 	}
 
 	.line {
-		@apply flex flex-col text-sm;
+		@apply flex flex-col;
 		gap: 2px;
 		padding-block: var(--spacing-sm);
 	}
@@ -110,12 +109,12 @@
 	@media (min-width: 40rem) {
 		.line {
 			@apply grid items-baseline;
-			grid-template-columns: 13rem 1fr;
+			grid-template-columns: 14rem 1fr;
 			gap: var(--spacing-md);
 		}
 
 		.expand .line {
-			grid-template-columns: 13rem 1fr auto;
+			grid-template-columns: 14rem 1fr auto;
 		}
 	}
 
@@ -152,7 +151,7 @@
 		position: absolute;
 		top: var(--spacing-sm);
 		right: 0;
-		height: 1.25rem;
+		height: 1.5rem;
 	}
 
 	@media (min-width: 40rem) {
@@ -187,10 +186,10 @@
 		padding-bottom: var(--spacing-sm);
 	}
 
-	/* Shared marker pattern: see docs/architecture.md, Shared marker pattern. */
 	.flag {
-		@apply grid items-center gap-x-sm text-sm text-ink-muted;
-		grid-template-columns: 1.375rem 1fr;
+		@apply grid items-center text-ink-muted;
+		column-gap: 12px;
+		grid-template-columns: 1.5rem 1fr;
 		padding-block: var(--spacing-xs);
 	}
 
@@ -198,26 +197,11 @@
 		@apply text-ink font-medium;
 	}
 
-	.flag-marker {
-		@apply flex items-center justify-center rounded-full text-xs shrink-0;
-		width: 1.375rem;
-		height: 1.375rem;
-		color: var(--ink-muted);
-		box-shadow: inset 0 0 0 1px var(--border);
-	}
-
-	.flag--raised .flag-marker {
-		background-color: var(--warn-soft);
-		color: var(--warn);
-		box-shadow: none;
-	}
-
 	.flag-label {
 		@apply leading-snug;
 	}
 
 	.flag-figures {
-		@apply text-xs;
 		grid-column: 2;
 	}
 

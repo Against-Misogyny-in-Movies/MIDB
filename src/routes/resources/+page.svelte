@@ -64,9 +64,10 @@
 		<div class="content">
 			<MetricArticle id="verdict" title="Verdicts" icon="ri-scales-3-fill" hue="var(--brand)">
 				<p>
-					Each verdict has three tiers, or Not enough data. The line under a verdict shows the
-					number of metrics it used; opening it lists them. Verdicts are calculated from the data on
-					the page and are not stored.
+					Each verdict has three tiers, or Not enough data. The lines under a verdict are its
+					reasons; the last one says what is missing when a source has no data. Content safety reads
+					Checking while Does the Dog Die is loading and Unconsenting Media raises no concern.
+					Verdicts are calculated from the data on the page and are not stored.
 				</p>
 				<VerdictTierExample />
 
@@ -164,7 +165,7 @@
 				<p>
 					Readers who watched a film or series report what it shows about violence against women and
 					sexual objectification. Reports cover women and girls, trans women included. They appear
-					as counts beside the verdicts and never change a verdict.
+					as counts among the sources of a title and never change a verdict.
 				</p>
 
 				<SubBlock label="Questions">

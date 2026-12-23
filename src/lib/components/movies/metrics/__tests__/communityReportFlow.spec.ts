@@ -15,7 +15,6 @@ import {
 vi.mock('$app/env', () => ({ browser: true }));
 
 const { default: CommunityReportsSection } = await import('../communityReportsSection.svelte');
-const { CommunityReportsState } = await import('#lib/media/utils/communityReportsState.svelte.js');
 const { session } = await import('#lib/media/utils/session.svelte.js');
 const { toasts } = await import('#lib/media/utils/toasts.svelte.js');
 
@@ -23,11 +22,7 @@ const { toasts } = await import('#lib/media/utils/toasts.svelte.js');
 const shown = () => toasts.items.map((t) => `${t.tone}: ${t.text}`);
 
 function mount(fetcher: ReturnType<typeof api>) {
-	return render(CommunityReportsSection, {
-		kind: 'movie',
-		tmdbId: '603',
-		reports: new CommunityReportsState('movie', '603', fetcher)
-	});
+	return render(CommunityReportsSection, { kind: 'movie', tmdbId: '603', fetcher });
 }
 
 afterEach(() => {

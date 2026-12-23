@@ -101,7 +101,7 @@
 	}
 
 	.rep-table {
-		@apply w-full text-sm border-collapse;
+		@apply w-full border-collapse;
 	}
 
 	th,
@@ -168,5 +168,24 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		background-color: var(--seg);
+	}
+
+	/* The four counts and the bar fit a phone: the legend above already gives the colours. */
+	@media (max-width: 767px) {
+		.swatch {
+			display: none;
+		}
+
+		.bar-col {
+			min-width: 3rem;
+		}
+
+		.count-col {
+			min-width: 2rem;
+		}
+
+		.tier-range {
+			@apply block ml-0;
+		}
 	}
 </style>

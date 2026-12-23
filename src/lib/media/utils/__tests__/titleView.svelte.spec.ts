@@ -297,9 +297,9 @@ describe('TitleView: the sources request', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(fetchMock).toHaveBeenCalledWith('/api/titles/movie/603/sources');
 		expect(view.ddd).toEqual(ddd);
-		expect(view.sources.find((i) => i.source === 'letterboxd')).toMatchObject({
-			hasData: true,
-			busy: false
+		expect(view.facts.find((f) => f.label === 'Letterboxd')).toMatchObject({
+			value: '4.1/5',
+			href: rating.url
 		});
 	});
 
@@ -309,7 +309,7 @@ describe('TitleView: the sources request', () => {
 		const { view } = mount('movie', { ...film, letterboxdEnabled: true });
 		await settled();
 		expect(view.ddd).toEqual({ itemId: null, tags: [], isSeries: false });
-		expect(view.sources.find((i) => i.source === 'letterboxd')).toMatchObject({ busy: false });
+		expect(view.facts.find((f) => f.label === 'Letterboxd')?.value).toBe('Not available');
 	});
 
 	test('another title starts another request', async () => {
