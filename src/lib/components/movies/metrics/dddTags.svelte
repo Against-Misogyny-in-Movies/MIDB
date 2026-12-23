@@ -104,6 +104,13 @@
 		font-size: inherit;
 	}
 
+	@media (pointer: coarse) {
+		.tag-toggle {
+			padding-block: 10px;
+			margin-block: -10px;
+		}
+	}
+
 	.tag-toggle:hover {
 		color: var(--brand);
 	}

@@ -45,7 +45,7 @@
 		document.removeEventListener('keydown', clearHighlight);
 	}
 
-	/** Makes the linked comment available then asks for the scroll. */
+	/** Makes the linked comment available, then asks for the scroll. */
 	async function followLink(): Promise<void> {
 		clearHighlight();
 		const id = LINK_HASH.exec(location.hash)?.[1];

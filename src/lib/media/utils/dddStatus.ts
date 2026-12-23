@@ -1,7 +1,10 @@
 import type { DddResult } from '#lib/media/types/ddd.ts';
 
-/** `byEpisode`: a series with warnings on episodes only. `missing`: no entry, or no answer. */
-export type DddState = 'loading' | 'warnings' | 'byEpisode' | 'none' | 'missing';
+/**
+ * `byEpisode`: a series with warnings on episodes only. `noneSelected`: the title has warnings, the
+ * picked season or episode none. `missing`: no entry, or no answer.
+ */
+export type DddState = 'loading' | 'warnings' | 'byEpisode' | 'none' | 'noneSelected' | 'missing';
 
 export interface DddStatus {
 	state: DddState;
@@ -11,8 +14,7 @@ export interface DddStatus {
 
 /**
  * What Does the Dog Die says about a title. `visibleCount` is the warnings the current selection
- * shows. A series with warnings only on episodes, and no season picked, has them "by episode"; a
- * picked season or episode with none has none.
+ * shows.
  */
 export function dddStatus(
 	ddd: DddResult | null,
@@ -24,8 +26,11 @@ export function dddStatus(
 		const label = `${visibleCount} content warning${visibleCount === 1 ? '' : 's'}`;
 		return { state: 'warnings', label };
 	}
-	if (ddd.tags.length > 0 && !seasonPicked)
-		return { state: 'byEpisode', label: 'Content warnings by episode' };
+	if (ddd.tags.length > 0) {
+		return seasonPicked
+			? { state: 'noneSelected', label: 'No content warnings for this selection' }
+			: { state: 'byEpisode', label: 'Content warnings by episode' };
+	}
 	if (ddd.itemId === null) return { state: 'missing', label: 'No content warning data' };
 	return { state: 'none', label: 'No content warnings' };
 }

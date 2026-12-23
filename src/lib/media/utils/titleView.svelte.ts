@@ -115,7 +115,9 @@ export class TitleView<K extends 'movie' | 'tv'> {
 				umData: this.umData,
 				umUnpicked: this.hasUmCandidates,
 				ddd: scoredDdd,
-				dddState: this.dddStatus.state
+				allDdd: this.ddd,
+				dddState: this.dddStatus.state,
+				scope: episodes?.scope ?? null
 			}),
 			representation: representationCard(this.representation)
 		});

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import StatusRow from '#lib/components/movies/metrics/statusRow.svelte';
+	import { NO_RAPE_LABEL } from '#lib/media/utils/metrics.ts';
 	import { CONCERNS_BY_SEVERITY } from '#lib/media/utils/verdict.ts';
 </script>
 
@@ -10,7 +11,7 @@
 		{#each CONCERNS_BY_SEVERITY as concern (concern.key)}
 			<StatusRow tone={concern.tone} label={concern.label} />
 		{/each}
-		<StatusRow tone="success" label="No rape or sexual assault" />
+		<StatusRow tone="success" label={NO_RAPE_LABEL} />
 	</ul>
 </figure>
 

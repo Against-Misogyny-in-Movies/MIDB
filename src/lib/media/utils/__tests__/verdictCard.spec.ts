@@ -44,7 +44,11 @@ const DDD_STATES: Record<string, DddResult | null> = {
 function card(
 	umData: Record<UmFlagKey, boolean> | null,
 	result: DddResult | null,
-	{ umUnpicked = false, visible = result?.tags ?? [] } = {}
+	{
+		umUnpicked = false,
+		visible = result?.tags ?? [],
+		scope = null
+	}: { umUnpicked?: boolean; visible?: TriggerTag[]; scope?: string | null } = {}
 ) {
 	const scored = result && { ...result, tags: visible };
 	return safetyCard({
@@ -52,7 +56,9 @@ function card(
 		umData,
 		umUnpicked,
 		ddd: scored,
-		dddState: dddStatus(result, visible.length).state
+		allDdd: result,
+		dddState: dddStatus(result, visible.length, scope !== null).state,
+		scope
 	});
 }
 const lines = (c: ReturnType<typeof card>) => [
@@ -86,6 +92,11 @@ describe('safetyCard', () => {
 		]);
 	});
 
+	test('every line is short enough for one line on a phone', () => {
+		const labels = CONCERNS_BY_SEVERITY.map((c) => card(um(c.key), null).reasons[0].label);
+		expect(Math.max(...labels.map((l) => l.length))).toBeLessThanOrEqual(36);
+	});
+
 	test('a harmful concern is rated before Does the Dog Die answers', () => {
 		const c = card(um('rapeOnScreen'), null);
 		expect(c).toMatchObject({ label: 'Harmful content', tone: 'danger', busy: true });
@@ -106,7 +117,7 @@ describe('safetyCard', () => {
 			last: warning
 		});
 		expect(card(null, DDD_STATES.escalating)).toMatchObject({
-			reasons: [warning],
+			reasons: [{ ...warning, late: true }],
 			last: { label: 'No data from Unconsenting Media.' }
 		});
 	});
@@ -130,6 +141,32 @@ describe('safetyCard', () => {
 	test('a series with warnings on episodes only says so', () => {
 		const c = card(um(), ddd([tag('a dog dies', 1)]), { visible: [] });
 		expect(c.last?.label).toBe('Does the Dog Die warns by episode.');
+	});
+
+	test('a sexual violence warning outside the rated episodes is never left out', () => {
+		const series = tag('a dog dies');
+		const result = ddd([series, tag('someone is raped', 4)]);
+		for (const visible of [[], [series]]) {
+			const c = card(um(), result, { visible });
+			expect(lines(c)).toEqual([
+				'No concerns on Unconsenting Media.',
+				'Sexual violence in an episode'
+			]);
+			expect(c.last?.tone).toBe('warn');
+		}
+		expect(card(null, result, { visible: [series] }).last?.label).toBe(
+			'Sexual violence in an episode'
+		);
+		expect(card(um('rapeOnScreen'), result, { visible: [series] }).last?.label).toBe(
+			'Sexual violence in an episode'
+		);
+	});
+
+	test('names the season or episode a rating covers', () => {
+		const result = ddd([tag('a dog dies', 4)]);
+		const c = card(um(), result, { visible: [], scope: 'season 1' });
+		expect(c.axis).toBe('Content safety, season 1');
+		expect(c.last?.label).toBe('No warnings for this selection.');
 	});
 });
 
@@ -155,6 +192,6 @@ describe('representationCard', () => {
 		expect(representationCard(verdict([signal, signal], 4)).last?.label).toBe(
 			'Based on 2 of 4 signals.'
 		);
-		expect(representationCard(verdict([], 4)).last?.label).toBe('No cast or crew data on TMDB.');
+		expect(representationCard(verdict([], 4)).last?.label).toBe('No cast or crew gender on TMDB.');
 	});
 });

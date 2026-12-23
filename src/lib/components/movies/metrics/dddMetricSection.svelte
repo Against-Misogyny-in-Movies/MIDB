@@ -27,9 +27,9 @@
 
 	const emptyNote = $derived(
 		status.state === 'byEpisode'
-			? 'Every warning is about an episode. Picking a season lists its warnings.'
-			: status.state === 'missing'
-				? 'No data from Does the Dog Die.'
+			? 'Every warning is about one season or episode. Picking a season lists its warnings.'
+			: status.state === 'noneSelected'
+				? 'Other seasons or episodes have warnings.'
 				: 'No warnings on Does the Dog Die.'
 	);
 
@@ -40,41 +40,45 @@
 	);
 </script>
 
-<SourceRow
-	id="ddd"
-	title={status.label}
-	source="Does the Dog Die"
-	busy={status.state === 'loading'}
-	sourceLabel="DoesTheDogDie.com"
-	sourceHref={dddUrl(ddd?.itemId ?? null)}
->
-	{#if ddd === null}
-		<div class="skeleton" role="status">
-			<span class="sr-only">Loading warnings</span>
-			<div class="skeleton-row"></div>
-			<div class="skeleton-row"></div>
-			<div class="skeleton-row"></div>
-		</div>
-	{:else}
-		{#if selector || visibleTags.length > 0}
-			<div class="controls">
-				{@render selector?.()}
-				{#if visibleTags.length > 0}
-					<DddCategoryFilter
-						tags={visibleTags}
-						{selectedCategory}
-						onchange={(cat) => (selectedCategory = cat)}
-					/>
-				{/if}
+{#if status.state === 'missing'}
+	<SourceRow id="ddd" title={status.label} source="Does the Dog Die" />
+{:else}
+	<SourceRow
+		id="ddd"
+		title={status.label}
+		source="Does the Dog Die"
+		busy={status.state === 'loading'}
+		sourceLabel="DoesTheDogDie.com"
+		sourceHref={dddUrl(ddd?.itemId ?? null)}
+	>
+		{#if ddd === null}
+			<div class="skeleton" role="status">
+				<span class="sr-only">Loading warnings</span>
+				<div class="skeleton-row"></div>
+				<div class="skeleton-row"></div>
+				<div class="skeleton-row"></div>
 			</div>
-		{/if}
-		{#if visibleTags.length > 0}
-			<DddTags tags={filteredTags} />
 		{:else}
-			<p class="no-data">{emptyNote}</p>
+			{#if selector || visibleTags.length > 0}
+				<div class="controls">
+					{@render selector?.()}
+					{#if visibleTags.length > 0}
+						<DddCategoryFilter
+							tags={visibleTags}
+							{selectedCategory}
+							onchange={(cat) => (selectedCategory = cat)}
+						/>
+					{/if}
+				</div>
+			{/if}
+			{#if visibleTags.length > 0}
+				<DddTags tags={filteredTags} />
+			{:else}
+				<p class="no-data">{emptyNote}</p>
+			{/if}
 		{/if}
-	{/if}
-</SourceRow>
+	</SourceRow>
+{/if}
 
 <style lang="postcss">
 	@reference "../../../../app.css";

@@ -15,6 +15,9 @@
 
 	let { counts }: Props = $props();
 
+	/** Kept as a value: the compiler trims a literal's spaces at the edge of an element. */
+	const SEPARATOR = ' · ';
+
 	const framings = $derived(
 		reportFraming
 			.map((f) => ({ label: REPORT_FRAMING_LABELS[f], n: counts.framing[f] ?? 0 }))
@@ -30,10 +33,9 @@
 {#snippet figures(items: Figure[], of: number, answered = false)}
 	<span class="figures">
 		{#each items as item, i (item.label)}
-			{#if i > 0}<span class="sep" aria-hidden="true"> · </span>{/if}
+			{#if i > 0}<span class="sep" aria-hidden="true">{SEPARATOR}</span>{/if}
 			<span class="figure">{item.label} <span class="n">{item.n}</span></span>
-		{/each}
-		<span class="of">, of {of}{answered ? ' who answered' : ''}</span>
+		{/each}<span class="of">, of {of}{answered ? ' who answered' : ''}</span>
 	</span>
 {/snippet}
 
@@ -47,11 +49,11 @@
 						<span class="name">{category.label}</span>
 						{@render figures(items, counts.total)}
 						<span class="toggle">
-							<span class="label">{expanded ? 'Hide concerns' : 'Show concerns'}</span>
+							<span class="toggle-label">{expanded ? 'Hide concerns' : 'Show concerns'}</span>
 							<i class="chevron ri-arrow-down-s-line" aria-hidden="true"></i>
 						</span>
 					</summary>
-					<p class="label flags-note">
+					<p class="flags-note">
 						Concerns among the {presentCount}
 						{presentCount === 1 ? 'report' : 'reports'} that said sexual violence is present.
 					</p>
@@ -173,6 +175,11 @@
 
 	.expand[open] .chevron {
 		transform: rotate(180deg);
+	}
+
+	.toggle-label,
+	.flags-note {
+		@apply text-ink-muted;
 	}
 
 	.flags-note {

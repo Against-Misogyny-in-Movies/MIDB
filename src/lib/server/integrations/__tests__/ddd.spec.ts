@@ -306,7 +306,11 @@ describe('a non-OK upstream answer', () => {
 		const { getTriggerTagsLive } = await import('#lib/server/integrations/ddd.ts');
 		await clearCache();
 
-		await getTriggerTagsLive('tt0000010');
+		// No item id: an entry without tags would read as "no warnings".
+		expect(await getTriggerTagsLive('tt0000010')).toEqual({
+			result: { itemId: null, tags: [], isSeries: false },
+			failed: true
+		});
 		vi.advanceTimersByTime(61 * 1000);
 		await getTriggerTagsLive('tt0000010');
 		expect(fetchSpy).toHaveBeenCalledTimes(4);

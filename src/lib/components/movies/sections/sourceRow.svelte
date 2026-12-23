@@ -91,7 +91,6 @@
 						Source: {sourceLabel}
 					</a>
 					{#if updatedAt}
-						<span aria-hidden="true">·</span>
 						<time class="tabular-nums" datetime={updatedAt}>Updated {formatDate(updatedAt)}</time>
 					{/if}
 				</p>
@@ -169,7 +168,7 @@
 	}
 
 	.site {
-		@apply flex flex-wrap gap-x-sm;
+		@apply flex flex-wrap gap-x-md;
 	}
 
 	@media (pointer: coarse) {

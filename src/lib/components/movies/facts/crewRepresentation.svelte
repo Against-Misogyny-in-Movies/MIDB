@@ -126,6 +126,13 @@
 		color: inherit;
 	}
 
+	@media (pointer: coarse) {
+		.dept-toggle {
+			padding-block: 10px;
+			margin-block: -10px;
+		}
+	}
+
 	.dept-toggle:hover {
 		color: var(--brand);
 	}

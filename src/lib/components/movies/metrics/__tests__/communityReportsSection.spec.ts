@@ -35,15 +35,13 @@ describe('CommunityReportsSection counts', () => {
 
 	it('gives only the total below the minimum', async () => {
 		mount(api({ [`GET ${BASE}`]: counts({ total: 2 }) }));
-		expect(
-			await screen.findByText('2 counted so far. Counts show once 3 are counted.')
-		).toBeTruthy();
+		expect(await screen.findByText('Counts show once 3 reports are counted.')).toBeTruthy();
 		expect(screen.queryByText('Physical violence or murder')).toBeNull();
 	});
 
 	it('says so when nobody reported', async () => {
 		mount(api({ [`GET ${BASE}`]: counts({ total: 0 }) }));
-		expect(await screen.findByText('No counted community reports yet.')).toBeTruthy();
+		expect(await screen.findByText('Counts show once 3 reports are counted.')).toBeTruthy();
 	});
 
 	it('opens the sexual row onto the Unconsenting Media flags', async () => {

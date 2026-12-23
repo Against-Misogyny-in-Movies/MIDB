@@ -119,7 +119,8 @@ export async function getTriggerTagsLive(imdbId: string | null): Promise<DddLook
 
 		// Step 2: fetch media item details
 		const { tags, isSeries, failed } = await fetchMediaTags(itemId);
-		return { result: { itemId, tags, isSeries }, failed };
+		// An entry with no tags would read as "no warnings", so a failure keeps no id.
+		return failed ? failedDddLookup() : { result: { itemId, tags, isSeries }, failed };
 	});
 }
 
@@ -163,6 +164,8 @@ export async function getTriggerTagsForSeries(series: {
 		if (!match) return { result: empty, failed: false };
 
 		const { tags, failed } = await fetchMediaTags(match.id);
-		return { result: { itemId: match.id, tags, isSeries: true }, failed };
+		return failed
+			? failedDddLookup(true)
+			: { result: { itemId: match.id, tags, isSeries: true }, failed };
 	});
 }

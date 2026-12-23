@@ -6,7 +6,6 @@ import {
 	femaleShare,
 	leadsFemaleShare,
 	directorOrCrewShare,
-	toneTokens,
 	SAFETY_HARMFUL_FLAGS,
 	SAFETY_CAUTION_FLAGS
 } from '#lib/media/utils/verdict.ts';
@@ -159,23 +158,6 @@ describe('directorOrCrewShare', () => {
 		];
 		// Only Directing counts → 5/10 = 0.5
 		expect(directorOrCrewShare(crew, depts)).toBeCloseTo(0.5);
-	});
-});
-
-// ── toneTokens ────────────────────────────────────────────────────────────────
-
-describe('toneTokens', () => {
-	test('success maps to --success tokens', () => {
-		expect(toneTokens('success')).toEqual({ fg: '--success', soft: '--success-soft' });
-	});
-	test('warn', () => {
-		expect(toneTokens('warn')).toEqual({ fg: '--warn', soft: '--warn-soft' });
-	});
-	test('danger', () => {
-		expect(toneTokens('danger')).toEqual({ fg: '--danger', soft: '--danger-soft' });
-	});
-	test('neutral maps to the muted ink tokens', () => {
-		expect(toneTokens('neutral')).toEqual({ fg: '--ink-muted', soft: '--secondary-soft' });
 	});
 });
 

@@ -95,6 +95,14 @@
 		@apply flex items-baseline justify-between gap-md;
 	}
 
+	@media (pointer: coarse) {
+		.sources-head a {
+			@apply inline-block;
+			padding-block: 10px;
+			margin-block: -10px;
+		}
+	}
+
 	@media (min-width: 768px) {
 		.title-page {
 			gap: var(--spacing-xl);

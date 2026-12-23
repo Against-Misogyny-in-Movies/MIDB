@@ -37,12 +37,6 @@ export interface BechdelLike {
 	rating: number;
 }
 
-/** CSS custom-property names for a tone: `fg` is text-safe on `soft`, `soft` is the fill. */
-export interface ToneTokens {
-	fg: string;
-	soft: string;
-}
-
 /** What the landing and `/resources` say about a tier. */
 export interface TierMeta {
 	label: string;
@@ -109,15 +103,25 @@ export const SAFETY_CAUTION_FLAGS: UmFlagKey[] = ['sexHarOnScrn', 'sexAdultTeen'
 export interface Concern {
 	key: UmFlagKey;
 	label: string;
+	/** The label on a verdict card, where a reason is one line on a phone. */
+	short: string;
 	/** `danger` for a flag that makes the verdict harmful, `warn` for one that asks for caution. */
 	tone: 'danger' | 'warn';
 }
+
+const SHORT_LABELS: Partial<Record<UmFlagKey, string>> = {
+	rapeMenDisImp: 'Rape mentioned or implied',
+	sexAdultTeen: 'Adult–teen sexual content'
+};
 
 /** Every concern flag, the most severe first: the order the title page lists them in. */
 export const CONCERNS_BY_SEVERITY: readonly Concern[] = [
 	...SAFETY_HARMFUL_FLAGS.map((key) => ({ key, tone: 'danger' as const })),
 	...SAFETY_CAUTION_FLAGS.map((key) => ({ key, tone: 'warn' as const }))
-].map(({ key, tone }) => ({ key, tone, label: UM_FLAGS.find((f) => f.key === key)!.label }));
+].map(({ key, tone }) => {
+	const label = UM_FLAGS.find((f) => f.key === key)!.label;
+	return { key, tone, label, short: SHORT_LABELS[key] ?? label };
+});
 
 export const SV_DDD_MATCHERS: string[] = [
 	'rape',
@@ -175,18 +179,13 @@ function scoreShare(
 	return 0;
 }
 
-export function toneTokens(tone: VerdictTone): ToneTokens {
-	switch (tone) {
-		case 'success':
-			return { fg: '--success', soft: '--success-soft' };
-		case 'warn':
-			return { fg: '--warn', soft: '--warn-soft' };
-		case 'danger':
-			return { fg: '--danger', soft: '--danger-soft' };
-		case 'neutral':
-			return { fg: '--ink-muted', soft: '--secondary-soft' };
-	}
-}
+/** The CSS custom property of a tone's text colour. */
+export const TONE_TOKEN: Record<VerdictTone, string> = {
+	success: '--success',
+	warn: '--warn',
+	danger: '--danger',
+	neutral: '--ink-muted'
+};
 
 /** Whether a sexual violence warning on Does the Dog Die has more yes votes than no votes. */
 export function hasSexualViolenceWarning(ddd: DddResult | null): boolean {

@@ -43,6 +43,14 @@
 		}
 	}
 
+	@media (pointer: coarse) {
+		dd a {
+			@apply inline-block;
+			padding-block: 10px;
+			margin-block: -10px;
+		}
+	}
+
 	dt {
 		@apply text-ink-muted;
 	}

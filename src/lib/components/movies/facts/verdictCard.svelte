@@ -1,7 +1,7 @@
 <script lang="ts">
 	import StatusRow from '#lib/components/movies/metrics/statusRow.svelte';
-	import type { VerdictCardView } from '#lib/media/utils/verdictCard.ts';
-	import { toneTokens, type VerdictTone } from '#lib/media/utils/verdict.ts';
+	import type { VerdictCardView, VerdictReason } from '#lib/media/utils/verdictCard.ts';
+	import { TONE_TOKEN, type VerdictTone } from '#lib/media/utils/verdict.ts';
 
 	interface Props {
 		card: VerdictCardView;
@@ -17,16 +17,26 @@
 	};
 </script>
 
+{#snippet row({ label, value, tone, late }: VerdictReason)}
+	<StatusRow
+		{label}
+		{value}
+		tone={value && tone === 'warn' ? 'mixed' : tone}
+		said={value && SAID[tone]}
+		reserve={late}
+	/>
+{/snippet}
+
 <!-- The lines are the same in number before and after Does the Dog Die answers (verdictCard.ts),
      so the answer never moves the page. -->
 <div class="card verdict" aria-busy={card.busy || undefined}>
 	<h2>
 		<span class="axis">{card.axis}<span class="sr-only">: </span></span>
-		<span class="tier display" style="--tone: var({toneTokens(card.tone).fg})">{card.label}</span>
+		<span class="tier display" style="--tone: var({TONE_TOKEN[card.tone]})">{card.label}</span>
 	</h2>
 	<ul class="reasons">
 		{#each card.reasons as reason, i (i)}
-			<StatusRow {...reason} said={reason.value && SAID[reason.tone]} />
+			{@render row(reason)}
 		{/each}
 		{#if card.more > 0}
 			<li class="more">
@@ -35,7 +45,7 @@
 				</a>
 			</li>
 		{/if}
-		{#if card.last}<StatusRow {...card.last} />{/if}
+		{#if card.last}{@render row(card.last)}{/if}
 	</ul>
 </div>
 
@@ -71,6 +81,15 @@
 	/* Under the labels: the marker's width and its gap. */
 	.more {
 		padding-left: calc(1.5rem + 12px);
+	}
+
+	/* A touch target of 44px that the row's height does not show. */
+	@media (pointer: coarse) {
+		.more a {
+			@apply inline-block;
+			padding-block: 10px;
+			margin-block: -10px;
+		}
 	}
 
 	@media (min-width: 768px) {

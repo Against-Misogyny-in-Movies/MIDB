@@ -89,6 +89,7 @@ Status is `not started`, `active`, or `completed`. This file keeps only what is 
   - Render the title-page section, the form and the moderation tab in a browser (no TMDB token here), and measure the counts slot's reserved height at phone and desktop widths; check the compact flag rows when a legend wraps.
   - Once the reader reports have deployed, add the migration that drops `community_bechdel_ratings`, `community_um_reports` and `community_ddd_votes` (`docs/architecture.md`, Known gaps).
 - **UX:**
+  - Title page: the evidence does not show which departments the verdict's key crew figure covers, and the category, season and episode selects are 37 px tall, under the 44 px touch target.
   - A film or series page that fails to load from TMDB shows the generic "Something went wrong" heading (`src/routes/+error.svelte`); name what failed.
 - **Cloudflare:**
   - Run the first production and preview deploys through `deploy.yml` once the accounts, secrets and variables exist (`README.md`, Deploying a copy), and check the Workers Caching items below on them.

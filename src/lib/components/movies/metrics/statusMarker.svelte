@@ -2,15 +2,17 @@
 	import type { VerdictTone } from '#lib/media/utils/verdict.ts';
 
 	interface Props {
-		/** `brand` is a met step of a ladder, `off` an unmet one, `neutral` a line of information. */
-		tone: VerdictTone | 'brand' | 'off';
+		/** `warn` is a raised concern, `mixed` a middling figure in the same copper.
+		 *  `brand` is a met step of a ladder, `off` an unmet one, `neutral` a line of information. */
+		tone: VerdictTone | 'mixed' | 'brand' | 'off';
 	}
 
 	let { tone }: Props = $props();
 
 	const ICON = {
 		danger: 'ri-alert-line',
-		warn: 'ri-subtract-line',
+		warn: 'ri-error-warning-line',
+		mixed: 'ri-subtract-line',
 		success: 'ri-check-line',
 		brand: 'ri-check-line',
 		off: 'ri-close-line',
@@ -37,7 +39,8 @@
 		color: var(--danger);
 	}
 
-	.marker--warn {
+	.marker--warn,
+	.marker--mixed {
 		background-color: var(--warn-soft);
 		color: var(--warn);
 	}

@@ -3,6 +3,8 @@
 	import Disclosure from '#lib/components/movies/sections/disclosure.svelte';
 	import StatusRow from './statusRow.svelte';
 	import UmCandidates from './umCandidates.svelte';
+	import { focusAfterUpdate } from '#lib/media/utils/focus.ts';
+	import { NO_RAPE_LABEL } from '#lib/media/utils/metrics.ts';
 	import { CONCERNS_BY_SEVERITY } from '#lib/media/utils/verdict.ts';
 	import type { UmEntry } from '#lib/media/types/um.ts';
 
@@ -31,6 +33,8 @@
 	function pick(candidate: UmEntry) {
 		picked = true;
 		onselect(candidate);
+		// The picker is gone, so the focus goes to the row that now shows the entry.
+		void focusAfterUpdate(() => document.querySelector<HTMLElement>('#unconsenting summary'));
 	}
 
 	const title = $derived(
@@ -62,7 +66,7 @@
 					<StatusRow tone={concern.tone} label={concern.label} />
 				{/each}
 				{#if umData.noRape}
-					<StatusRow tone="success" label="No rape or sexual assault" />
+					<StatusRow tone="success" label={NO_RAPE_LABEL} />
 				{/if}
 			</ul>
 		{/if}

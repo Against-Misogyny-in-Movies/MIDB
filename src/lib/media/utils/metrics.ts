@@ -5,8 +5,11 @@ export const BECHDEL_TIERS = [
 	{ level: 3, label: 'Passes the Bechdel Test' }
 ] as const;
 
+/** The one flag that marks the absence of a concern (`noRape`). */
+export const NO_RAPE_LABEL = 'No rape or sexual assault';
+
 export const UM_FLAGS = [
-	{ key: 'noRape', label: 'No rape or sexual assault' },
+	{ key: 'noRape', label: NO_RAPE_LABEL },
 	{ key: 'rapeMenDisImp', label: 'Rape or sexual assault mentioned/discussed/implied' },
 	{ key: 'sexHarOnScrn', label: 'Sexual harassment on screen' },
 	{ key: 'sexAdultTeen', label: 'Sexual relationship between adult and teenager' },

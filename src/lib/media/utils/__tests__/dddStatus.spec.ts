@@ -36,10 +36,17 @@ describe('dddStatus', () => {
 		});
 	});
 
-	test('an entry with no warnings, or a picked season with none, has none', () => {
+	test('an entry with no warnings has none', () => {
 		const none = { state: 'none', label: 'No content warnings' };
 		expect(dddStatus(result([]), 0)).toEqual(none);
-		expect(dddStatus(result([tag]), 0, true)).toEqual(none);
+		expect(dddStatus(result([]), 0, true)).toEqual(none);
+	});
+
+	test('a picked season with none speaks for the selection only', () => {
+		expect(dddStatus(result([tag]), 0, true)).toEqual({
+			state: 'noneSelected',
+			label: 'No content warnings for this selection'
+		});
 	});
 
 	test('warnings that the selection hides are by episode', () => {
