@@ -26,7 +26,7 @@
 						? ` (${candidate.year})`
 						: ''}"
 				>
-					<span class="year">{candidate.year ?? '—'}</span>
+					<span class="year" class:year--none={!candidate.year}>{candidate.year ?? 'No year'}</span>
 					<span class="candidate-title">{candidate.cleanName}</span>
 					<span class="concerns">{concerns} concern{concerns === 1 ? '' : 's'}</span>
 				</button>
@@ -75,13 +75,18 @@
 
 	.year {
 		@apply flex items-center justify-center shrink-0;
-		width: 3.25rem;
+		width: 4rem;
 		height: 2rem;
 		border-radius: 8px;
 		background-color: var(--brand-wash);
 		color: var(--brand);
 		font-family: var(--font-mono);
 		font-size: 1rem;
+	}
+
+	.year--none {
+		font-family: inherit;
+		white-space: nowrap;
 	}
 
 	.concerns {

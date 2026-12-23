@@ -65,10 +65,10 @@
 			<MetricArticle id="verdict" title="Verdicts" icon="ri-scales-3-fill" hue="var(--brand)">
 				<p>
 					Each verdict has three tiers, or Not enough data. The lines under a verdict are its
-					reasons. Content safety also names a source with no data, and representation gives the
-					number of signals used when some are missing. Content safety reads Checking while Does the
-					Dog Die is loading and Unconsenting Media raises no concern. Verdicts are calculated from
-					the data on the page and are not stored.
+					reasons. Content safety also names a source with no data. It reads Checking while Does the
+					Dog Die is loading and Unconsenting Media raises no concern. Representation gives the
+					number of signals used when some are missing. Verdicts are calculated from the data on the
+					page and are not stored.
 				</p>
 				<VerdictTierExample />
 
@@ -89,9 +89,9 @@
 					</p>
 					<p><strong>Safer to watch:</strong> neither source flags sexual violence.</p>
 					<p>
-						On a series, the Does the Dog Die warnings that count are the series-wide ones and those
-						of the season or episode picked on the page. A sexual violence warning on another
-						episode is named under the verdict and does not change it.
+						On a series, Does the Dog Die counts through its series-wide warnings and those of the
+						season or episode picked on the page. A sexual violence warning on another episode is
+						named under the verdict and does not change it.
 					</p>
 					<p>
 						The verdicts on the landing page's films use the Unconsenting Media flags only, so a
@@ -134,8 +134,8 @@
 						href="https://creativecommons.org/licenses/by-nc/3.0/"
 						target="_blank"
 						rel="noopener noreferrer">CC BY-NC 3.0</a
-					> licence. New ratings and the last three years are copied daily, and every year weekly. The
-					page of a film with a rating shows the date of the last full copy beside the source link. The
+					> licence. New ratings and the last three years are copied daily, and every year weekly. When
+					a film has a rating, its page shows the date of the last full copy beside the source link. The
 					rating counts toward the representation verdict.
 				</p>
 			</MetricArticle>
@@ -171,7 +171,7 @@
 				<p>
 					Readers who watched a film or series report what it shows about violence against women and
 					sexual objectification. Reports cover women and girls, trans women included. They appear
-					as counts among the sources of a title and never change a verdict.
+					as counts under Sources on a title's page and never change a verdict.
 				</p>
 
 				<SubBlock label="Questions">

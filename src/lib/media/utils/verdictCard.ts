@@ -4,6 +4,7 @@ import type { UmFlagKey } from './metrics';
 import {
 	CONCERNS_BY_SEVERITY,
 	hasSexualViolenceWarning,
+	hasTiedSexualViolenceVote,
 	type RepVerdict,
 	type SafetyVerdict,
 	type VerdictTone
@@ -74,9 +75,12 @@ export function safetyCard(input: SafetyCardInput): VerdictCardView {
 	const warnedElsewhere = !warned && hasSexualViolenceWarning(allDdd);
 
 	const warning: VerdictReason = { label: 'Does the Dog Die: sexual violence', tone: 'danger' };
+	const checked = hasTiedSexualViolenceVote(allDdd)
+		? 'Sexual violence: tied votes'
+		: 'Does the Dog Die: no sexual violence';
 	const dddNote: VerdictReason = warnedElsewhere
 		? { label: `Sexual violence in ${scope ? 'another' : 'an'} episode`, tone: 'warn' }
-		: note(dddState === 'warnings' ? 'Both sources checked.' : DDD_NOTE[dddState]);
+		: note(dddState === 'warnings' ? checked : DDD_NOTE[dddState]);
 	const umNote = note(
 		umData
 			? 'No concerns on Unconsenting Media.'

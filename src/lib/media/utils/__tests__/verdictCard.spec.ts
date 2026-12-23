@@ -162,6 +162,17 @@ describe('safetyCard', () => {
 		);
 	});
 
+	test('says what Does the Dog Die found when no warning is about sexual violence', () => {
+		const other = tag('a dog dies');
+		expect(card(um(), ddd([other])).last?.label).toBe('Does the Dog Die: no sexual violence');
+
+		// A tie is listed on the page and does not count toward the rating.
+		const tied = { ...tag('someone is raped'), yesSum: 3, noSum: 3 };
+		const c = card(um(), ddd([other, tied]));
+		expect(c.label).toBe('Safer to watch');
+		expect(c.last).toMatchObject({ label: 'Sexual violence: tied votes', tone: 'neutral' });
+	});
+
 	test('names the season or episode a rating covers', () => {
 		const result = ddd([tag('a dog dies', 4)]);
 		const c = card(um(), result, { visible: [], scope: 'season 1' });

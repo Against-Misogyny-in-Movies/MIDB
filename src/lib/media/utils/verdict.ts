@@ -1,5 +1,5 @@
 import type { GenderBreakdown, CastMember, CrewDepartment } from '#lib/media/types/media.ts';
-import type { DddResult } from '#lib/media/types/ddd.ts';
+import type { DddResult, TriggerTag } from '#lib/media/types/ddd.ts';
 import { UM_FLAGS, type UmFlagKey } from './metrics';
 import { PRIORITY_DEPARTMENTS } from './departments';
 
@@ -187,12 +187,21 @@ export const TONE_TOKEN: Record<VerdictTone, string> = {
 	neutral: '--ink-muted'
 };
 
+function sexualViolenceTags(ddd: DddResult | null): TriggerTag[] {
+	return (ddd?.tags ?? []).filter((tag) => {
+		const name = tag.doesName.toLowerCase();
+		return SV_DDD_MATCHERS.some((m) => name.includes(m));
+	});
+}
+
 /** Whether a sexual violence warning on Does the Dog Die has more yes votes than no votes. */
 export function hasSexualViolenceWarning(ddd: DddResult | null): boolean {
-	return (ddd?.tags ?? []).some((tag) => {
-		const name = tag.doesName.toLowerCase();
-		return tag.yesSum > tag.noSum && SV_DDD_MATCHERS.some((m) => name.includes(m));
-	});
+	return sexualViolenceTags(ddd).some((tag) => tag.yesSum > tag.noSum);
+}
+
+/** Whether a sexual violence warning has as many yes votes as no votes: listed, but not rated. */
+export function hasTiedSexualViolenceVote(ddd: DddResult | null): boolean {
+	return sexualViolenceTags(ddd).some((tag) => tag.yesSum === tag.noSum);
 }
 
 export function scoreSafety(
