@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ModerationItem } from '#lib/media/types/moderation.ts';
 
@@ -166,5 +166,27 @@ describe('the panel under a table row', () => {
 			)
 		).toBeTruthy();
 		expect(screen.getByRole('button', { name: 'Approve comment' })).toBeTruthy();
+	});
+});
+
+describe('Delete', () => {
+	const ADMIN = { id: 'admin', role: 'administrator' };
+
+	it('is offered to administrators only', () => {
+		mount();
+		expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+		cleanup();
+		mount({}, ADMIN);
+		expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+	});
+
+	it('asks first, says the replies go too, and posts the comment', async () => {
+		mount({}, ADMIN, { inRow: true });
+		await fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+		const confirm = screen.getByRole('button', { name: 'Delete comment' });
+		const form = confirm.closest('form')!;
+		expect(form.textContent).toContain('every reply');
+		expect(form.getAttribute('action')).toBe('?/delete');
+		expect(new FormData(form).get('id')).toBe('c1');
 	});
 });

@@ -33,7 +33,7 @@ describe('logActionsOf', () => {
 	it('is a group’s actions for its id and one action for an action’s name', () => {
 		expect(logActionsOf('roles')).toEqual(['set_role', 'note']);
 		expect(logActionsOf('unban')).toEqual(['unban']);
-		expect(logActionsOf('comments')).toHaveLength(5);
+		expect(logActionsOf('comments')).toHaveLength(6);
 	});
 
 	it('is null for none, an unknown value or an inherited property name', () => {

@@ -57,6 +57,12 @@ export function canLiftBan(
 }
 
 /**
+ * Whether a staff member may delete a comment for good, whoever wrote it: only an administrator
+ * (`?/delete`). A moderator hides or rejects.
+ */
+export const canDeleteComment = (me: { role: string }): boolean => me.role === 'administrator';
+
+/**
  * Whether a staff member may re-open a closed flag raised by `reporter`: the authority of
  * closing it, and, for a moderator, only a flag that no administrator closed
  * (`closedByAdministrator`). The server decides (`reopenCountFlag`).
