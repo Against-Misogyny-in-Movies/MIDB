@@ -86,6 +86,10 @@
 						or implied.
 					</p>
 					<p><strong>Safer to watch:</strong> neither source flags sexual violence.</p>
+					<p>
+						The verdicts on the landing page's films use the Unconsenting Media flags only, so a
+						film's own page can show a more severe one.
+					</p>
 				</SubBlock>
 
 				<SubBlock label="Representation">

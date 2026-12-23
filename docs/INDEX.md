@@ -52,7 +52,7 @@ Read the sections your task touches.
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~105.0K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.9K tok)
   - 7–16 What it is (~350)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
@@ -64,29 +64,29 @@ Read the sections your task touches.
   - 404–449 User & roles (~4.4K)
     - 442–449 Migrations (~490)
   - 450–480 Source sync (~2.2K) ← 3
-  - 481–555 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.6K)
-  - 556–606 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 607–626 UM Disambiguation (~830)
-  - 627–635 UM flag rendering (~250)
-  - 636–644 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 645–655 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
-  - 656–669 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 670–681 Shared marker pattern (metric row markers) (~410) ← 5
-  - 682–727 Component library (`src/lib/components/`) (~21.9K)
-  - 728–737 Live search (`src/lib/components/search/`) (~590)
-  - 738–751 Server cache (`src/lib/server/cache/`) (~730)
-  - 752–767 TMDB integration (~830)
-  - 768–786 Auth flow (Better Auth) (~2.1K)
-  - 787–809 Caching policy (~2.1K) ← 9
-  - 810–867 Configuration & environment (~4.0K)
-    - 827–839 Local run sequence (~130)
-    - 840–843 npm scripts (~200)
-    - 844–854 CI (`.github/workflows/tests.yml`) (~490)
-    - 855–867 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 868–884 Testing (~1.2K)
-    - 879–884 Verification baseline (~80)
-  - 885–893 Known gaps / TODO (~180) ← 1
-  - 894–902 Related docs (~140)
+  - 481–556 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
+  - 557–607 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
+  - 608–627 UM Disambiguation (~830)
+  - 628–636 UM flag rendering (~250)
+  - 637–645 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 646–656 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 657–670 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
+  - 671–682 Shared marker pattern (metric row markers) (~410) ← 5
+  - 683–728 Component library (`src/lib/components/`) (~21.9K)
+  - 729–738 Live search (`src/lib/components/search/`) (~590)
+  - 739–752 Server cache (`src/lib/server/cache/`) (~720)
+  - 753–768 TMDB integration (~830)
+  - 769–787 Auth flow (Better Auth) (~2.1K)
+  - 788–810 Caching policy (~2.1K) ← 9
+  - 811–868 Configuration & environment (~4.0K)
+    - 828–840 Local run sequence (~130)
+    - 841–844 npm scripts (~200)
+    - 845–855 CI (`.github/workflows/tests.yml`) (~490)
+    - 856–868 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 869–885 Testing (~1.2K)
+    - 880–885 Verification baseline (~80)
+  - 886–894 Known gaps / TODO (~180) ← 1
+  - 895–903 Related docs (~140)
 
 ## Phases
 
@@ -96,7 +96,7 @@ STATUS.md, then the live plan section for the active phase.
   - 5–16 Rules (~260)
   - 17–85 Phases (~2.9K)
   - 86–155 Open items (~1.6K) ← 1
-  - 156–214 Standing decisions (~1.5K)
+  - 156–215 Standing decisions (~1.6K)
 
 ## Policies
 

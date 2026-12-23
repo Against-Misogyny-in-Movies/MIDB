@@ -17,7 +17,6 @@ const film = (tmdbId: number, title: string): LandingFilm => ({
 	backdropPath: `/${tmdbId}.jpg`,
 	bechdelRating: 3,
 	umConcerns: 0,
-	dddSexualViolence: false,
 	safety: { tier: 'safe', label: 'Safer to watch' }
 });
 const lists = {
@@ -34,7 +33,7 @@ describe('filmFinding', () => {
 	it('opens on the first popular film: its finding, linked to its page', () => {
 		render(FilmFinding, { lists });
 		expect(sentence().textContent?.replace(/\s+/g, ' ').trim()).toBe(
-			'One has no sexual violence concerns and passes the Bechdel Test.'
+			'One has no Unconsenting Media concerns and passes the Bechdel Test.'
 		);
 		expect(
 			within(sentence() as HTMLElement)

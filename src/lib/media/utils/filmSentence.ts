@@ -15,25 +15,12 @@ export interface FilmSentence {
 	bechdel: SentenceClause;
 }
 
-/**
- * What the sources found on sexual violence. A film Unconsenting Media raises nothing on, or has
- * no entry for, still reads as warned about when Does the Dog Die warns of it, so the sentence
- * never contradicts the verdict.
- */
-function safetyClause({ umConcerns, dddSexualViolence, safety }: LandingFilm): SentenceClause {
-	if (umConcerns) {
-		return {
-			text: `has ${umConcerns} sexual violence concern${umConcerns === 1 ? '' : 's'}`,
-			tone: safetyTierTone(safety.tier)
-		};
-	}
-	if (dddSexualViolence) return { text: 'has a sexual violence warning', tone: 'neg' };
-	if (umConcerns === null) return { text: 'has no Unconsenting Media entry', tone: 'neutral' };
-	// Only one source looked: the sentence names it.
-	if (dddSexualViolence === null) {
-		return { text: 'has no Unconsenting Media concerns', tone: safetyTierTone(safety.tier) };
-	}
-	return { text: 'has no sexual violence concerns', tone: 'pos' };
+/** What Unconsenting Media records on sexual violence, in the tone of the film's verdict. */
+function safetyClause({ umConcerns, safety }: LandingFilm): SentenceClause {
+	const tone = safetyTierTone(safety.tier);
+	if (umConcerns === null) return { text: 'has no Unconsenting Media entry', tone };
+	if (umConcerns === 0) return { text: 'has no Unconsenting Media concerns', tone };
+	return { text: `has ${umConcerns} sexual violence concern${umConcerns === 1 ? '' : 's'}`, tone };
 }
 
 function bechdelClause(rating: number | null): SentenceClause {
