@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import CollapsibleSection from '#lib/components/movies/sections/collapsibleSection.svelte';
 	import Notice from '#lib/components/ui/notice.svelte';
 	import CommentComposer from './commentComposer.svelte';
 	import CommentList from './commentList.svelte';
@@ -46,7 +45,7 @@
 		document.removeEventListener('keydown', clearHighlight);
 	}
 
-	/** Makes the linked comment available (the section opens itself for the hash), then asks for the scroll. */
+	/** Makes the linked comment available, then asks for the scroll. */
 	async function followLink(): Promise<void> {
 		clearHighlight();
 		const id = LINK_HASH.exec(location.hash)?.[1];
@@ -189,7 +188,8 @@
 	const pinSlot = $derived(pinned.length > 0 || linkLoading);
 </script>
 
-<CollapsibleSection id="comments" title="Comments" openOnHash hashPrefix="comment-">
+<section id="comments" class="comments-section" aria-labelledby="comments-title">
+	<h2 id="comments-title" class="display section-title">Comments</h2>
 	<div class="comments">
 		<p class="sr-only" aria-live="polite" aria-atomic="true" data-vote-status>
 			{comments.announcement}
@@ -307,10 +307,16 @@
 			{/if}
 		</div>
 	</div>
-</CollapsibleSection>
+</section>
 
 <style lang="postcss">
 	@reference "../../../app.css";
+
+	.comments-section {
+		@apply flex flex-col;
+		gap: 12px;
+		scroll-margin-top: 5rem;
+	}
 
 	.comments {
 		@apply flex flex-col;

@@ -1,22 +1,22 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import Image from '#lib/components/movies/media/image.svelte';
 	import type { MediaDetail } from '#lib/media/types/media.ts';
+	import { formatRuntime } from '#lib/media/utils/format.ts';
 
 	interface Props {
 		media: MediaDetail;
-		/** The two-axis verdict, rendered under the overview. */
-		verdict?: Snippet;
-		/** Rendered in the heading under the meta line (the community report count). */
-		aside?: Snippet;
-		/** Rendered last in the info column (the source index). */
-		children?: Snippet;
+		/** A film's length in minutes; 0 or absent shows none. */
+		runtime?: number;
 	}
 
-	let { media, children, verdict, aside }: Props = $props();
+	let { media, runtime = 0 }: Props = $props();
 
 	const meta = $derived(
-		[media.releaseDate.slice(0, 4), media.genres.map((g) => g.name).join(', ')]
+		[
+			media.releaseDate.slice(0, 4),
+			runtime ? formatRuntime(runtime) : '',
+			media.genres.map((g) => g.name).join(', ')
+		]
 			.filter(Boolean)
 			.join(' · ')
 	);
@@ -25,7 +25,7 @@
 <header class="detail-header">
 	<div class="poster">
 		{#if media.posterPath}
-			<Image src={media.posterPath} alt="" imgSizes="(max-width: 767px) 88px, 224px" priority />
+			<Image src={media.posterPath} alt="" imgSizes="(max-width: 767px) 64px, 96px" priority />
 		{:else}
 			<span class="poster-placeholder" aria-hidden="true">
 				<i class="ri-film-line"></i>
@@ -38,53 +38,23 @@
 		{#if meta}
 			<p class="meta">{meta}</p>
 		{/if}
-		{@render aside?.()}
-	</div>
-
-	<div class="body">
-		{#if media.overview}
-			<p class="overview">{media.overview}</p>
-		{/if}
-		{@render verdict?.()}
-		{@render children?.()}
 	</div>
 </header>
 
 <style lang="postcss">
 	@reference "../../../../app.css";
 
-	/* Phones: a small poster beside the title, everything else full width below.
-	   Desktop: the poster takes its own column and the info stacks beside it. */
 	.detail-header {
-		@apply grid items-start;
-		grid-template-columns: 5.5rem minmax(0, 1fr);
-		grid-template-areas:
-			'poster heading'
-			'body body';
-		gap: var(--spacing-md);
-	}
-
-	@media (min-width: 768px) {
-		.detail-header {
-			grid-template-columns: 14rem minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			grid-template-areas:
-				'poster heading'
-				'poster body';
-			column-gap: var(--spacing-lg);
-			row-gap: var(--spacing-md);
-		}
+		@apply flex items-center;
+		gap: 16px;
 	}
 
 	.poster {
-		grid-area: poster;
-		@apply overflow-hidden;
-		border-radius: 12px;
+		@apply shrink-0 overflow-hidden;
+		width: 4rem;
+		border-radius: 8px;
 		aspect-ratio: 2 / 3;
 		background-color: var(--surface-sunken);
-		box-shadow:
-			0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent),
-			var(--shadow-md);
 	}
 
 	.poster :global(img) {
@@ -92,37 +62,36 @@
 	}
 
 	.poster-placeholder {
-		@apply flex items-center justify-center w-full h-full text-ink-muted text-3xl;
+		@apply flex items-center justify-center w-full h-full text-ink-muted text-2xl;
 	}
 
 	.heading {
-		grid-area: heading;
-		@apply flex flex-col gap-xs self-center;
+		@apply flex flex-col gap-xs min-w-0;
 	}
 
-	@media (min-width: 768px) {
-		.heading {
-			@apply self-start;
-		}
-	}
-
+	/* The verdict's size, so the title does not outrank the answer. */
 	h1 {
-		font-size: clamp(1.75rem, 5vw, 3rem);
-		line-height: 1.05;
-		letter-spacing: -0.015em;
+		font-size: 1.5rem;
+		line-height: 1.12;
+		overflow-wrap: anywhere;
 	}
 
 	.meta {
 		@apply text-ink-muted;
 	}
 
-	.body {
-		grid-area: body;
-		@apply flex flex-col gap-lg min-w-0;
-	}
+	@media (min-width: 768px) {
+		.detail-header {
+			gap: 24px;
+		}
 
-	.overview {
-		@apply text-ink-muted;
-		max-width: 65ch;
+		.poster {
+			width: 6rem;
+			border-radius: 12px;
+		}
+
+		h1 {
+			font-size: 1.75rem;
+		}
 	}
 </style>

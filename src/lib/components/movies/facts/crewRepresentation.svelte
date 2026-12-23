@@ -102,7 +102,7 @@
 	}
 
 	.rep-table {
-		@apply w-full text-sm border-collapse;
+		@apply w-full border-collapse;
 	}
 
 	th,
@@ -124,6 +124,13 @@
 		@apply inline-flex items-center gap-xs bg-transparent border-0 p-0 cursor-pointer text-left;
 		font: inherit;
 		color: inherit;
+	}
+
+	@media (pointer: coarse) {
+		.dept-toggle {
+			padding-block: 10px;
+			margin-block: -10px;
+		}
 	}
 
 	.dept-toggle:hover {
@@ -195,6 +202,21 @@
 	@media (prefers-reduced-motion: reduce) {
 		.chevron {
 			transition: none;
+		}
+	}
+
+	/* The four counts and the bar fit a phone: the legend above already gives the colours. */
+	@media (max-width: 767px) {
+		.swatch {
+			display: none;
+		}
+
+		.bar-col {
+			min-width: 3rem;
+		}
+
+		.count-col {
+			min-width: 2rem;
 		}
 	}
 </style>

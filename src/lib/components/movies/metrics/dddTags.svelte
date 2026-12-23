@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Badge from '#lib/components/ui/badge.svelte';
 	import type { TriggerTag } from '#lib/media/types/ddd.ts';
 
 	interface Props {
@@ -50,9 +49,7 @@
 					<span class="tag-name">{tag.doesName}</span>
 				{/if}
 
-				<span class="category">
-					{#if tag.category}<Badge>{tag.category}</Badge>{/if}
-				</span>
+				<span class="category">{tag.category ?? ''}</span>
 
 				<span class="meter">
 					<span class="bar" role="img" aria-label="{yes}% voted yes">
@@ -77,7 +74,7 @@
 	@reference "../../../../app.css";
 
 	.ddd-tags {
-		@apply flex flex-col list-none m-0 p-0 text-sm;
+		@apply flex flex-col list-none m-0 p-0;
 	}
 
 	/* Shared column geometry for the header and rows. */
@@ -103,7 +100,15 @@
 
 	.tag-toggle {
 		@apply inline-flex items-center gap-sm justify-self-start bg-transparent border-0 p-0 text-left cursor-pointer;
-		font: inherit;
+		font-family: inherit;
+		font-size: inherit;
+	}
+
+	@media (pointer: coarse) {
+		.tag-toggle {
+			padding-block: 10px;
+			margin-block: -10px;
+		}
 	}
 
 	.tag-toggle:hover {
@@ -120,7 +125,11 @@
 	}
 
 	.category {
-		@apply min-w-0 overflow-hidden;
+		@apply min-w-0 text-ink-muted;
+	}
+
+	.category:empty {
+		@apply max-md:hidden;
 	}
 
 	.meter {

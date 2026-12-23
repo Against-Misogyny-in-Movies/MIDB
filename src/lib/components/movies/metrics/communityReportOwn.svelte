@@ -146,7 +146,7 @@
 	}
 
 	.line {
-		@apply flex flex-wrap items-center gap-sm text-sm;
+		@apply flex flex-wrap items-center gap-sm;
 		min-height: 2.5rem;
 	}
 
@@ -160,7 +160,7 @@
 
 	.edit,
 	.signin {
-		@apply inline-flex items-center cursor-pointer text-sm;
+		@apply inline-flex items-center cursor-pointer;
 		min-height: 1.5rem;
 	}
 

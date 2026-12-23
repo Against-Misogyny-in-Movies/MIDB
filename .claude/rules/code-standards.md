@@ -67,11 +67,11 @@ Every agent that changes code follows these. `docs/architecture.md` says why and
   - Never block first paint on client-streamed data (e.g. DDD via `dddStream.svelte.js`): render a provisional or `pending` state immediately and update it in place.
   - Reserve layout so streamed or async updates cause **zero layout shift**:
     - fixed-size slots;
-    - summaries in a reserved clamped box (the verdict's two-line `line-clamp-2` + `min-height`);
-    - values replaced in place (the source index);
+    - a line count that does not depend on the late answer (`verdictCard.ts`);
+    - values replaced in place (the last line of the safety verdict);
     - no reflow of siblings.
   - Derive view state with `$derived` over already-loaded data (cheap, recomputes only on real input change). Avoid effects, DOM measurement, and extra requests for first-render UI.
-  - Ease state changes with the shared `0.15s ease` transition, and gate every animation on `prefers-reduced-motion` (see `collapsibleSection.svelte`).
+  - Ease state changes with the shared `0.15s ease` transition, and gate every animation on `prefers-reduced-motion` (see `sourceRow.svelte`).
   - Use `aria-busy` for in-progress streaming states instead of spinners that shift layout.
 
 ## Database

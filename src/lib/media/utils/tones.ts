@@ -1,12 +1,6 @@
 import type { CommentStatus } from '#lib/media/types/comments.ts';
 import type { ContentReportStatus } from '#lib/media/utils/communityReports.ts';
-import type { UmFlagKey } from './metrics';
-import {
-	SAFETY_CAUTION_FLAGS,
-	SAFETY_HARMFUL_FLAGS,
-	type SafetyTier,
-	type VerdictTone
-} from './verdict';
+import { type SafetyTier, type VerdictTone } from './verdict';
 
 /** Badge tones: violet (`pos` and `brand`), copper (`mid`), raspberry (`neg`), grey (`neutral`). */
 export type BadgeTone = 'pos' | 'mid' | 'neg' | 'neutral' | 'brand';
@@ -30,20 +24,6 @@ export function safetyTierTone(tier: SafetyTier | null): BadgeTone {
 	if (tier === 'caution') return 'mid';
 	if (tier === 'safe') return 'pos';
 	return 'neutral';
-}
-
-/** The UM-only safety tier of an entry, as a tone: harmful flag → raspberry, caution → copper. */
-export function umTone(entry: Record<UmFlagKey, boolean> | null): BadgeTone {
-	if (!entry) return 'neutral';
-	if (SAFETY_HARMFUL_FLAGS.some((k) => entry[k])) return 'neg';
-	if (SAFETY_CAUTION_FLAGS.some((k) => entry[k])) return 'mid';
-	return 'pos';
-}
-
-/** Mirrors the representation verdict's share thresholds: 70% or more → 2, 40% → 1. */
-export function shareTone(share: number | null): BadgeTone {
-	if (share === null) return 'neutral';
-	return share >= 0.7 ? 'pos' : share >= 0.4 ? 'mid' : 'neg';
 }
 
 /** A comment's status as its author sees it: awaiting review copper, rejected or hidden raspberry. */

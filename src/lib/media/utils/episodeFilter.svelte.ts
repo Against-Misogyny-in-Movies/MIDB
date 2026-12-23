@@ -29,6 +29,13 @@ export class EpisodeFilter {
 		return null;
 	});
 
+	/** The selection in words ("season 1, episode 4"), or null for the whole series. */
+	scope = $derived.by((): string | null => {
+		if (this.season === null) return null;
+		const season = this.season === 0 ? 'specials' : `season ${this.season}`;
+		return this.episode === null ? season : `${season}, episode ${this.episode}`;
+	});
+
 	visibleTags = $derived.by(() => {
 		const ddd = this.#ddd();
 		return ddd ? filterTagsByEpisode(ddd.tags, this.season, this.episode) : [];

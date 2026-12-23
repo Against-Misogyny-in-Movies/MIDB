@@ -1,19 +1,17 @@
 <script lang="ts">
-	import { UM_FLAGS } from '#lib/media/utils/metrics.ts';
+	import StatusRow from '#lib/components/movies/metrics/statusRow.svelte';
+	import { NO_RAPE_LABEL } from '#lib/media/utils/metrics.ts';
+	import { CONCERNS_BY_SEVERITY } from '#lib/media/utils/verdict.ts';
 </script>
 
+<!-- The rows of umMetricSection.svelte, so the explainer matches the title page. -->
 <figure class="example">
 	<figcaption>Each flag as it appears when present:</figcaption>
 	<ul>
-		{#each UM_FLAGS as flag (flag.key)}
-			{@const reassurance = flag.key === 'noRape'}
-			<li class:reassurance>
-				<span class="marker" aria-hidden="true">
-					<i class={reassurance ? 'ri-check-line' : 'ri-alert-line'}></i>
-				</span>
-				<span>{flag.label}</span>
-			</li>
+		{#each CONCERNS_BY_SEVERITY as concern (concern.key)}
+			<StatusRow tone={concern.tone} label={concern.label} />
 		{/each}
+		<StatusRow tone="success" label={NO_RAPE_LABEL} />
 	</ul>
 </figure>
 
@@ -27,31 +25,12 @@
 	}
 
 	figcaption {
-		@apply text-sm text-ink-muted;
+		@apply text-ink-muted;
 	}
 
-	/* Mirrors umMetricSection.svelte so the explainer matches the live section. */
 	ul {
-		@apply grid list-none m-0 p-0;
+		@apply grid list-none m-0 p-0 text-ink;
 		grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-		gap: 0 var(--spacing-lg);
-	}
-
-	li {
-		@apply flex items-center gap-sm text-sm text-ink font-medium;
-		padding-block: var(--spacing-xs);
-	}
-
-	.marker {
-		@apply flex items-center justify-center rounded-full text-xs shrink-0;
-		width: 1.375rem;
-		height: 1.375rem;
-		background-color: var(--warn-soft);
-		color: var(--warn);
-	}
-
-	.reassurance .marker {
-		background-color: var(--success-soft);
-		color: var(--success);
+		gap: var(--spacing-sm) var(--spacing-lg);
 	}
 </style>

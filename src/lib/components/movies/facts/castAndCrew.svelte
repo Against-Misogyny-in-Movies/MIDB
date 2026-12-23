@@ -1,10 +1,9 @@
 <script lang="ts">
-	import CollapsibleSection from '#lib/components/movies/sections/collapsibleSection.svelte';
+	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
+	import Disclosure from '#lib/components/movies/sections/disclosure.svelte';
 	import GenderDistribution from './genderDistribution.svelte';
 	import CastRepresentation from './castRepresentation.svelte';
 	import CrewRepresentation from './crewRepresentation.svelte';
-	import RepresentationDisclosure from './representationDisclosure.svelte';
-	import { shareTone } from '#lib/media/utils/tones.ts';
 	import type { MediaDetail } from '#lib/media/types/media.ts';
 
 	interface Props {
@@ -12,46 +11,39 @@
 	}
 
 	let { media }: Props = $props();
-
-	// Same share the cast legend shows (women over all credited cast, unknown included).
-	const castShare = $derived(media.cast.total === 0 ? null : media.cast.female / media.cast.total);
-	const status = $derived(
-		castShare === null ? 'No data' : `${Math.round(castShare * 100)}% women in cast`
-	);
 </script>
 
-<div id="gender">
-	<CollapsibleSection
-		title="Cast and crew"
-		icon="ri-group-fill"
-		hue="var(--src-tmdb)"
-		{status}
-		tone={shareTone(castShare)}
+{#if media.cast.total === 0 && media.crew.total === 0}
+	<SourceRow id="gender" title="No cast or crew data" source="TMDB" />
+{:else}
+	<SourceRow
+		id="gender"
+		title="Cast and crew by gender"
+		source="TMDB"
 		sourceLabel="TMDB"
 		sourceHref="https://www.themoviedb.org"
-		learnHref="/resources#verdict"
 	>
 		<div class="group">
-			<h3>Cast</h3>
+			<h4>Cast</h4>
 			<GenderDistribution label="Cast" breakdown={media.cast} />
 			{#if media.castMembers.length > 0}
-				<RepresentationDisclosure label="cast by billing order">
+				<Disclosure label="cast by billing order">
 					<CastRepresentation castMembers={media.castMembers} />
-				</RepresentationDisclosure>
+				</Disclosure>
 			{/if}
 		</div>
 
 		<div class="group">
-			<h3>Crew</h3>
+			<h4>Crew</h4>
 			<GenderDistribution label="Crew" breakdown={media.crew} />
 			{#if media.crewDepartments.length > 0}
-				<RepresentationDisclosure label="crew by department">
+				<Disclosure label="crew by department">
 					<CrewRepresentation crewDepartments={media.crewDepartments} />
-				</RepresentationDisclosure>
+				</Disclosure>
 			{/if}
 		</div>
-	</CollapsibleSection>
-</div>
+	</SourceRow>
+{/if}
 
 <style lang="postcss">
 	@reference "../../../../app.css";
@@ -64,7 +56,7 @@
 		margin-top: var(--spacing-md);
 	}
 
-	h3 {
+	h4 {
 		@apply font-semibold text-ink;
 	}
 </style>

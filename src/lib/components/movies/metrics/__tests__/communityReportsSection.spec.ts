@@ -6,8 +6,6 @@ import { BASE, ME, api, counts, json, stored, viewer } from './communityReportsF
 vi.mock('$app/env', () => ({ browser: true }));
 
 const { default: CommunityReportsSection } = await import('../communityReportsSection.svelte');
-const { CommunityReportsState } = await import('#lib/media/utils/communityReportsState.svelte.js');
-const { default: CommunityReportsBadge } = await import('../communityReportsBadge.svelte');
 const { session } = await import('#lib/media/utils/session.svelte.js');
 const { toasts } = await import('#lib/media/utils/toasts.svelte.js');
 const { default: Toaster } = await import('#lib/components/layout/toaster.svelte');
@@ -15,11 +13,7 @@ const { default: Toaster } = await import('#lib/components/layout/toaster.svelte
 /** The section with the layout's toasts, which carry the outcome of each write. */
 function mount(fetcher: ReturnType<typeof api>) {
 	render(Toaster);
-	return render(CommunityReportsSection, {
-		kind: 'movie',
-		tmdbId: '603',
-		reports: new CommunityReportsState('movie', '603', fetcher)
-	});
+	return render(CommunityReportsSection, { kind: 'movie', tmdbId: '603', fetcher });
 }
 
 afterEach(() => {
@@ -41,15 +35,13 @@ describe('CommunityReportsSection counts', () => {
 
 	it('gives only the total below the minimum', async () => {
 		mount(api({ [`GET ${BASE}`]: counts({ total: 2 }) }));
-		expect(
-			await screen.findByText('2 counted so far. Counts show once 3 are counted.')
-		).toBeTruthy();
+		expect(await screen.findByText('Counts show once 3 reports are counted.')).toBeTruthy();
 		expect(screen.queryByText('Physical violence or murder')).toBeNull();
 	});
 
 	it('says so when nobody reported', async () => {
 		mount(api({ [`GET ${BASE}`]: counts({ total: 0 }) }));
-		expect(await screen.findByText('No counted community reports yet.')).toBeTruthy();
+		expect(await screen.findByText('Counts show once 3 reports are counted.')).toBeTruthy();
 	});
 
 	it('opens the sexual row onto the Unconsenting Media flags', async () => {
@@ -369,82 +361,38 @@ describe('CommunityReportsSection layout', () => {
 		window.location.hash = '';
 	});
 
-	it('opens again when the badge is clicked on the hash the page is already on', async () => {
-		window.location.hash = '';
-		const reports = new CommunityReportsState('movie', '603', api({ [`GET ${BASE}`]: counts() }));
-		const { container } = render(CommunityReportsBadge, { reports });
-		const section = render(CommunityReportsSection, { kind: 'movie', tmdbId: '603', reports });
-		const details = section.container.querySelector('details')!;
-		const link = container.querySelector('a')!;
-		// A same-hash click fires no `hashchange`, and SvelteKit cancels the browser's own jump.
-		link.addEventListener('click', (event) => event.preventDefault());
-		expect(details.open).toBe(false);
-		await fireEvent.click(link);
-		await waitFor(() => expect(details.open).toBe(true));
-		details.open = false;
-		await fireEvent.click(link);
-		await waitFor(() => expect(details.open).toBe(true));
-	});
-
 	it('gives the framing row its own total', async () => {
 		mount(api({ [`GET ${BASE}`]: counts() }));
 		expect(await screen.findByText(', of 3 who answered')).toBeTruthy();
 	});
 });
 
-describe('CommunityReportsBadge', () => {
+describe('CommunityReportsSection title', () => {
 	beforeEach(() => session.clear());
 
-	function badge(fetcher: ReturnType<typeof api>) {
-		const reports = new CommunityReportsState('movie', '603', fetcher);
-		const view = render(CommunityReportsBadge, { reports });
-		return { reports, ...view };
-	}
+	const title = (container: HTMLElement) => container.querySelector('h3')!.textContent;
 
-	it('keeps its slot busy while loading, then reads the number and links to the section', async () => {
-		const { reports, container } = badge(api({ [`GET ${BASE}`]: counts() }));
-		const busy = container.querySelector('.badge')!;
-		expect(busy.getAttribute('aria-busy')).toBe('true');
-		expect(container.querySelector('a')!.getAttribute('href')).toBe('#community-reports');
-		await reports.load();
-		await waitFor(() => expect(container.textContent).toContain('7 counted community reports'));
-		expect(busy.getAttribute('aria-busy')).toBeNull();
-	});
-
-	it('keeps the number and the label in one inline wrapper, not as flex items of the badge', async () => {
-		const { reports, container } = badge(api({ [`GET ${BASE}`]: counts() }));
-		await reports.load();
-		await waitFor(() => expect(container.textContent).toContain('7 counted community reports'));
-		const badgeEl = container.querySelector('.badge')!;
-		// The badge is `inline-flex`, which drops whitespace between its direct children.
-		const wrapper = container.querySelector('.num')!.parentElement!;
-		expect(wrapper).not.toBe(badgeEl);
-		expect(wrapper.parentElement).toBe(badgeEl);
-		expect(badgeEl.children).toHaveLength(1);
-		expect(wrapper.textContent).toBe('7 counted community reports');
+	it('is busy while loading, then reads the number', async () => {
+		const { container } = mount(api({ [`GET ${BASE}`]: counts() }));
+		const details = container.querySelector('details')!;
+		expect(title(container)).toBe('Loading community reports');
+		expect(details.getAttribute('aria-busy')).toBe('true');
+		await waitFor(() => expect(title(container)).toBe('7 counted community reports'));
+		expect(details.hasAttribute('aria-busy')).toBe(false);
 	});
 
 	it('reads the singular for one report', async () => {
-		const { reports, container } = badge(api({ [`GET ${BASE}`]: counts({ total: 1 }) }));
-		await reports.load();
-		await waitFor(() => expect(container.textContent).toContain('1 counted community report'));
-		expect(container.textContent).not.toContain('1 counted community reports');
+		const { container } = mount(api({ [`GET ${BASE}`]: counts({ total: 1 }) }));
+		await waitFor(() => expect(title(container)).toBe('1 counted community report'));
 	});
 
-	it('reads "MIDB community reports" with no number on an error', async () => {
-		const { reports, container } = badge(api({ [`GET ${BASE}`]: () => json({}, 500) }));
-		await reports.load();
-		await waitFor(() => expect(container.textContent).toContain('MIDB community reports'));
-		expect(container.textContent).not.toMatch(/\d/);
+	it('says so with none', async () => {
+		const { container } = mount(api({ [`GET ${BASE}`]: counts({ total: 0 }) }));
+		await waitFor(() => expect(title(container)).toBe('No counted community reports yet'));
 	});
 
-	it('shares one counts request with the section', async () => {
-		const fetcher = api({ [`GET ${BASE}`]: counts() });
-		const reports = new CommunityReportsState('movie', '603', fetcher);
-		render(CommunityReportsBadge, { reports });
-		render(CommunityReportsSection, { kind: 'movie', tmdbId: '603', reports });
-		await screen.findByText('Physical violence or murder');
-		const calls = fetcher.mock.calls.filter(([url]) => url.split('?')[0] === BASE);
-		expect(calls).toHaveLength(1);
+	it('gives no number on an error', async () => {
+		const { container } = mount(api({ [`GET ${BASE}`]: () => json({}, 500) }));
+		await waitFor(() => expect(title(container)).toBe('Community reports not available'));
 	});
 });

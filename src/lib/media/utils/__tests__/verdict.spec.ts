@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import {
+	CONCERNS_BY_SEVERITY,
 	scoreSafety,
 	scoreRepresentation,
 	femaleShare,
 	leadsFemaleShare,
 	directorOrCrewShare,
-	toneTokens,
 	SAFETY_HARMFUL_FLAGS,
 	SAFETY_CAUTION_FLAGS
 } from '#lib/media/utils/verdict.ts';
 import type { GenderBreakdown, CastMember, CrewDepartment } from '#lib/media/types/media.ts';
 import type { DddResult, TriggerTag } from '#lib/media/types/ddd.ts';
-import type { UmFlagKey } from '#lib/media/utils/metrics.ts';
+import { UM_FLAGS, type UmFlagKey } from '#lib/media/utils/metrics.ts';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -161,23 +161,6 @@ describe('directorOrCrewShare', () => {
 	});
 });
 
-// ── toneTokens ────────────────────────────────────────────────────────────────
-
-describe('toneTokens', () => {
-	test('success maps to --success tokens', () => {
-		expect(toneTokens('success')).toEqual({ fg: '--success', soft: '--success-soft' });
-	});
-	test('warn', () => {
-		expect(toneTokens('warn')).toEqual({ fg: '--warn', soft: '--warn-soft' });
-	});
-	test('danger', () => {
-		expect(toneTokens('danger')).toEqual({ fg: '--danger', soft: '--danger-soft' });
-	});
-	test('neutral maps to the muted ink tokens', () => {
-		expect(toneTokens('neutral')).toEqual({ fg: '--ink-muted', soft: '--secondary-soft' });
-	});
-});
-
 // ── scoreSafety ───────────────────────────────────────────────────────────────
 
 describe('scoreSafety', () => {
@@ -185,22 +168,18 @@ describe('scoreSafety', () => {
 		const r = scoreSafety(null, null);
 		expect(r.tier).toBe('unknown');
 		expect(r.tone).toBe('neutral');
-		expect(r.signalsPresent).toBe(0);
 		expect(r.pending).toBe(true);
 	});
 
 	test('unknown when umData null and ddd has empty tags', () => {
 		const r = scoreSafety(null, mkDdd([]));
 		expect(r.tier).toBe('unknown');
-		expect(r.signalsPresent).toBe(0);
 	});
 
 	test('safe with noRape true, ddd null → pending', () => {
 		const r = scoreSafety(mkUm({ noRape: true }), null);
 		expect(r.tier).toBe('safe');
 		expect(r.pending).toBe(true);
-		expect(r.signalsPresent).toBe(1);
-		expect(r.signalsTotal).toBe(2);
 	});
 
 	test('safe when all flags false, ddd null → pending', () => {
@@ -235,20 +214,17 @@ describe('scoreSafety', () => {
 	test('DDD SV tag with yesSum > noSum escalates to harmful', () => {
 		const r = scoreSafety(null, mkDdd([mkTag('Rape', 10, 2)]));
 		expect(r.tier).toBe('harmful');
-		expect(r.signalsPresent).toBe(1);
 	});
 
 	test('DDD SV tag with yesSum <= noSum does not escalate (tier remains safe)', () => {
-		// UM null, DDD has a tag but the SV vote is tied → no escalation, no UM → safe (1 signal)
+		// UM null, DDD has a tag but the SV vote is tied → no escalation, no UM → safe
 		const r = scoreSafety(null, mkDdd([mkTag('Rape', 5, 5)]));
 		expect(r.tier).toBe('safe');
-		expect(r.signalsPresent).toBe(1);
 	});
 
 	test('caution UM + affirmed DDD SV tag → harmful', () => {
 		const r = scoreSafety(mkUm({ sexHarOnScrn: true }), mkDdd([mkTag('Sexual assault', 8, 1)]));
 		expect(r.tier).toBe('harmful');
-		expect(r.signalsPresent).toBe(2);
 	});
 
 	test('non-SV DDD tag does not escalate', () => {
@@ -271,76 +247,18 @@ describe('scoreSafety', () => {
 		const r = scoreSafety(mkUm(), mkDdd([]));
 		expect(r.pending).toBe(false);
 	});
+});
 
-	// ── signals ──────────────────────────────────────────────────────────────
-
-	test('rapeOnScreen → signals contains Rape on screen with danger tone', () => {
-		const r = scoreSafety(mkUm({ rapeOnScreen: true }), null);
-		const sig = r.signals.find((s) => s.label === 'Rape on screen');
-		expect(sig).toBeDefined();
-		expect(sig?.detail).toBe('Flagged');
-		expect(sig?.tone).toBe('danger');
-	});
-
-	test('caution flag → signals entry with warn tone', () => {
-		const r = scoreSafety(mkUm({ sexHarOnScrn: true }), null);
-		const sig = r.signals.find((s) => s.label === 'Sexual harassment on screen');
-		expect(sig).toBeDefined();
-		expect(sig?.tone).toBe('warn');
-	});
-
-	test('noRape never appears in signals', () => {
-		const r = scoreSafety(mkUm({ noRape: true }), null);
-		expect(r.signals.every((s) => !s.label.toLowerCase().includes('no rape'))).toBe(true);
-	});
-
-	test('signals are in UM_FLAGS declaration order when multiple flags true', () => {
-		const r = scoreSafety(mkUm({ rapeOnScreen: true, sexHarOnScrn: true }), null);
-		const labels = r.signals.filter((s) => s.present).map((s) => s.label);
-		const harIdx = labels.indexOf('Sexual harassment on screen');
-		const rapeIdx = labels.indexOf('Rape on screen');
-		expect(harIdx).toBeLessThan(rapeIdx); // sexHarOnScrn declared before rapeOnScreen
-	});
-
-	test('affirmed DDD SV tag → Does the Dog Die warnings signal with danger tone', () => {
-		const r = scoreSafety(null, mkDdd([mkTag('Rape', 10, 2)]));
-		const sig = r.signals.find((s) => s.label === 'Does the Dog Die warnings');
-		expect(sig).toBeDefined();
-		expect(sig?.detail).toBe('1');
-		expect(sig?.tone).toBe('danger');
-	});
-
-	test('non-escalating DDD tag → Does the Dog Die warnings signal with neutral tone', () => {
-		const r = scoreSafety(null, mkDdd([mkTag('Rape', 5, 5)]));
-		const sig = r.signals.find((s) => s.label === 'Does the Dog Die warnings');
-		expect(sig).toBeDefined();
-		expect(sig?.tone).toBe('neutral');
-	});
-
-	test('two DDD tags → detail is the count', () => {
-		const r = scoreSafety(null, mkDdd([mkTag('Animal dies', 5, 1), mkTag('Rape', 10, 2)]));
-		const sig = r.signals.find((s) => s.label === 'Does the Dog Die warnings');
-		expect(sig?.detail).toBe('2');
-	});
-
-	test('safe sentinel when nothing flagged', () => {
-		const r = scoreSafety(mkUm(), mkDdd([]));
-		expect(r.signals).toHaveLength(1);
-		expect(r.signals[0]).toMatchObject({
-			label: 'No sexual violence flagged',
-			detail: 'None',
-			present: false,
-			tone: 'success'
-		});
-	});
-
-	test('summary does not contain a parenthetical count', () => {
-		const harmful = scoreSafety(mkUm({ rapeOnScreen: true }), mkDdd([mkTag('Rape', 10, 1)]));
-		const caution = scoreSafety(mkUm({ sexHarOnScrn: true }), null);
-		const safe = scoreSafety(mkUm({ noRape: true }), mkDdd([]));
-		for (const r of [harmful, caution, safe]) {
-			expect(r.summary).not.toContain('(');
-		}
+describe('CONCERNS_BY_SEVERITY', () => {
+	test('lists every flag except noRape once, the harmful ones first', () => {
+		expect(CONCERNS_BY_SEVERITY.map((c) => c.tone).join()).toBe(
+			[...Array(5).fill('danger'), ...Array(3).fill('warn')].join()
+		);
+		expect(CONCERNS_BY_SEVERITY.map((c) => c.key).toSorted()).toEqual(
+			UM_FLAGS.map((f) => f.key)
+				.filter((k) => k !== 'noRape')
+				.toSorted()
+		);
 	});
 });
 
@@ -521,12 +439,12 @@ describe('scoreRepresentation', () => {
 	test('strong: signals include all four in order', () => {
 		const r = scoreRepresentation(baseInput);
 		expect(r.signals.map((s) => s.label)).toEqual([
-			'Women in cast',
 			'Women in top 5 billed',
 			'Women in key crew',
+			'Women in cast',
 			'Bechdel Test'
 		]);
-		expect(r.signals.find((s) => s.label === 'Bechdel Test')?.detail).toBe('3/3');
+		expect(r.signals.find((s) => s.label === 'Bechdel Test')?.detail).toBe('3 of 3');
 		expect(r.signals.find((s) => s.label === 'Bechdel Test')?.tone).toBe('success');
 	});
 

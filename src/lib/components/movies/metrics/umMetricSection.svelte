@@ -1,9 +1,11 @@
 <script lang="ts">
-	import CollapsibleSection from '#lib/components/movies/sections/collapsibleSection.svelte';
+	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
+	import Disclosure from '#lib/components/movies/sections/disclosure.svelte';
+	import StatusRow from './statusRow.svelte';
 	import UmCandidates from './umCandidates.svelte';
-	import UmComment from './umComment.svelte';
-	import { UM_FLAGS } from '#lib/media/utils/metrics.ts';
-	import { umTone } from '#lib/media/utils/tones.ts';
+	import { focusAfterUpdate } from '#lib/media/utils/focus.ts';
+	import { NO_RAPE_LABEL } from '#lib/media/utils/metrics.ts';
+	import { CONCERNS_BY_SEVERITY } from '#lib/media/utils/verdict.ts';
 	import type { UmEntry } from '#lib/media/types/um.ts';
 
 	interface Props {
@@ -24,107 +26,92 @@
 		updatedAt = null,
 		onselect
 	}: Props = $props();
+
+	/** The reader picked an entry here, so its row opens on the flags they asked for. */
+	let picked = $state(false);
+
+	function pick(candidate: UmEntry) {
+		picked = true;
+		onselect(candidate);
+		// The picker is gone, so the focus goes to the row that now shows the entry.
+		void focusAfterUpdate(() => document.querySelector<HTMLElement>('#unconsenting summary'));
+	}
+
+	const title = $derived(
+		umFlagCount === 0
+			? 'No sexual violence concerns'
+			: `${umFlagCount} sexual violence concern${umFlagCount === 1 ? '' : 's'}`
+	);
+	const raised = $derived(CONCERNS_BY_SEVERITY.filter((c) => umData?.[c.key]));
+	const notFlagged = $derived(
+		CONCERNS_BY_SEVERITY.filter((c) => !umData?.[c.key])
+			.map((c) => c.label.toLowerCase())
+			.join(', ')
+	);
 </script>
 
-<div id="unconsenting">
-	<CollapsibleSection
-		title="Unconsenting Media"
-		icon="ri-flag-2-fill"
-		hue="var(--src-um)"
-		status={umData
-			? `${umFlagCount} concern${umFlagCount === 1 ? '' : 's'}`
-			: hasUmCandidates
-				? `${umCandidates.length} possible matches`
-				: 'No data'}
-		tone={umData ? umTone(umData) : hasUmCandidates ? 'brand' : 'neutral'}
-		open={umData !== null || hasUmCandidates}
-		sourceLabel={umData ? 'UnconsentingMedia.org' : undefined}
-		sourceHref={umData ? `https://www.unconsentingmedia.org/items/${umData.umId}` : undefined}
+{#if umData}
+	<SourceRow
+		id="unconsenting"
+		{title}
+		source="Unconsenting Media"
+		sourceLabel="UnconsentingMedia.org"
+		sourceHref="https://www.unconsentingmedia.org/items/{umData.umId}"
 		{updatedAt}
-		learnHref="/resources#unconsenting"
+		open={picked}
 	>
-		{#if umData}
-			<ul class="um-flags">
-				{#each UM_FLAGS as flag (flag.key)}
-					{@const value = umData[flag.key] === true}
-					{@const reassurance = flag.key === 'noRape' && value}
-					{@const present = value && !reassurance}
-					<li
-						class="um-flag"
-						class:um-flag--present={present}
-						class:um-flag--reassurance={reassurance}
-					>
-						<span class="flag-marker" aria-hidden="true">
-							<i
-								class={reassurance
-									? 'ri-check-line'
-									: present
-										? 'ri-alert-line'
-										: 'ri-subtract-line'}
-							></i>
-						</span>
-						<span class="flag-label">{flag.label}</span>
-					</li>
+		{#if raised.length > 0 || umData.noRape}
+			<ul class="flags">
+				{#each raised as concern (concern.key)}
+					<StatusRow tone={concern.tone} label={concern.label} />
 				{/each}
+				{#if umData.noRape}
+					<StatusRow tone="success" label={NO_RAPE_LABEL} />
+				{/if}
 			</ul>
-			{#if umData.comment}
-				{#key umData.umId}
-					<UmComment comment={umData.comment} />
-				{/key}
-			{/if}
-		{:else if hasUmCandidates}
-			<UmCandidates candidates={umCandidates} {onselect} />
-		{:else}
-			<p class="no-data">Not in the Unconsenting Media database.</p>
 		{/if}
-	</CollapsibleSection>
-</div>
+		{#if notFlagged}
+			<p class="muted">Not flagged: {notFlagged}.</p>
+		{/if}
+		{#if umData.comment}
+			{#key umData.umId}
+				<Disclosure label="scene notes (may describe sexual violence)" hideLabel="scene notes">
+					<p class="muted notes">{umData.comment}</p>
+				</Disclosure>
+			{/key}
+		{/if}
+	</SourceRow>
+{:else if hasUmCandidates}
+	<!-- Open: the verdict above waits for the reader's pick. -->
+	<SourceRow
+		id="unconsenting"
+		title="{umCandidates.length} possible matches"
+		source="Unconsenting Media"
+		open
+	>
+		<UmCandidates candidates={umCandidates} onselect={pick} />
+	</SourceRow>
+{:else}
+	<SourceRow
+		id="unconsenting"
+		title="No data on sexual violence concerns"
+		source="Unconsenting Media"
+	/>
+{/if}
 
 <style lang="postcss">
 	@reference "../../../../app.css";
 
-	.no-data {
+	.flags {
+		@apply flex flex-col gap-sm list-none m-0 p-0;
+	}
+
+	.muted {
 		@apply text-ink-muted;
+		max-width: 65ch;
 	}
 
-	.um-flags {
-		@apply grid list-none m-0 p-0;
-		grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-		gap: 0 var(--spacing-lg);
-	}
-
-	/* Shared marker pattern: see docs/architecture.md, Shared marker pattern. */
-	.um-flag {
-		@apply flex items-center gap-sm text-sm text-ink-muted;
-		padding-block: var(--spacing-xs);
-	}
-
-	.um-flag--present,
-	.um-flag--reassurance {
-		@apply text-ink font-medium;
-	}
-
-	.flag-marker {
-		@apply flex items-center justify-center rounded-full text-xs shrink-0;
-		width: 1.375rem;
-		height: 1.375rem;
-		color: var(--ink-muted);
-		box-shadow: inset 0 0 0 1px var(--border);
-	}
-
-	.um-flag--present .flag-marker {
-		background-color: var(--warn-soft);
-		color: var(--warn);
-		box-shadow: none;
-	}
-
-	.um-flag--reassurance .flag-marker {
-		background-color: var(--success-soft);
-		color: var(--success);
-		box-shadow: none;
-	}
-
-	.flag-label {
-		@apply leading-snug;
+	.notes {
+		white-space: pre-wrap;
 	}
 </style>

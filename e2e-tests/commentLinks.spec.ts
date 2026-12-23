@@ -96,7 +96,6 @@ test.describe('a link to a comment on a film page', () => {
 		await expect(article).toContainText(`Linked comment number ${COUNT - 1}`);
 		await expect(article).toBeFocused();
 		await expect(article).toBeInViewport();
-		await expect(page.locator('details#comments')).toHaveJSProperty('open', true);
 
 		await page.getByRole('button', { name: 'Show more comments' }).click();
 		await expect(page.getByRole('button', { name: 'Show more comments' })).toHaveCount(0);

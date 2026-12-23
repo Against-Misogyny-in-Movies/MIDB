@@ -21,33 +21,38 @@ const result = (tags: TriggerTag[], itemId: number | null = 1): DddResult => ({
 
 describe('dddStatus', () => {
 	test('loading', () => {
-		expect(dddStatus(null, 0)).toEqual({ label: 'Loading…', hasData: false, busy: true });
+		expect(dddStatus(null, 0)).toEqual({ state: 'loading', label: 'Loading content warnings' });
 	});
 
 	test('counts the visible warnings', () => {
-		expect(dddStatus(result([tag]), 1)).toMatchObject({ label: '1 warning', hasData: true });
-		expect(dddStatus(result([tag, tag]), 2).label).toBe('2 warnings');
+		expect(dddStatus(result([tag]), 1)).toEqual({ state: 'warnings', label: '1 content warning' });
+		expect(dddStatus(result([tag, tag]), 2).label).toBe('2 content warnings');
 	});
 
-	test('no DDD entry reads "No data"', () => {
-		expect(dddStatus(result([], null), 0)).toMatchObject({ label: 'No data', hasData: false });
-	});
-
-	test('an entry with no warnings reads "No warnings"', () => {
-		expect(dddStatus(result([]), 0)).toMatchObject({ label: 'No warnings', hasData: false });
-	});
-
-	test('a picked season with no warnings reads "No warnings"', () => {
-		expect(dddStatus(result([tag]), 0, true)).toMatchObject({
-			label: 'No warnings',
-			hasData: false
+	test('no entry is missing data, not an absence of warnings', () => {
+		expect(dddStatus(result([], null), 0)).toEqual({
+			state: 'missing',
+			label: 'No content warning data'
 		});
 	});
 
-	test('warnings that the selection hides read "Warnings by episode"', () => {
-		expect(dddStatus(result([tag]), 0)).toMatchObject({
-			label: 'Warnings by episode',
-			hasData: true
+	test('an entry with no warnings has none', () => {
+		const none = { state: 'none', label: 'No content warnings' };
+		expect(dddStatus(result([]), 0)).toEqual(none);
+		expect(dddStatus(result([]), 0, true)).toEqual(none);
+	});
+
+	test('a picked season with none speaks for the selection only', () => {
+		expect(dddStatus(result([tag]), 0, true)).toEqual({
+			state: 'noneSelected',
+			label: 'No content warnings for this selection'
+		});
+	});
+
+	test('warnings that the selection hides are by episode', () => {
+		expect(dddStatus(result([tag]), 0)).toEqual({
+			state: 'byEpisode',
+			label: 'Content warnings by episode'
 		});
 	});
 });

@@ -24,7 +24,7 @@ Read whole.
 - `.claude/rules/copy-standards.md` — Copy standards (~560 tok)
 - `.claude/rules/deploy-standards.md` — Deploy standards (~560 tok)
 - `.claude/rules/docs-standards.md` — Docs standards (~1.1K tok)
-- `.claude/rules/style-standards.md` — Style standards (~1.3K tok)
+- `.claude/rules/style-standards.md` — Style standards (~1.2K tok)
 
 ## Agents
 
@@ -42,18 +42,18 @@ Read the sections your task touches.
 
 - `README.md` — MIDB (~2.4K tok)
 - `PRODUCT.md` — Product (~960 tok)
-- `DESIGN.md` — Design (~10.4K tok)
+- `DESIGN.md` — Design (~10.6K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~930)
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~6.0K) ← 1
-  - 71–81 Pages (~2.9K)
+  - 37–70 Components (~6.1K) ← 1
+  - 71–81 Pages (~3.0K) ← 2
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~100)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.9K tok)
-  - 7–16 What it is (~350)
+- `docs/architecture.md` — MIDB — Architecture Reference (~103.8K tok)
+  - 7–16 What it is (~360)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
   - 68–336 Directory layout (~13.9K)
@@ -64,15 +64,15 @@ Read the sections your task touches.
   - 404–449 User & roles (~4.4K)
     - 442–449 Migrations (~490)
   - 450–480 Source sync (~2.2K) ← 3
-  - 481–556 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.5K)
-  - 557–607 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.9K) ← 2
-  - 608–627 UM Disambiguation (~830)
-  - 628–636 UM flag rendering (~250)
-  - 637–645 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
-  - 646–656 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~1.2K)
+  - 481–558 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.1K)
+  - 559–609 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~8.8K) ← 2
+  - 610–629 UM Disambiguation (~830)
+  - 630–638 UM flag rendering (~190)
+  - 639–647 MIDB community reports (`src/lib/server/data/community-report*.ts`, `src/routes/api/titles/…/reports`) (~560)
+  - 648–656 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~950)
   - 657–670 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
-  - 671–682 Shared marker pattern (metric row markers) (~410) ← 5
-  - 683–728 Component library (`src/lib/components/`) (~21.9K)
+  - 671–682 Shared marker pattern (metric row markers) (~260) ← 2
+  - 683–728 Component library (`src/lib/components/`) (~21.6K)
   - 729–738 Live search (`src/lib/components/search/`) (~590)
   - 739–752 Server cache (`src/lib/server/cache/`) (~720)
   - 753–768 TMDB integration (~830)
@@ -95,7 +95,7 @@ STATUS.md, then the live plan section for the active phase.
 - `docs/phases/STATUS.md` — Phase status (~6.4K tok)
   - 5–16 Rules (~260)
   - 17–85 Phases (~2.9K)
-  - 86–155 Open items (~1.6K) ← 1
+  - 86–155 Open items (~1.7K) ← 1
   - 156–215 Standing decisions (~1.6K)
 
 ## Policies
@@ -125,5 +125,4 @@ The sections each area's comments cite, most cited first. Read these before chan
 - `scripts/docs`: .claude/rules/code-standards.md, Checking a change (1); .claude/rules/docs-standards.md, The index (1); docs/architecture.md, Caching policy (1)
 - `scripts/git`: .claude/rules/commit-standards.md, Subject line (1)
 - `src`: docs/architecture.md, Caching policy (1)
-- `src/lib`: docs/architecture.md, Caching policy (4); docs/architecture.md, Shared marker pattern (metric row markers) (3); docs/architecture.md, Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (2); DESIGN.md, Components (1); docs/architecture.md, Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (1); docs/architecture.md, Source sync (1); docs/phases/STATUS.md, Open items (1)
-- `src/routes`: docs/architecture.md, Shared marker pattern (metric row markers) (1)
+- `src/lib`: docs/architecture.md, Caching policy (4); docs/architecture.md, Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (2); DESIGN.md, Components (1); DESIGN.md, Pages (1); docs/architecture.md, Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (1); docs/architecture.md, Shared marker pattern (metric row markers) (1); docs/architecture.md, Source sync (1); docs/phases/STATUS.md, Open items (1)

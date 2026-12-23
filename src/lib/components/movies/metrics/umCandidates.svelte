@@ -1,7 +1,5 @@
 <script lang="ts">
-	import Badge from '#lib/components/ui/badge.svelte';
 	import { umFlagCount } from '#lib/media/utils/metrics.ts';
-	import { umTone } from '#lib/media/utils/tones.ts';
 	import type { UmEntry } from '#lib/media/types/um.ts';
 
 	interface Props {
@@ -28,9 +26,9 @@
 						? ` (${candidate.year})`
 						: ''}"
 				>
-					<span class="year">{candidate.year ?? '—'}</span>
+					<span class="year" class:year--none={!candidate.year}>{candidate.year ?? 'No year'}</span>
 					<span class="candidate-title">{candidate.cleanName}</span>
-					<Badge tone={umTone(candidate)}>{concerns} concern{concerns === 1 ? '' : 's'}</Badge>
+					<span class="concerns">{concerns} concern{concerns === 1 ? '' : 's'}</span>
 				</button>
 			</li>
 		{/each}
@@ -77,16 +75,26 @@
 
 	.year {
 		@apply flex items-center justify-center shrink-0;
-		width: 2.75rem;
+		width: 4rem;
 		height: 2rem;
 		border-radius: 8px;
 		background-color: var(--brand-wash);
 		color: var(--brand);
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 1rem;
+	}
+
+	.year--none {
+		font-family: inherit;
+		white-space: nowrap;
+	}
+
+	.concerns {
+		@apply text-ink-muted whitespace-nowrap;
 	}
 
 	.candidate-title {
-		@apply font-medium flex-1 min-w-0 truncate;
+		@apply font-medium flex-1 min-w-0;
+		overflow-wrap: anywhere;
 	}
 </style>

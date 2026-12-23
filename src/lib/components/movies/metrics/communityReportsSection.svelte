@@ -1,23 +1,27 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import CollapsibleSection from '#lib/components/movies/sections/collapsibleSection.svelte';
+	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
 	import Notice from '#lib/components/ui/notice.svelte';
 	import CommunityReportCounts from './communityReportCounts.svelte';
 	import CommunityReportFlag from './communityReportFlag.svelte';
 	import CommunityReportOwn from './communityReportOwn.svelte';
 	import { COMMUNITY_REPORT_MIN } from '#lib/media/utils/communityReports.ts';
-	import type { CommunityReportsState } from '#lib/media/utils/communityReportsState.svelte.js';
+	import { CommunityReportsState } from '#lib/media/utils/communityReportsState.svelte.js';
 	import { session } from '#lib/media/utils/session.svelte.js';
 	import { titleHref } from '#lib/media/utils/titleHref.ts';
 
 	interface Props {
 		kind: 'movie' | 'tv';
 		tmdbId: string;
-		/** The title's reports, owned by the page so the header badge reads the same counts. */
-		reports: CommunityReportsState;
+		/** Tests give the section a fetcher; the pages use the browser's. */
+		fetcher?: (input: string, init?: RequestInit) => Promise<Response>;
 	}
 
-	let { kind, tmdbId, reports }: Props = $props();
+	let { kind, tmdbId, fetcher }: Props = $props();
+
+	// One section per title: the page keys it on the TMDB id, so these never change.
+	// svelte-ignore state_referenced_locally
+	const reports = new CommunityReportsState(kind, tmdbId, fetcher);
 
 	onMount(() => {
 		// The page is cached for everyone, so the reader's own report comes from the private
@@ -46,12 +50,14 @@
 	 * stays mounted so a note already typed in its plate survives.
 	 */
 	let editing = $state(false);
-	const status = $derived(
+	const title = $derived(
 		reports.phase === 'loading'
-			? 'Loading'
+			? 'Loading community reports'
 			: reports.phase === 'error'
-				? 'Unavailable'
-				: `${total} counted`
+				? 'Community reports not available'
+				: total === 0
+					? 'No counted community reports yet'
+					: `${total} counted community report${total === 1 ? '' : 's'}`
 	);
 	const canFlag = $derived(
 		counts !== null &&
@@ -61,20 +67,14 @@
 	);
 </script>
 
-<CollapsibleSection
-	id="community-reports"
-	title="MIDB community reports"
-	icon="ri-survey-fill"
-	hue="var(--brand)"
-	{status}
-	tone="neutral"
-	busy={reports.phase === 'loading'}
-	open={false}
-	openOnHash
-	learnHref="/resources#community-reports"
->
+<SourceRow id="community-reports" {title} source="MIDB readers" busy={reports.phase === 'loading'}>
 	<div class="reports">
-		<div class="slot" data-report-counts aria-busy={reports.phase === 'loading'}>
+		<div
+			class="slot"
+			class:slot--reserved={reports.phase === 'loading' || counts !== null}
+			data-report-counts
+			aria-busy={reports.phase === 'loading'}
+		>
 			{#if reports.phase === 'error'}
 				<Notice tone="error">{reports.errors.load}</Notice>
 				<button class="btn btn--ink retry" type="button" onclick={() => reports.load()}>
@@ -91,9 +91,7 @@
 				<CommunityReportCounts {counts} />
 			{:else}
 				<p class="below">
-					{total === 0
-						? 'No counted community reports yet.'
-						: `${total} counted so far. Counts show once ${COMMUNITY_REPORT_MIN} are counted.`}
+					Counts show once {COMMUNITY_REPORT_MIN} reports are counted.
 				</p>
 			{/if}
 		</div>
@@ -104,34 +102,43 @@
 			<CommunityReportFlag state={reports} hideTrigger={editing} />
 		{/if}
 	</div>
-</CollapsibleSection>
+</SourceRow>
 
 <style lang="postcss">
 	@reference "../../../../app.css";
 
 	/*
-	 * The counts' full height: five category rows and the framing row, each a name line and a
-	 * figures line on phones and one line from 40rem (communityReportCounts.svelte, `.line`: two or one
-	 * 1.25rem text lines, 2px apart, in 0.5rem of padding above and below), with a 1px hairline
-	 * between rows. The skeleton draws those rows and every shorter state sits at the top of the
-	 * same height, so nothing below the slot moves when the counts arrive.
+	 * The usual height of the counts (communityReportCounts.svelte): five category rows and the
+	 * framing row with a 1px hairline between them, each a name over its wrapped figures on phones,
+	 * the two side by side from 40rem and on one line from 61rem. The skeleton draws those rows, so
+	 * the counts replace it with little or no movement below. A title with too few reports for
+	 * counts reserves nothing.
 	 */
 	.reports {
 		@apply flex flex-col;
 		gap: var(--spacing-md);
-		--report-row: 3.625rem;
+		--report-row: 5.625rem;
 	}
 
 	@media (min-width: 40rem) {
 		.reports {
-			--report-row: 2.25rem;
+			--report-row: 4rem;
+		}
+	}
+
+	@media (min-width: 61rem) {
+		.reports {
+			--report-row: 2.5rem;
 		}
 	}
 
 	.slot {
 		@apply flex flex-col;
-		min-height: calc(6 * var(--report-row) + 5px);
 		gap: var(--spacing-sm);
+	}
+
+	.slot--reserved {
+		min-height: calc(6 * var(--report-row) + 5px);
 	}
 
 	.below {
