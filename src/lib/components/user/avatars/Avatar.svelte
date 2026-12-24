@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AVATAR_COMPONENTS } from './avatars';
+	import { AVATAR_IMAGES } from './avatars';
 
 	interface Props {
 		avatarKey?: string | null;
@@ -8,11 +8,19 @@
 
 	let { avatarKey = null, size = 40 }: Props = $props();
 
-	const AvatarIcon = $derived(avatarKey ? (AVATAR_COMPONENTS[avatarKey] ?? null) : null);
+	const image = $derived(avatarKey ? (AVATAR_IMAGES[avatarKey] ?? null) : null);
 </script>
 
-{#if AvatarIcon}
-	<AvatarIcon {size} />
+{#if image}
+	<img
+		src={image.src}
+		srcset={image.srcset}
+		sizes="{size}px"
+		width={size}
+		height={size}
+		alt=""
+		decoding="async"
+	/>
 {:else}
 	<svg
 		width={size}
@@ -34,3 +42,21 @@
 		<path d="M10 34c0-5.523 4.477-10 10-10s10 4.477 10 10" fill="var(--ink-muted)" opacity="0.3" />
 	</svg>
 {/if}
+
+<style lang="postcss">
+	@reference "../../../../app.css";
+
+	img,
+	svg {
+		@apply shrink-0;
+	}
+
+	/* The plate colour holds the circle until the file arrives. The outline closes it where white
+	   clothing meets a white card (an inset shadow would paint under the picture). */
+	img {
+		@apply rounded-full;
+		background-color: var(--avatar-plate);
+		outline: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+		outline-offset: -1px;
+	}
+</style>

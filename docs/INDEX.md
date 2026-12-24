@@ -42,16 +42,16 @@ Read the sections your task touches.
 
 - `README.md` — MIDB (~2.4K tok)
 - `PRODUCT.md` — Product (~960 tok)
-- `DESIGN.md` — Design (~10.7K tok)
+- `DESIGN.md` — Design (~10.6K tok)
   - 5–8 Idea (~70)
-  - 9–24 Colour (~930)
+  - 9–24 Colour (~800)
   - 25–31 Type (~160)
   - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~6.1K) ← 1
+  - 37–70 Components (~6.2K) ← 2
   - 71–81 Pages (~3.0K) ← 2
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
-  - 90–93 Avoid (~100)
+  - 90–93 Avoid (~110)
 - `docs/architecture.md` — MIDB — Architecture Reference (~104.1K tok)
   - 7–16 What it is (~360)
   - 17–36 Tech stack (~1.8K)
@@ -113,7 +113,7 @@ Read before a change that touches what they describe.
   - 36–50 Ratings and comments (~2.5K)
   - 51–54 Contact (~40)
 - `ACCESSIBILITY.md` — Accessibility (~660 tok)
-- `THIRD_PARTY_NOTICES.md` — Third-party notices (~900 tok)
+- `THIRD_PARTY_NOTICES.md` — Third-party notices (~2.6K tok)
 
 ## Code to docs
 
@@ -125,4 +125,4 @@ The sections each area's comments cite, most cited first. Read these before chan
 - `scripts/docs`: .claude/rules/code-standards.md, Checking a change (1); .claude/rules/docs-standards.md, The index (1); docs/architecture.md, Caching policy (1)
 - `scripts/git`: .claude/rules/commit-standards.md, Subject line (1)
 - `src`: docs/architecture.md, Caching policy (1)
-- `src/lib`: docs/architecture.md, Caching policy (4); docs/architecture.md, Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (2); DESIGN.md, Components (1); DESIGN.md, Pages (1); docs/architecture.md, Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (1); docs/architecture.md, Shared marker pattern (metric row markers) (1); docs/architecture.md, Source sync (1); docs/phases/STATUS.md, Open items (1)
+- `src/lib`: docs/architecture.md, Caching policy (4); docs/architecture.md, Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (2); DESIGN.md, Components (1); DESIGN.md, Pages (1); docs/architecture.md, Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (1); docs/architecture.md, Shared marker pattern (metric row markers) (1); docs/architecture.md, Source sync (1); docs/phases/STATUS.md, Open items (1); THIRD_PARTY_NOTICES.md, Avatar portraits (1)

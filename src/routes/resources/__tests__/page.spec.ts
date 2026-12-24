@@ -1,6 +1,8 @@
 import { render } from '@testing-library/svelte';
 import { describe, it, expect } from 'vitest';
 import Page from '../+page.svelte';
+import { AVATAR_CREDITS } from '#lib/media/utils/avatarCredits.ts';
+import { AVATAR_KEYS } from '#lib/media/utils/avatars.ts';
 import {
 	BURST_COUNT,
 	BURST_WINDOW_HOURS,
@@ -14,6 +16,8 @@ import {
 	MODERATION_RULE_MEANINGS,
 	moderationRule
 } from '#lib/media/utils/comments.ts';
+
+import '@testing-library/jest-dom';
 
 describe('Methodology, community reports', () => {
 	const section = () => {
@@ -75,5 +79,25 @@ describe('Methodology, comment rules', () => {
 	it('has a nav entry for the section', () => {
 		const { container } = render(Page);
 		expect(container.querySelector('a[href="#comment-rules"]')).toBeTruthy();
+	});
+});
+
+describe('Methodology, avatars', () => {
+	it('credits every source picture whose licence asks for it, with both links', () => {
+		const items = [...render(Page).container.querySelectorAll<HTMLElement>('#avatars li')];
+		expect(items).toHaveLength(AVATAR_CREDITS.length);
+		for (const [i, credit] of AVATAR_CREDITS.entries()) {
+			expect(AVATAR_KEYS.has(credit.key)).toBe(true);
+			expect(items[i].textContent).toContain(credit.author);
+			expect(items[i].textContent).toContain(credit.licence);
+			expect(items[i].textContent?.includes('same licence')).toBe(credit.shareAlike);
+			expect(items[i].querySelector('a')).toHaveAccessibleName(/^Source picture of \S+/);
+			const links = [...items[i].querySelectorAll('a')].map((a) => a.getAttribute('href'));
+			expect(links).toEqual([credit.href, credit.licenceHref]);
+		}
+	});
+
+	it('has a nav entry for the section', () => {
+		expect(render(Page).container.querySelector('a[href="#avatars"]')).toBeTruthy();
 	});
 });

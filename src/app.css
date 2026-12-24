@@ -154,16 +154,9 @@
 	--src-tmdb: light-dark(#2d0050, #d4aef4);
 	--src-letterboxd: light-dark(#600c98, #cc79f4);
 
-	/* Avatar portraits (user/avatars): a violet ramp from plate to hair. Every face takes the same
-	   tone; light (a cap, a collar) stays near white in both themes. */
-	--avatar-plate: light-dark(#d4bcef, #7552a6);
-	--avatar-face: light-dark(#f7f0fc, #ecdff8);
-	--avatar-hair: light-dark(#2d0050, #1d0a33);
-	--avatar-dress: light-dark(#7400b8, #c9a6f2);
-	--avatar-mark: light-dark(#a030d8, #e2c4f8);
-	--avatar-light: light-dark(#ffffff, #faf6fd);
-	/* Lines only ever sit on the light fills (face, light, mark), so one value serves both themes. */
-	--avatar-line: #2d0050;
+	/* The paper behind an avatar portrait (user/avatars), shown until its file arrives. The
+	   portraits are the same in both themes, so one value serves both. */
+	--avatar-plate: #cfbce5;
 
 	/* Elevation: hairlines do the separation; shadows are for floating things. */
 	--shadow-subtle: 0 1px 2px 0 light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));

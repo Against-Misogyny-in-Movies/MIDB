@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { AVATAR_DEFS } from '#lib/media/utils/avatars.ts';
-	import { AVATAR_COMPONENTS } from './avatars';
+	import Avatar from './Avatar.svelte';
 
 	interface Props {
 		value?: string | null;
@@ -14,7 +14,6 @@
 
 <div class="picker" role="radiogroup" aria-label="Choose avatar">
 	{#each AVATAR_DEFS as avatar (avatar.key)}
-		{@const AvatarIcon = AVATAR_COMPONENTS[avatar.key]}
 		<input
 			type="radio"
 			id="{groupName}-{avatar.key}"
@@ -25,7 +24,7 @@
 			class="sr-only"
 		/>
 		<label for="{groupName}-{avatar.key}" class="avatar-tile">
-			<AvatarIcon size={48} />
+			<Avatar avatarKey={avatar.key} size={48} />
 			<span class="avatar-name">{avatar.name}</span>
 		</label>
 	{/each}
