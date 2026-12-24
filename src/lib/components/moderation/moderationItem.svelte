@@ -12,7 +12,7 @@
 		REPORT_REASON_LABELS,
 		categoryLabel
 	} from '#lib/media/utils/comments.ts';
-	import { canActOn, canEndMute, canLiftBan } from '#lib/media/utils/canActOn.ts';
+	import { canActOn, canDeleteComment, canEndMute, canLiftBan } from '#lib/media/utils/canActOn.ts';
 	import { editedAtValue } from '#lib/media/utils/editedAtValue.ts';
 	import { formatDate } from '#lib/media/utils/format.ts';
 	import { moderationPrefs } from '#lib/media/utils/moderationPrefs.svelte.js';
@@ -56,7 +56,7 @@
 		root = $bindable()
 	}: Props = $props();
 
-	type Panel = 'hide' | 'reject' | 'mute' | 'ban' | 'unmute' | 'unban';
+	type Panel = 'hide' | 'reject' | 'delete' | 'mute' | 'ban' | 'unmute' | 'unban';
 	let panel = $state<Panel | null>(null);
 	/** The action whose form is in flight, so its button reads as busy and the others wait. */
 	let busy = $state<string | null>(null);
@@ -309,6 +309,15 @@
 				aria-expanded={panel === 'reject'}
 				bind:this={triggers.reject}
 				onclick={() => toggle('reject')}>Reject</button
+			>
+		{/if}
+		{#if canDeleteComment(me)}
+			<button
+				class="btn btn--ghost"
+				type="button"
+				aria-expanded={panel === 'delete'}
+				bind:this={triggers.delete}
+				onclick={() => toggle('delete')}>Delete</button
 			>
 		{/if}
 		{#if canRestrict}

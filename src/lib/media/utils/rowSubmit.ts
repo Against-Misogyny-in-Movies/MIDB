@@ -17,6 +17,7 @@ const DONE: Record<string, string | ((data: DoneData) => string)> = {
 	reject: 'Comment rejected.',
 	restore: 'Comment restored.',
 	dismiss: 'Reports dismissed.',
+	delete: 'Comment deleted.',
 	countReport: 'Community report counted.',
 	rejectReport: 'Community report rejected.',
 	rejectAccountReports: 'Every community report of the account is rejected.',

@@ -13,6 +13,7 @@ import {
 	rejectComment,
 	restoreComment
 } from '#lib/server/data/moderation-actions.ts';
+import { deleteComment } from '#lib/server/data/comment-delete.ts';
 import {
 	approveReport,
 	rejectAccountReports,
@@ -35,6 +36,9 @@ import {
 	reopenCountFlag,
 	resolveCountFlag
 } from '#lib/server/data/count-flags.ts';
+
+/** Deleting a comment for good cannot be undone, so a moderator may not. */
+const DELETE_ROLES = ['administrator'] as const;
 
 /**
  * The form actions on comments, accounts, community reports and flags that the moderation queue
@@ -95,6 +99,16 @@ export const staffActions = {
 					dismissReports(staff, text(data, 'id') ?? '', editedAt)
 				),
 			purgeOutcome
+		),
+	delete: (event) =>
+		act(
+			event,
+			'delete',
+			commentKey,
+			(staff, data) => deleteComment(staff, text(data, 'id') ?? '', reasonOf(data)),
+			purgeOutcome,
+			undefined,
+			DELETE_ROLES
 		),
 	mute: (event) => act(event, 'mute', commentKey, muteFromForm, purgeOutcome),
 	ban: (event) =>

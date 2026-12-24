@@ -5,6 +5,7 @@ const STATUS_LABELS: Record<string, string> = {
 	reject: 'Rejected',
 	restore: 'Restored',
 	dismiss: 'Reports dismissed',
+	delete: 'Deleted',
 	mute: 'Account muted',
 	ban: 'Account banned',
 	unmute: 'Mute ended',

@@ -15,6 +15,7 @@
 	type Kind =
 		| 'hide'
 		| 'reject'
+		| 'delete'
 		| 'mute'
 		| 'ban'
 		| 'unmute'
@@ -57,6 +58,7 @@
 	const ACTIONS: Record<Kind, string> = {
 		hide: 'hide',
 		reject: 'reject',
+		delete: 'delete',
 		mute: 'mute',
 		ban: 'ban',
 		unmute: 'unmute',
@@ -67,6 +69,7 @@
 	const BUTTONS: Record<Kind, string> = {
 		hide: 'Hide comment',
 		reject: 'Reject comment',
+		delete: 'Delete comment',
 		mute: 'Mute account',
 		ban: 'Ban account',
 		unmute: 'End mute',
@@ -157,6 +160,9 @@
 		{:else if kind === 'reject'}
 			Reject this comment? It leaves the public list, and the author sees it as rejected, with the
 			rule and the note.
+		{:else if kind === 'delete'}
+			Delete this comment by {name} for good? No placeholder stays: the comment and every reply below
+			it are removed, with their votes and reports, and cannot be restored.
 		{:else if kind === 'mute'}
 			Mute {name}? Until the mute ends, the account cannot write, edit, delete, vote on or report
 			comments, and its community reports leave the counts.

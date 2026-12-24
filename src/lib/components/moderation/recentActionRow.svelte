@@ -42,7 +42,8 @@
 		unmute: 'ended the mute of',
 		unban: 'lifted the ban on',
 		set_role: 'changed the role of',
-		note: 'added a note on'
+		note: 'added a note on',
+		delete: 'deleted a comment by'
 	};
 	/** The actions on a title's counts: the title ends the sentence, and the moderation view opens it. */
 	const ON_COUNTS = new Set<RecentAction['action']>([

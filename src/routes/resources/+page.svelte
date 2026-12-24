@@ -356,6 +356,10 @@
 						and removes its votes.
 					</p>
 					<p>
+						An administrator can delete a comment for good. The comment and every reply below it are
+						removed, with no placeholder, and cannot be restored.
+					</p>
+					<p>
 						A moderator can end a mute that a moderator set, and an administrator can end any mute.
 						Only an administrator can lift a ban. Lifting it lets the account sign in again and puts
 						its community reports back in the counts. The comments it hid stay hidden until a

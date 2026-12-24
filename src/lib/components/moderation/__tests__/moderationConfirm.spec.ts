@@ -17,6 +17,7 @@ afterEach(cleanup);
 type Kind =
 	| 'hide'
 	| 'reject'
+	| 'delete'
 	| 'mute'
 	| 'ban'
 	| 'unmute'
@@ -49,7 +50,7 @@ describe('the rule radio group of a plate', () => {
 		for (const radio of radios()) expect(radio.name).toBe('rule');
 	});
 
-	it.each(['unmute', 'unban', 'rejectAll'] as const)('is not in %s', (kind) => {
+	it.each(['delete', 'unmute', 'unban', 'rejectAll'] as const)('is not in %s', (kind) => {
 		mount(kind, { reportCount: 2 });
 		expect(radios()).toHaveLength(0);
 	});

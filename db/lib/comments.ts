@@ -46,7 +46,8 @@ export const moderationAction = [
 	'unban',
 	'reopen_flag',
 	'set_role',
-	'note'
+	'note',
+	'delete'
 ] as const;
 
 /**

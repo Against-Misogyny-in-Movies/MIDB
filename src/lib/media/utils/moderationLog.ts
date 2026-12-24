@@ -20,7 +20,8 @@ export const LOG_ACTION_LABELS: Record<LogAction, string> = {
 	dismiss_count_flag: 'Dismiss Counts look wrong',
 	reopen_flag: 'Re-open Counts look wrong',
 	set_role: 'Change role',
-	note: 'Add note'
+	note: 'Add note',
+	delete: 'Delete comment'
 };
 
 /** The groups the log's action filter offers, each a set of actions; together they hold every action once. */
@@ -28,7 +29,7 @@ export const LOG_ACTION_GROUPS = [
 	{
 		id: 'comments',
 		label: 'Comments',
-		actions: ['approve', 'hide', 'reject', 'restore', 'dismiss']
+		actions: ['approve', 'hide', 'reject', 'restore', 'dismiss', 'delete']
 	},
 	{
 		id: 'restrictions',
