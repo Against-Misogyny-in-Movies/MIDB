@@ -113,10 +113,6 @@
 		@apply text-ink;
 	}
 
-	.user-link :global(svg) {
-		@apply shrink-0;
-	}
-
 	.username {
 		@apply truncate;
 	}

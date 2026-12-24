@@ -1,5 +1,5 @@
 // Plain avatar data, safe for the server (profile validation) and the client.
-// The key → component map lives in #lib/components/user/avatars/avatars.ts.
+// The key → portrait file map lives in #lib/components/user/avatars/avatars.ts.
 export interface AvatarDef {
 	key: string;
 	name: string;
@@ -27,8 +27,5 @@ export const AVATAR_DEFS: AvatarDef[] = [
 	{ key: 'yousafzai', name: 'Malala Yousafzai' },
 	{ key: 'ginsburg', name: 'Ruth Bader Ginsburg' }
 ];
-
-/** The smallest avatar size, in px, that draws eyes, mouth and fine marks (`Portrait.svelte`). */
-export const PORTRAIT_DETAIL_MIN = 32;
 
 export const AVATAR_KEYS = new Set(AVATAR_DEFS.map((a) => a.key));

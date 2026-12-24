@@ -2,6 +2,7 @@
 	import OnThisPageLayout from '#lib/components/resources/onThisPageLayout.svelte';
 	import MetricArticle from '#lib/components/resources/metricArticle.svelte';
 	import SubBlock from '#lib/components/resources/subBlock.svelte';
+	import AvatarCredits from '#lib/components/resources/avatarCredits.svelte';
 	import BechdelLadderExample from '#lib/components/resources/bechdelLadderExample.svelte';
 	import UmFlagsExample from '#lib/components/resources/umFlagsExample.svelte';
 	import VerdictTierExample from '#lib/components/resources/verdictTierExample.svelte';
@@ -39,7 +40,8 @@
 		{ id: 'ddd', label: 'Does the Dog Die' },
 		{ id: 'letterboxd', label: 'Letterboxd' },
 		{ id: 'moderation', label: 'Moderation' },
-		{ id: 'comment-rules', label: 'Comment rules' }
+		{ id: 'comment-rules', label: 'Comment rules' },
+		{ id: 'avatars', label: 'Avatars' }
 	];
 </script>
 
@@ -390,6 +392,26 @@
 						</div>
 					{/each}
 				</dl>
+			</MetricArticle>
+
+			<MetricArticle
+				id="avatars"
+				title="Avatars"
+				icon="ri-account-circle-fill"
+				hue="var(--brand)"
+				sourceLabel="THIRD_PARTY_NOTICES.md"
+				sourceHref="https://github.com/Against-Misogyny-in-Movies/MIDB/blob/main/THIRD_PARTY_NOTICES.md#avatar-portraits"
+			>
+				<p>
+					The avatars are cut-paper style illustrations of real people, generated with AI from a
+					photograph or painting of each. Where the source picture is black and white, the skin tone
+					is an estimate, except Katherine Johnson's, which is taken from a 2015 colour photograph.
+				</p>
+				<p>
+					The source pictures below need a credit. Wikimedia Commons lists the others as CC0 or
+					public domain, in some cases only in the United States.
+				</p>
+				<AvatarCredits />
 			</MetricArticle>
 		</div>
 	</OnThisPageLayout>

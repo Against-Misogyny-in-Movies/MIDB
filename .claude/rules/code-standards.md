@@ -50,7 +50,7 @@ Every agent that changes code follows these. `docs/architecture.md` says why and
   - Public domain types with no runtime → `integrations/*-types.ts`, re-exported via `media/types/`
 - **Define a constant once.**
   - Shared plain data lives in `#lib/media/utils/` (`departments.ts` `PRIORITY_DEPARTMENTS`, `avatars.ts` `AVATAR_DEFS`/`AVATAR_KEYS`), so server and client import the same value.
-  - A `components/` module may hold only what needs components (the avatar key → component map).
+  - A `components/` module may hold only what belongs to components (the avatar key → portrait file map).
   - Code shared by the sync scripts and the app lives in `db/lib/` (`normalizeTitle.ts`), never in `db/scripts/`.
 - **Rune modules** (`.svelte.ts`) are imported as `.svelte.js` (`import { x } from '#lib/media/utils/foo.svelte.js'`, or `./foo.svelte.js` beside it). The component of the same name is imported as `foo.svelte`; the explicit extension is what tells them apart.
 
