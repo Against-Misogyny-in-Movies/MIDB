@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
+	import PreviewBadges from '#lib/components/movies/sections/previewBadges.svelte';
 	import DddTags from './dddTags.svelte';
 	import DddCategoryFilter from './dddCategoryFilter.svelte';
 	import type { DddStatus } from '#lib/media/utils/dddStatus.ts';
@@ -38,15 +39,27 @@
 			? visibleTags
 			: visibleTags.filter((t) => t.category === selectedCategory)
 	);
+	/** The same on every state of the row. The warnings arrive late, so their badges have a place. */
+	const row = {
+		id: 'ddd',
+		source: 'Does the Dog Die',
+		icon: 'ri-alarm-warning-fill',
+		hue: 'var(--src-ddd)',
+		late: 'preview'
+	} as const;
 </script>
 
+{#snippet preview()}
+	<PreviewBadges items={visibleTags.map((t) => ({ label: t.doesName, tone: 'neutral' }))} />
+{/snippet}
+
 {#if status.state === 'missing'}
-	<SourceRow id="ddd" title={status.label} source="Does the Dog Die" />
+	<SourceRow {...row} title={status.label} />
 {:else}
 	<SourceRow
-		id="ddd"
+		{...row}
 		title={status.label}
-		source="Does the Dog Die"
+		preview={visibleTags.length > 0 ? preview : undefined}
 		busy={status.state === 'loading'}
 		sourceLabel="DoesTheDogDie.com"
 		sourceHref={dddUrl(ddd?.itemId ?? null)}

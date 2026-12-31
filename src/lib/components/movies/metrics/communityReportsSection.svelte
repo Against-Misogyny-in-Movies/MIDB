@@ -67,7 +67,15 @@
 	);
 </script>
 
-<SourceRow id="community-reports" {title} source="MIDB readers" busy={reports.phase === 'loading'}>
+<SourceRow
+	id="community-reports"
+	{title}
+	source="MIDB readers"
+	icon="ri-megaphone-fill"
+	hue="var(--ink-muted)"
+	late="finding"
+	busy={reports.phase === 'loading'}
+>
 	<div class="reports">
 		<div
 			class="slot"

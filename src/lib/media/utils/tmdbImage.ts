@@ -5,7 +5,7 @@ export { TMDB_IMAGE_FILE } from '#db/lib/tmdbImageFile.ts';
 /**
  * The image widths MIDB serves (`/img/tmdb/<size>/<file>`), as TMDB names them: posters up to
  * `w780`, backdrops in `w300`, `w780` and `w1280`. The image route allows exactly these;
- * `original` is left out because a 3x screen would pull a multi-megabyte file for a 224px poster.
+ * `original` is left out because a 3x screen would pull a multi-megabyte file for a 240px poster.
  */
 export const TMDB_IMAGE_SIZES = ['w92', 'w200', 'w300', 'w400', 'w500', 'w780', 'w1280'] as const;
 

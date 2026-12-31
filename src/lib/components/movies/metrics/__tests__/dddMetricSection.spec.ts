@@ -88,4 +88,30 @@ describe('DddMetricSection', () => {
 		expect(el.open).toBe(true);
 		window.location.hash = '';
 	});
+
+	it('previews the first warnings and how many are left, hidden from screen readers', () => {
+		const names = ['a dog dies', 'a cat dies', 'a horse dies', 'a bird dies'];
+		const tags = names.map((doesName, i) => ({ ...tag, topicItemId: i, doesName }));
+		const preview = details({ ...result, tags }, tags).querySelector('summary .preview')!;
+		expect(preview.getAttribute('aria-hidden')).toBe('true');
+		expect([...preview.querySelectorAll('.badge')].map((b) => b.textContent.trim())).toEqual(
+			names.slice(0, 2)
+		);
+		// One badge on narrow screens, two on wide ones.
+		expect(preview.querySelector('.rest.narrow')!.textContent).toBe('+3');
+		expect(preview.querySelector('.rest.wide')!.textContent).toBe('+2');
+	});
+
+	it('keeps the preview’s place while loading and without warnings', () => {
+		expect(details(null, []).querySelector('summary .preview')).toBeTruthy();
+		cleanup();
+		expect(details({ ...result, tags: [] }, []).querySelector('summary .preview')).toBeTruthy();
+	});
+
+	it('previews a warning on two episodes once, and counts both', () => {
+		const tags = [1, 2].map((episode) => ({ ...tag, topicItemId: episode, season: 1, episode }));
+		const preview = details({ ...result, tags, isSeries: true }, tags).querySelector('.preview')!;
+		expect(preview.querySelectorAll('.badge')).toHaveLength(1);
+		expect(preview.querySelector('.rest.wide')!.textContent).toBe('+1');
+	});
 });

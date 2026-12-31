@@ -18,6 +18,7 @@ function media<M extends Movie | Series>(id: string, extra: Partial<M> = {}): M 
 		title: `Title ${id}`,
 		imdbId: null,
 		posterPath: null,
+		backdropPath: null,
 		overview: '',
 		releaseDate: '',
 		genres: [],

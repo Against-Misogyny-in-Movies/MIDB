@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { GenderBreakdown } from '#lib/media/types/media.ts';
+	import GenderBar, { GENDER_SEGMENTS, genderPct } from './genderBar.svelte';
 
 	interface Props {
 		/** "Cast" or "Crew": labels the bar and the empty-state copy. */
@@ -8,41 +9,22 @@
 	}
 
 	let { label, breakdown }: Props = $props();
-
-	function pct(count: number, total: number): number {
-		if (total === 0) return 0;
-		return Math.round((count / total) * 100);
-	}
-
-	const segments = [
-		{ key: 'female', label: 'Women', color: '--seg-female' },
-		{ key: 'male', label: 'Men', color: '--seg-male' },
-		{ key: 'nonBinary', label: 'Non-binary', color: '--seg-nonbinary' },
-		{ key: 'unknown', label: 'Unknown', color: '--seg-unknown' }
-	] as const;
 </script>
 
 {#if breakdown.total === 0}
 	<p class="empty">No {label.toLowerCase()} data.</p>
 {:else}
 	<div class="distribution">
-		<div class="bar" role="img" aria-label="{label} gender distribution">
-			{#each segments as seg (seg.key)}
-				{@const p = pct(breakdown[seg.key], breakdown.total)}
-				{#if p > 0}
-					<div class="segment" style="--pct: {p}%; --seg: var({seg.color});"></div>
-				{/if}
-			{/each}
-		</div>
+		<GenderBar {label} {breakdown} />
 
 		<ul class="legend">
-			{#each segments.filter((s) => breakdown[s.key] > 0) as seg (seg.key)}
+			{#each GENDER_SEGMENTS.filter((s) => breakdown[s.key] > 0) as seg (seg.key)}
 				<li class="legend-item">
 					<span class="swatch" style="--seg: var({seg.color});" aria-hidden="true"></span>
 					<span>{seg.label}</span>
 					<span class="count tabular-nums"
 						>{breakdown[seg.key]}
-						<span class="pct">({pct(breakdown[seg.key], breakdown.total)}%)</span></span
+						<span class="pct">({genderPct(breakdown[seg.key], breakdown.total)}%)</span></span
 					>
 				</li>
 			{/each}
@@ -59,19 +41,6 @@
 
 	.empty {
 		@apply text-ink-muted;
-	}
-
-	.bar {
-		@apply flex overflow-hidden rounded-full;
-		height: 0.75rem;
-		gap: 2px;
-		background-color: var(--surface-sunken);
-	}
-
-	.segment {
-		@apply h-full;
-		width: var(--pct);
-		background-color: var(--seg);
 	}
 
 	.legend {

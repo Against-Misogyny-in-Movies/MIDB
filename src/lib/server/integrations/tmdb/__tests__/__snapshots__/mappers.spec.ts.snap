@@ -2,6 +2,7 @@
 
 exports[`mapMovie (recorded /3/movie/603 fixture) > full mapped shape 1`] = `
 {
+  "backdropPath": "/ncEsesgOJDNrTUED89hYbA117wo.jpg",
   "budget": 63000000,
   "cast": {
     "female": 4,
@@ -366,6 +367,7 @@ exports[`mapMovie (recorded /3/movie/603 fixture) > full mapped shape 1`] = `
 
 exports[`mapSeries (recorded /3/tv/1399 fixture) > full mapped shape 1`] = `
 {
+  "backdropPath": null,
   "cast": {
     "female": 4,
     "male": 3,

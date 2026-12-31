@@ -1,7 +1,8 @@
 <script lang="ts">
 	import StatusRow from '#lib/components/movies/metrics/statusRow.svelte';
 	import type { VerdictCardView, VerdictReason } from '#lib/media/utils/verdictCard.ts';
-	import { TONE_TOKEN, type VerdictTone } from '#lib/media/utils/verdict.ts';
+	import { verdictBadgeTone } from '#lib/media/utils/tones.ts';
+	import type { VerdictTone } from '#lib/media/utils/verdict.ts';
 
 	interface Props {
 		card: VerdictCardView;
@@ -29,10 +30,12 @@
 
 <!-- The lines are the same in number before and after Does the Dog Die answers (verdictCard.ts),
      so the answer never moves the page. -->
-<div class="card verdict" aria-busy={card.busy || undefined}>
+<div class="verdict" aria-busy={card.busy || undefined}>
 	<h2>
 		<span class="axis">{card.axis}<span class="sr-only">: </span></span>
-		<span class="tier display" style="--tone: var({TONE_TOKEN[card.tone]})">{card.label}</span>
+		<span class="tier display">
+			<span class="highlight tone-{verdictBadgeTone(card.tone)}">{card.label}</span>
+		</span>
 	</h2>
 	<ul class="reasons">
 		{#each card.reasons as reason, i (i)}
@@ -54,8 +57,7 @@
 
 	.verdict {
 		@apply flex flex-col;
-		gap: 12px;
-		padding: 16px;
+		gap: 14px;
 	}
 
 	h2 {
@@ -67,10 +69,8 @@
 	}
 
 	.tier {
-		font-size: 1.5rem;
-		line-height: 1.2;
-		color: var(--tone);
-		transition: color 0.15s ease;
+		font-size: 1.75rem;
+		line-height: 1.25;
 	}
 
 	.reasons {
@@ -93,18 +93,8 @@
 	}
 
 	@media (min-width: 768px) {
-		.verdict {
-			padding: 24px;
-		}
-
 		.tier {
-			font-size: 1.75rem;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.tier {
-			transition: none;
+			font-size: 2rem;
 		}
 	}
 </style>

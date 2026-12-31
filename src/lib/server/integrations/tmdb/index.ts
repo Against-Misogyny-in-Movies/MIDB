@@ -22,7 +22,7 @@ const DETAIL_PARAMS = { append_to_response: 'credits,external_ids', language: 'e
  * @throws SvelteKit `error()` if the TMDB response is not OK.
  */
 export const getMovie = (movieId: string): Promise<Movie> =>
-	tmdbCached(`tmdb:movie:v2:${movieId}`, async () =>
+	tmdbCached(`tmdb:movie:v3:${movieId}`, async () =>
 		mapMovie(await tmdbFetch<TmdbMovieResponse>(`/3/movie/${movieId}`, DETAIL_PARAMS))
 	);
 
@@ -34,7 +34,7 @@ export const getMovie = (movieId: string): Promise<Movie> =>
  * @throws SvelteKit `error()` if the TMDB response is not OK.
  */
 export const getSeries = (seriesId: string): Promise<Series> =>
-	tmdbCached(`tmdb:series:v2:${seriesId}`, async () =>
+	tmdbCached(`tmdb:series:v3:${seriesId}`, async () =>
 		mapSeries(await tmdbFetch<TmdbSeriesResponse>(`/3/tv/${seriesId}`, DETAIL_PARAMS))
 	);
 

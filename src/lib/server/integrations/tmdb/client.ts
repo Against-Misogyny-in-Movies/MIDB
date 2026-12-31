@@ -28,7 +28,7 @@ export async function tmdbFetch<T>(path: string, params: Record<string, string> 
 	return response.json() as Promise<T>;
 }
 
-/** `getCached` with the TMDB TTL. Keys are versioned (`tmdb:<kind>:v2:<id>`); bump on a shape change. */
+/** `getCached` with the TMDB TTL. Keys are versioned (`tmdb:<kind>:v3:<id>`); bump on a shape change. */
 export function tmdbCached<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
 	return getCached(key, TMDB_TTL_MS, fetcher);
 }

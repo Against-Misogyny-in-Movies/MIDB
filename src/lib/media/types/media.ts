@@ -31,6 +31,8 @@ export interface MediaDetail {
 	title: string;
 	imdbId: string | null;
 	posterPath: string | null;
+	/** A still, shown behind the title page's hero. */
+	backdropPath: string | null;
 	overview: string;
 	tmdbId: string;
 	/** Movie release date OR series first-air date — already a YYYY-... string or ''. */

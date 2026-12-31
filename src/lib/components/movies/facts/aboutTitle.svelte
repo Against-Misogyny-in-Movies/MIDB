@@ -29,11 +29,25 @@
 	@reference "../../../../app.css";
 
 	section {
-		@apply flex flex-col gap-md;
+		@apply flex flex-col;
+		gap: 20px;
+		padding: 24px;
+		border-radius: 12px;
+		background-color: var(--brand-wash);
 	}
 
 	.overview {
-		@apply text-ink-muted;
-		max-width: 65ch;
+		max-width: 62ch;
+		font-size: 1.0625rem;
+	}
+
+	@media (min-width: 768px) {
+		section {
+			padding: 40px;
+		}
+
+		.overview {
+			font-size: 1.25rem;
+		}
 	}
 </style>

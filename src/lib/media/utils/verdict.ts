@@ -179,14 +179,6 @@ function scoreShare(
 	return 0;
 }
 
-/** The CSS custom property of a tone's text colour. */
-export const TONE_TOKEN: Record<VerdictTone, string> = {
-	success: '--success',
-	warn: '--warn',
-	danger: '--danger',
-	neutral: '--ink-muted'
-};
-
 function sexualViolenceTags(ddd: DddResult | null): TriggerTag[] {
 	return (ddd?.tags ?? []).filter((tag) => {
 		const name = tag.doesName.toLowerCase();

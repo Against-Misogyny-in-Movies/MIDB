@@ -193,6 +193,7 @@ describe('mapMovie (recorded /3/movie/603 fixture)', () => {
 		expect(sparse).toMatchObject({
 			imdbId: 'tt1',
 			posterPath: null,
+			backdropPath: null,
 			overview: '',
 			releaseDate: '',
 			tagline: '',

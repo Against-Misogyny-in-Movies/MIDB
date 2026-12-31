@@ -24,14 +24,14 @@
 	@reference "../../../../app.css";
 
 	.verdict-panel {
-		@apply grid gap-sm;
+		@apply grid;
+		gap: 32px;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
 	@media (min-width: 768px) {
 		.verdict-panel {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 16px;
 		}
 	}
 </style>

@@ -2,7 +2,10 @@ import { render, screen } from '@testing-library/svelte';
 import { afterEach, describe, it, expect } from 'vitest';
 import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
 
+const look = { icon: 'ri-chat-3-fill', hue: 'var(--src-bechdel)' };
+
 const props = {
+	...look,
 	id: 'bechdel',
 	title: 'Passes the Bechdel Test',
 	source: 'BechdelTest.com',
@@ -26,6 +29,7 @@ describe('SourceRow freshness', () => {
 
 	it('shows nothing without a source link', () => {
 		render(SourceRow, {
+			...look,
 			id: 'unconsenting',
 			title: '2 possible matches',
 			source: 'Unconsenting Media',
@@ -37,7 +41,13 @@ describe('SourceRow freshness', () => {
 });
 
 describe('SourceRow open on hash', () => {
-	const section = { title: 'Linked', id: 'linked', source: 'TMDB', children: (() => {}) as never };
+	const section = {
+		...look,
+		title: 'Linked',
+		id: 'linked',
+		source: 'TMDB',
+		children: (() => {}) as never
+	};
 
 	afterEach(() => {
 		window.location.hash = '';
@@ -87,6 +97,7 @@ describe('SourceRow open on hash', () => {
 
 	it('a row without evidence has its id and text and nothing to open', () => {
 		const { container } = render(SourceRow, {
+			...look,
 			id: 'gender',
 			title: 'No cast or crew data',
 			source: 'TMDB'
