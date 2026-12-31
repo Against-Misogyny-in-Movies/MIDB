@@ -97,7 +97,7 @@
 
 {#if children}
 	<details bind:this={el} {id} class="source-row" open={startOpen}>
-		<summary class:late-finding={late === 'finding'}>
+		<summary class:late-finding={late === 'finding'} class:late-preview={late === 'preview'}>
 			{@render heading()}
 			<i class="chevron ri-arrow-down-s-line" aria-hidden="true"></i>
 		</summary>
@@ -180,6 +180,11 @@
 		margin-top: 10px;
 	}
 
+	/* The evidence takes over from it. */
+	.source-row[open] .preview {
+		display: none;
+	}
+
 	/* One line of badges. */
 	.preview--late {
 		min-height: 1.75rem;
@@ -222,9 +227,18 @@
 	}
 
 	/* The loading title fits on one line, as the finding that replaces it. */
-	@media (max-width: 22rem) {
+	@media (max-width: 23rem) {
 		h3 {
 			font-size: 1.0625rem;
+		}
+	}
+
+	/* Narrower still, the finding can take two lines: the padding, the two lines, the source's name
+	   and the preview's line with its margin. */
+	@media (max-width: 21.2rem) {
+		.late-preview {
+			align-content: start;
+			min-height: calc(36px + 2 * 1.25 * 1.0625rem + 1.5rem + 1.75rem + 10px);
 		}
 	}
 
@@ -256,7 +270,7 @@
 		}
 
 		.preview {
-			flex: 0 1 min(28rem, 45%);
+			flex: 0 1 40%;
 			margin-top: 0;
 		}
 
@@ -266,7 +280,13 @@
 
 		/* Under the finding: the disk's width and its gap. */
 		.body {
-			padding: 0 0 36px calc(3.25rem + 20px);
+			padding: 8px 0 36px calc(3.25rem + 20px);
+		}
+	}
+
+	@media (min-width: 976px) {
+		.preview {
+			flex-basis: min(28rem, 45%);
 		}
 	}
 

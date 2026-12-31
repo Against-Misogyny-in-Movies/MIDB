@@ -58,7 +58,7 @@ Every agent that changes code follows these. `docs/architecture.md` says why and
 
 - **`ui/` vs domain.**
   - Title-specific UI goes in domain folders (`movies/facts/`, `movies/sections/`, `movies/metrics/`, `movies/media/`, `landing/`, `search/`, …).
-  - A generic primitive goes in `#lib/components/ui/*` only once it has two real consumers (today: `badge`, `notice`, `backdropHero`). Don't build unused primitives ahead of need.
+  - A generic primitive goes in `#lib/components/ui/*` only once it has two real consumers. Don't build unused primitives ahead of need.
 - **Components own their styles.** A component's CSS classes should not leak into parent pages. If the same visual pattern appears in two pages, extract a component rather than duplicating the stylesheet.
 - **`@reference` depth.** `<style lang="postcss">` blocks need `@reference` pointing at `src/app.css`.
   - Count the folder depth: four `../` for components two levels deep under `movies/*`, `user/*` or `ui/*`; three for shallower ones (`layout/`, `search/`, `resources/`).

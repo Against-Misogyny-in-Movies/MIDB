@@ -15,7 +15,7 @@ Read whole.
   - 23–27 Caching (~110)
   - 28–34 Route folders are thin (~130)
   - 35–56 File organisation (~640) ← 3
-  - 57–76 Components (~460) ← 3
+  - 57–76 Components (~450) ← 3
   - 77–100 Database (~780) ← 1
   - 101–107 Testing (~190) ← 1
   - 108–120 Making a change (~440) ← 3
@@ -52,12 +52,12 @@ Read the sections your task touches.
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~110)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.4K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.3K tok)
   - 7–16 What it is (~360)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
   - 68–337 Directory layout (~14.0K)
-    - 328–337 File-organisation conventions (~460)
+    - 328–337 File-organisation conventions (~440)
   - 338–351 Styling & theming (~1.2K)
   - 352–364 Copy & voice (~540) ← 1
   - 365–404 Routes (~28.4K)

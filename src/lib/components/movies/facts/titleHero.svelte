@@ -18,6 +18,10 @@
 
 	/** Past this many characters the title takes the smaller size. */
 	const LONG_TITLE = 28;
+	/** A longer word than this breaks beside the poster on a phone at the larger size. */
+	const LONG_WORD = 10;
+
+	const longWord = $derived(media.title.split(/\s+/).some((word) => word.length > LONG_WORD));
 
 	const meta = $derived(
 		[
@@ -49,7 +53,12 @@
 	<div class="content" class:pictured={media.backdropPath}>
 		<div class="poster">
 			{#if media.posterPath}
-				<Image src={media.posterPath} alt="" imgSizes="(max-width: 767px) 104px, 240px" priority />
+				<Image
+					src={media.posterPath}
+					alt=""
+					imgSizes="(max-width: 767px) 104px, (max-width: 975px) 176px, 240px"
+					priority
+				/>
 			{:else}
 				<span class="poster-placeholder" aria-hidden="true">
 					<i class="ri-film-line"></i>
@@ -58,7 +67,9 @@
 		</div>
 
 		<div class="heading">
-			<h1 class="display" class:long={media.title.length > LONG_TITLE}>{media.title}</h1>
+			<h1 class="display" class:long={media.title.length > LONG_TITLE} class:long-word={longWord}>
+				{media.title}
+			</h1>
 			{#if meta}
 				<p class="meta">{meta}</p>
 			{/if}
@@ -122,6 +133,18 @@
 		line-height: 1.12;
 	}
 
+	@media (max-width: 767px) {
+		h1.long-word {
+			font-size: 1.625rem;
+		}
+	}
+
+	@media (max-width: 22rem) {
+		h1 {
+			font-size: 1.625rem;
+		}
+	}
+
 	.meta {
 		@apply text-ink-muted;
 	}
@@ -175,8 +198,12 @@
 		}
 	}
 
-	/* A short window (a phone on its side, 200% zoom) keeps the title on the first screen. */
+	/* A short window (a phone on its side, 200% zoom) keeps the ratings on the first screen. */
 	@media (max-height: 500px) {
+		.poster {
+			width: 6.5rem;
+		}
+
 		.pictured {
 			padding-top: 1.5rem;
 		}

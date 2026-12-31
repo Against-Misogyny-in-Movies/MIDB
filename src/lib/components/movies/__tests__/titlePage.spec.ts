@@ -133,6 +133,14 @@ describe('title page', () => {
 		expect(status.textContent).toBe('Content safety: Safer to watch');
 	});
 
+	it('sets a title with a long word smaller on phones, so the word does not break', () => {
+		const long = props('1', um(1)) as { data: { media: ReturnType<typeof media> } };
+		long.data.media.title = 'Oppenheimer';
+		render(MoviePage, long as never);
+		const heading = screen.getByRole('heading', { level: 1, name: 'Oppenheimer' });
+		expect(heading.classList.contains('long-word')).toBe(true);
+	});
+
 	it('opens the Unconsenting Media row from the concerns link, and closes it on the next title', async () => {
 		const { rerender } = render(MoviePage, props('1', um(1, FIVE)));
 		expect(row('unconsenting').open).toBe(false);
