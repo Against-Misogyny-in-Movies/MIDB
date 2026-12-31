@@ -39,8 +39,8 @@
 		@apply text-ink-muted;
 	}
 
-	/* From 375px every late line fits on one line (verdictCard.ts). */
-	@media (max-width: 23.4rem) {
+	/* From 352px every late line fits on one line (verdictCard.ts). */
+	@media (max-width: 21.9rem) {
 		.status-row--reserve {
 			min-height: 3rem;
 		}

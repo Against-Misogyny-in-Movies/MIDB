@@ -2,8 +2,8 @@
 
 /* Inter Tight, served from static/fonts (SIL OFL 1.1, THIRD_PARTY_NOTICES.md). Each weight has
    the package's latin, latin-ext and vietnamese subsets; the browser fetches a subset only when
-   a title uses its letters. Titles use 700; 600 serves the landing's sentences
-   and section headings. `swap` shows the fallback until the file arrives; app.html preloads the latin files. */
+   a title uses its letters. Titles use 700; 600 serves the landing's sentences,
+   its section headings and the findings of a title page's source rows. `swap` shows the fallback until the file arrives; app.html preloads the latin files. */
 @font-face {
 	font-family: 'Inter Tight';
 	font-style: normal;
@@ -94,7 +94,7 @@
    One definition per token: light-dark() picks the value from the active color-scheme, which
    follows the system unless app.html's pre-paint script (or the theme toggle) pins data-theme.
 
-   .on-dark is a block that stays dark in both themes (the landing's hero and the header over it).
+   .on-dark is a block that stays dark in both themes (a backdrop hero and the header over it).
    It repeats the tokens because the build rewrites light-dark() for older browsers into a value
    that is fixed where the token is defined: a color-scheme alone would leave the page's tokens. */
 :root {
@@ -277,8 +277,14 @@
 
 	/* A section's heading on a title page. Pair it with .display. */
 	.section-title {
-		font-size: 1.25rem;
-		line-height: 1.3;
+		font-size: 1.5rem;
+		line-height: 1.2;
+	}
+
+	@media (min-width: 768px) {
+		.section-title {
+			font-size: 2rem;
+		}
 	}
 
 	/* A field name in a data list: small, muted, sentence case. */
@@ -521,6 +527,12 @@
 	.tone-neutral {
 		--tone: var(--ink-muted);
 		--tone-soft: var(--secondary-soft);
+	}
+
+	/* The soft fills are mixed for a page ground; over a backdrop's scrim the stroke is the tone
+	   itself. */
+	.on-dark .highlight {
+		--tone-soft: color-mix(in oklab, var(--tone, var(--brand)) 24%, transparent);
 	}
 
 	/* A small pill: the landing sections' links and other secondary links. */

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { tmdbImageUrl, type TmdbImageSize } from '#lib/media/utils/tmdbImage.ts';
 
-	// Srcset widths, capped at w780: a 3x screen of the 224px poster needs 672px.
+	// Srcset widths, capped at w780: a 3x screen of the 240px poster needs 720px.
 	const sizes: readonly TmdbImageSize[] = ['w200', 'w300', 'w400', 'w500', 'w780'];
 </script>
 

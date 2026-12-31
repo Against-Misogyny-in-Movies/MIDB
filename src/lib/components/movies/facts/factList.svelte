@@ -11,7 +11,7 @@
 <dl class="facts">
 	{#each facts as fact (fact.label)}
 		<div>
-			<dt>{fact.label}</dt>
+			<dt class="label">{fact.label}</dt>
 			<dd class="tabular-nums" aria-busy={fact.busy}>
 				{#if fact.href}
 					<a
@@ -39,7 +39,7 @@
 
 	@media (min-width: 768px) {
 		.facts {
-			grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+			grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
 		}
 	}
 
@@ -51,7 +51,8 @@
 		}
 	}
 
-	dt {
-		@apply text-ink-muted;
+	dd {
+		@apply font-semibold;
+		overflow-wrap: anywhere;
 	}
 </style>

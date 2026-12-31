@@ -24,7 +24,7 @@ Read whole.
 - `.claude/rules/copy-standards.md` — Copy standards (~560 tok)
 - `.claude/rules/deploy-standards.md` — Deploy standards (~560 tok)
 - `.claude/rules/docs-standards.md` — Docs standards (~1.1K tok)
-- `.claude/rules/style-standards.md` — Style standards (~1.2K tok)
+- `.claude/rules/style-standards.md` — Style standards (~1.3K tok)
 
 ## Agents
 
@@ -42,29 +42,29 @@ Read the sections your task touches.
 
 - `README.md` — MIDB (~2.4K tok)
 - `PRODUCT.md` — Product (~960 tok)
-- `DESIGN.md` — Design (~10.6K tok)
+- `DESIGN.md` — Design (~10.9K tok)
   - 5–8 Idea (~70)
   - 9–24 Colour (~800)
-  - 25–31 Type (~160)
-  - 32–36 Shapes and elevation (~80)
-  - 37–70 Components (~6.2K) ← 2
-  - 71–81 Pages (~3.0K) ← 2
+  - 25–31 Type (~180)
+  - 32–36 Shapes and elevation (~90)
+  - 37–70 Components (~6.3K) ← 2
+  - 71–81 Pages (~3.1K) ← 2
   - 82–85 Motion (~110)
   - 86–89 Browser surfaces (~50)
   - 90–93 Avoid (~110)
-- `docs/architecture.md` — MIDB — Architecture Reference (~104.1K tok)
+- `docs/architecture.md` — MIDB — Architecture Reference (~104.4K tok)
   - 7–16 What it is (~360)
   - 17–36 Tech stack (~1.8K)
   - 37–67 High-level data flow (~910)
   - 68–337 Directory layout (~14.0K)
-    - 328–337 File-organisation conventions (~450)
+    - 328–337 File-organisation conventions (~460)
   - 338–351 Styling & theming (~1.2K)
   - 352–364 Copy & voice (~540) ← 1
   - 365–404 Routes (~28.4K)
   - 405–450 User & roles (~4.4K)
     - 443–450 Migrations (~490)
   - 451–481 Source sync (~2.2K) ← 3
-  - 482–559 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.1K)
+  - 482–559 Detail pages (`src/routes/movie/[movieId]/`, `src/routes/tv/[seriesId]/`) (~3.2K)
   - 560–611 Comments (`src/lib/server/data/comment-*.ts`, `src/routes/api/…/comments`) (~9.0K) ← 2
   - 612–631 UM Disambiguation (~830)
   - 632–640 UM flag rendering (~190)
@@ -72,21 +72,21 @@ Read the sections your task touches.
   - 650–658 MIDB community reports section (`movies/metrics/communityReportsSection.svelte`) (~950)
   - 659–672 Public profiles (`src/routes/u/[username]/`, `profile-queries.ts`) (~1.6K) ← 1
   - 673–684 Shared marker pattern (metric row markers) (~260) ← 2
-  - 685–730 Component library (`src/lib/components/`) (~21.6K)
-  - 731–740 Live search (`src/lib/components/search/`) (~590)
-  - 741–754 Server cache (`src/lib/server/cache/`) (~720)
-  - 755–770 TMDB integration (~830)
-  - 771–789 Auth flow (Better Auth) (~2.1K)
-  - 790–812 Caching policy (~2.1K) ← 9
-  - 813–870 Configuration & environment (~4.0K)
-    - 830–842 Local run sequence (~130)
-    - 843–846 npm scripts (~200)
-    - 847–857 CI (`.github/workflows/tests.yml`) (~490)
-    - 858–870 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
-  - 871–887 Testing (~1.2K)
-    - 882–887 Verification baseline (~80)
-  - 888–896 Known gaps / TODO (~180) ← 1
-  - 897–905 Related docs (~140)
+  - 685–732 Component library (`src/lib/components/`) (~21.9K)
+  - 733–742 Live search (`src/lib/components/search/`) (~590)
+  - 743–756 Server cache (`src/lib/server/cache/`) (~720)
+  - 757–772 TMDB integration (~840)
+  - 773–791 Auth flow (Better Auth) (~2.1K)
+  - 792–814 Caching policy (~2.1K) ← 9
+  - 815–872 Configuration & environment (~4.0K)
+    - 832–844 Local run sequence (~130)
+    - 845–848 npm scripts (~200)
+    - 849–859 CI (`.github/workflows/tests.yml`) (~490)
+    - 860–872 Deploy (`.github/workflows/deploy.yml`) (~670) ← 3
+  - 873–889 Testing (~1.2K)
+    - 884–889 Verification baseline (~80)
+  - 890–898 Known gaps / TODO (~180) ← 1
+  - 899–907 Related docs (~140)
 
 ## Phases
 

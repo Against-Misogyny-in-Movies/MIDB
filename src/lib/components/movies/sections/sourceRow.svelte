@@ -9,6 +9,14 @@
 		title: string;
 		/** Who says it ("Unconsenting Media"). */
 		source: string;
+		/** The source's Remixicon glyph and its shade, drawn as a disk. */
+		icon: string;
+		hue: string;
+		/** What the evidence holds, at a glance: drawn beside the finding, under it on phones. */
+		preview?: Snippet;
+		/** What arrives after the first paint and could make the row taller on phones: a preview, or
+		 *  a finding of two lines. Its place is kept. */
+		late?: 'preview' | 'finding';
 		/** The finding is still loading. */
 		busy?: boolean;
 		/** The source's site, linked under the evidence. */
@@ -26,6 +34,10 @@
 		id,
 		title,
 		source,
+		icon,
+		hue,
+		preview,
+		late,
 		busy = false,
 		sourceLabel,
 		sourceHref,
@@ -70,15 +82,22 @@
 </script>
 
 {#snippet heading()}
+	<span class="disk" style="--hue: {hue}" aria-hidden="true"><i class={icon}></i></span>
 	<span class="heading">
 		<h3>{title}</h3>
 		<span class="source">{source}</span>
 	</span>
+	<!-- Hidden from screen readers: the evidence below says the same in words. -->
+	{#if preview || late === 'preview'}
+		<span class="preview" class:preview--late={late === 'preview'} aria-hidden="true">
+			{@render preview?.()}
+		</span>
+	{/if}
 {/snippet}
 
 {#if children}
 	<details bind:this={el} {id} class="source-row" open={startOpen}>
-		<summary>
+		<summary class:late-finding={late === 'finding'}>
 			{@render heading()}
 			<i class="chevron ri-arrow-down-s-line" aria-hidden="true"></i>
 		</summary>
@@ -116,9 +135,20 @@
 
 	summary,
 	.static {
-		@apply flex items-center;
-		gap: 12px;
-		padding: 12px 16px;
+		@apply grid items-center;
+		grid-template:
+			'disk heading chevron' auto
+			'. preview preview' auto / auto minmax(0, 1fr) auto;
+		column-gap: 12px;
+		padding-block: 18px;
+	}
+
+	/* The padding, two lines of the finding and the source's name. */
+	@media (max-width: 767px) {
+		.late-finding {
+			align-content: start;
+			min-height: calc(36px + 2 * 1.25 * 1.1875rem + 1.5rem);
+		}
 	}
 
 	summary {
@@ -131,16 +161,35 @@
 	}
 
 	summary:focus-visible {
-		outline-offset: -2px;
 		border-radius: 12px;
 	}
 
+	.disk {
+		--disk: 2.75rem;
+		grid-area: disk;
+	}
+
 	.heading {
-		@apply flex flex-col flex-1 min-w-0;
+		@apply flex flex-col min-w-0;
+		grid-area: heading;
+	}
+
+	.preview {
+		@apply min-w-0;
+		grid-area: preview;
+		margin-top: 10px;
+	}
+
+	/* One line of badges. */
+	.preview--late {
+		min-height: 1.75rem;
 	}
 
 	h3 {
-		@apply font-semibold;
+		font-family: var(--font-display);
+		font-weight: 600;
+		font-size: 1.1875rem;
+		line-height: 1.25;
 		transition: color 0.15s ease;
 	}
 
@@ -154,7 +203,8 @@
 	}
 
 	.chevron {
-		@apply text-xl text-ink-muted shrink-0;
+		@apply text-2xl leading-none text-ink-muted;
+		grid-area: chevron;
 		transition: transform 0.15s ease;
 	}
 
@@ -164,11 +214,18 @@
 
 	.body {
 		@apply flex flex-col gap-md;
-		padding: 4px 16px 24px;
+		padding-block: 4px 28px;
 	}
 
 	.site {
 		@apply flex flex-wrap gap-x-md;
+	}
+
+	/* The loading title fits on one line, as the finding that replaces it. */
+	@media (max-width: 22rem) {
+		h3 {
+			font-size: 1.0625rem;
+		}
 	}
 
 	@media (pointer: coarse) {
@@ -185,11 +242,31 @@
 	@media (min-width: 768px) {
 		summary,
 		.static {
-			padding-inline: 24px;
+			@apply flex;
+			column-gap: 20px;
+			padding-block: 24px;
 		}
 
+		.heading {
+			@apply flex-1;
+		}
+
+		.disk {
+			--disk: 3.25rem;
+		}
+
+		.preview {
+			flex: 0 1 min(28rem, 45%);
+			margin-top: 0;
+		}
+
+		h3 {
+			font-size: 1.375rem;
+		}
+
+		/* Under the finding: the disk's width and its gap. */
 		.body {
-			padding-inline: 24px;
+			padding: 0 0 36px calc(3.25rem + 20px);
 		}
 	}
 

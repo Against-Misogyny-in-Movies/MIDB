@@ -17,6 +17,7 @@ const media = (tmdbId: string) => ({
 	title: `Title ${tmdbId}`,
 	imdbId: null,
 	posterPath: null,
+	backdropPath: null as string | null,
 	overview: 'The plot.',
 	releaseDate: '2011-12-14',
 	genres: [{ id: 1, name: 'Crime' }],
@@ -112,6 +113,17 @@ const rating = (name: RegExp) => screen.findByRole('heading', { level: 2, name }
 const row = (id: string) => document.querySelector<HTMLDetailsElement>(`details#${id}`)!;
 
 describe('title page', () => {
+	it('opens on the backdrop, and on the plain ground without one', async () => {
+		const pictured = props('1', um(1)) as { data: { media: ReturnType<typeof media> } };
+		pictured.data.media.backdropPath = '/still.jpg';
+		const { container, rerender } = render(MoviePage, pictured as never);
+		const picture = () => container.querySelector('.on-dark img');
+		expect(picture()?.getAttribute('src')).toBe('/img/tmdb/w1280/still.jpg');
+		await rerender(props('2', um(2)));
+		expect(picture()).toBeNull();
+		expect(screen.getByRole('heading', { level: 1, name: 'Title 2' })).toBeTruthy();
+	});
+
 	it('shows the rating once the late source answers, and announces it', async () => {
 		render(MoviePage, props('1', um(1)));
 		expect(await rating(/^Content safety: Checking$/)).toBeTruthy();

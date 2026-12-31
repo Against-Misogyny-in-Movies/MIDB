@@ -128,32 +128,28 @@
 		@apply min-w-0 text-ink-muted;
 	}
 
-	.category:empty {
-		@apply max-md:hidden;
-	}
-
 	.meter {
 		@apply flex items-center gap-sm min-w-0;
 	}
 
 	.bar {
 		@apply relative block flex-1 overflow-hidden rounded-full;
-		height: 0.375rem;
+		height: 0.5rem;
 		background-color: var(--surface-sunken);
 	}
 
 	.bar-yes {
 		@apply absolute inset-y-0 left-0 rounded-full;
-		background-color: var(--ink-muted);
+		background-color: var(--src-ddd);
 	}
 
 	.pct {
-		@apply text-ink-muted text-right shrink-0;
+		@apply font-semibold text-ink text-right shrink-0;
 		min-width: 2.5rem;
 	}
 
 	.votes {
-		@apply text-right whitespace-nowrap text-ink;
+		@apply text-right whitespace-nowrap text-ink-muted;
 	}
 
 	.comment {
@@ -164,27 +160,19 @@
 		border-left: 1px solid var(--border-strong);
 	}
 
-	/* Phones: name and category on their own lines, the meter and votes share the last. */
+	/* Phones: the name and category on one line, the meter and votes on the next. */
 	@media (max-width: 767px) {
 		.ddd-header {
 			display: none;
 		}
 
 		.row {
-			@apply flex flex-wrap gap-x-md gap-y-xs;
+			grid-template-columns: minmax(0, 1fr) minmax(5.5rem, auto);
+			row-gap: var(--spacing-xs);
 		}
 
-		.tag-name,
 		.category {
-			@apply w-full;
-		}
-
-		.tag-toggle {
-			@apply justify-between;
-		}
-
-		.meter {
-			@apply flex-1;
+			@apply text-right;
 		}
 	}
 </style>

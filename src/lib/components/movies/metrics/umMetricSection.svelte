@@ -1,10 +1,12 @@
 <script lang="ts">
 	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
+	import PreviewBadges from '#lib/components/movies/sections/previewBadges.svelte';
 	import Disclosure from '#lib/components/movies/sections/disclosure.svelte';
 	import StatusRow from './statusRow.svelte';
 	import UmCandidates from './umCandidates.svelte';
 	import { focusAfterUpdate } from '#lib/media/utils/focus.ts';
 	import { NO_RAPE_LABEL } from '#lib/media/utils/metrics.ts';
+	import { verdictBadgeTone } from '#lib/media/utils/tones.ts';
 	import { CONCERNS_BY_SEVERITY } from '#lib/media/utils/verdict.ts';
 	import type { UmEntry } from '#lib/media/types/um.ts';
 
@@ -48,13 +50,26 @@
 			.map((c) => c.label.toLowerCase())
 			.join(', ')
 	);
+	/** The same on every state of the row. */
+	const row = {
+		id: 'unconsenting',
+		source: 'Unconsenting Media',
+		icon: 'ri-flag-2-fill',
+		hue: 'var(--src-um)'
+	};
 </script>
+
+{#snippet preview()}
+	<PreviewBadges
+		items={raised.map(({ short, tone }) => ({ label: short, tone: verdictBadgeTone(tone) }))}
+	/>
+{/snippet}
 
 {#if umData}
 	<SourceRow
-		id="unconsenting"
+		{...row}
 		{title}
-		source="Unconsenting Media"
+		preview={raised.length > 0 ? preview : undefined}
 		sourceLabel="UnconsentingMedia.org"
 		sourceHref="https://www.unconsentingmedia.org/items/{umData.umId}"
 		{updatedAt}
@@ -83,20 +98,11 @@
 	</SourceRow>
 {:else if hasUmCandidates}
 	<!-- Open: the verdict above waits for the reader's pick. -->
-	<SourceRow
-		id="unconsenting"
-		title="{umCandidates.length} possible matches"
-		source="Unconsenting Media"
-		open
-	>
+	<SourceRow {...row} title="{umCandidates.length} possible matches" open>
 		<UmCandidates candidates={umCandidates} onselect={pick} />
 	</SourceRow>
 {:else}
-	<SourceRow
-		id="unconsenting"
-		title="No data on sexual violence concerns"
-		source="Unconsenting Media"
-	/>
+	<SourceRow {...row} title="No data on sexual violence concerns" />
 {/if}
 
 <style lang="postcss">

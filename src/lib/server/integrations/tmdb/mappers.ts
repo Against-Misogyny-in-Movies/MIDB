@@ -31,6 +31,7 @@ export interface TmdbCrewEntry extends TmdbCreditEntry {
 interface TmdbDetailResponse {
 	id: number;
 	poster_path?: string | null;
+	backdrop_path?: string | null;
 	overview?: string;
 	genres?: { id: number; name: string }[];
 	origin_country?: string[];
@@ -154,6 +155,7 @@ export function mapMediaDetail(
 		title: isMovie ? d.title : (d.name ?? ''),
 		imdbId: d.external_ids?.imdb_id ?? (isMovie ? d.imdb_id : null) ?? null,
 		posterPath: d.poster_path ?? null,
+		backdropPath: d.backdrop_path ?? null,
 		overview: d.overview ?? '',
 		releaseDate: (isMovie ? d.release_date : d.first_air_date) ?? '',
 		tmdbId: String(d.id),

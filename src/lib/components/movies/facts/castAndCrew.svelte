@@ -1,6 +1,7 @@
 <script lang="ts">
 	import SourceRow from '#lib/components/movies/sections/sourceRow.svelte';
 	import Disclosure from '#lib/components/movies/sections/disclosure.svelte';
+	import GenderBar from './genderBar.svelte';
 	import GenderDistribution from './genderDistribution.svelte';
 	import CastRepresentation from './castRepresentation.svelte';
 	import CrewRepresentation from './crewRepresentation.svelte';
@@ -11,15 +12,36 @@
 	}
 
 	let { media }: Props = $props();
+
+	/** The same on every state of the row. */
+	const row = { id: 'gender', source: 'TMDB', icon: 'ri-group-fill', hue: 'var(--src-tmdb)' };
+
+	const bars = $derived(
+		[
+			{ label: 'Cast', breakdown: media.cast },
+			{ label: 'Crew', breakdown: media.crew }
+		].filter((bar) => bar.breakdown.total > 0)
+	);
 </script>
 
+{#snippet preview()}
+	<span class="bars">
+		{#each bars as bar (bar.label)}
+			<span class="bar-row">
+				<span class="label">{bar.label}</span>
+				<GenderBar label={bar.label} breakdown={bar.breakdown} slim />
+			</span>
+		{/each}
+	</span>
+{/snippet}
+
 {#if media.cast.total === 0 && media.crew.total === 0}
-	<SourceRow id="gender" title="No cast or crew data" source="TMDB" />
+	<SourceRow {...row} title="No cast or crew data" />
 {:else}
 	<SourceRow
-		id="gender"
+		{...row}
 		title="Cast and crew by gender"
-		source="TMDB"
+		{preview}
 		sourceLabel="TMDB"
 		sourceHref="https://www.themoviedb.org"
 	>
@@ -47,6 +69,16 @@
 
 <style lang="postcss">
 	@reference "../../../../app.css";
+
+	.bars {
+		@apply flex flex-col gap-xs;
+	}
+
+	.bar-row {
+		@apply grid items-center;
+		grid-template-columns: 2.25rem minmax(0, 1fr);
+		gap: 12px;
+	}
 
 	.group {
 		@apply flex flex-col gap-sm;

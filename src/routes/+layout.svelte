@@ -14,8 +14,9 @@
 
 	let { children }: Props = $props();
 
-	// The landing page opens on a backdrop that runs the full width, under the header.
-	const overHero = $derived(page.route.id === '/' && !page.error);
+	/** The pages that open on a backdrop running the full width, under the header. */
+	const HERO_ROUTES: (string | null)[] = ['/', '/movie/[movieId]', '/tv/[seriesId]'];
+	const overHero = $derived(HERO_ROUTES.includes(page.route.id) && !page.error);
 
 	/**
 	 * A button whose action is running (`.btn[aria-busy='true']`) stays enabled so it keeps the
@@ -62,7 +63,7 @@
 		box-shadow: var(--shadow-subtle);
 	}
 
-	/* Over the landing's hero the bar is transparent, dark like the hero in both themes
+	/* Over a hero the bar is transparent, dark like the hero in both themes
 	   (`on-dark`, app.css), and scrolls away with it. */
 	header.over-hero {
 		@apply absolute inset-x-0;

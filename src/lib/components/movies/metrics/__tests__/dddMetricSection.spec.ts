@@ -88,4 +88,20 @@ describe('DddMetricSection', () => {
 		expect(el.open).toBe(true);
 		window.location.hash = '';
 	});
+
+	it('previews the first three warnings, hidden from screen readers', () => {
+		const names = ['a dog dies', 'a cat dies', 'a horse dies', 'a bird dies'];
+		const tags = names.map((doesName, i) => ({ ...tag, topicItemId: i, doesName }));
+		const preview = details({ ...result, tags }, tags).querySelector('summary .preview')!;
+		expect(preview.getAttribute('aria-hidden')).toBe('true');
+		expect([...preview.querySelectorAll('.badge')].map((b) => b.textContent.trim())).toEqual(
+			names.slice(0, 3)
+		);
+	});
+
+	it('keeps the preview’s place while loading and without warnings', () => {
+		expect(details(null, []).querySelector('summary .preview')).toBeTruthy();
+		cleanup();
+		expect(details({ ...result, tags: [] }, []).querySelector('summary .preview')).toBeTruthy();
+	});
 });
