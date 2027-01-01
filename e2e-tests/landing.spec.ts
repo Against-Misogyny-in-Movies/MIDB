@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 import { removeLandingFilms, seedLandingFilm } from './support/db.ts';
 
 test.describe('with films', () => {
+	// More popular films than one draw shows, so a second draw would differ.
 	const FILMS = [
+		{ list: 'popular', position: -6, tmdbId: 920004, title: 'Landing Four' },
+		{ list: 'popular', position: -5, tmdbId: 920005, title: 'Landing Five' },
+		{ list: 'popular', position: -4, tmdbId: 920006, title: 'Landing Six' },
+		{ list: 'popular', position: -3, tmdbId: 920007, title: 'Landing Seven' },
 		{ list: 'popular', position: -2, tmdbId: 920001, title: 'Landing One' },
 		{ list: 'popular', position: -1, tmdbId: 920002, title: 'Landing Two' },
 		{ list: 'independent', position: -1, tmdbId: 920003, title: 'Landing Three' }
@@ -52,7 +57,21 @@ test.describe('with films', () => {
 		await page.goBack();
 		await expect(page).toHaveURL('/');
 		await expect(films.locator('.name')).toHaveText(popular);
-		await page.goForward();
+
+		// A visit to a film's page and back keeps the films, by the browser's Back or the logo.
+		await link.click();
+		await expect(page).toHaveURL(/\/movie\/\d+$/);
+		await page.goBack();
+		await expect(page).toHaveURL('/');
+		await expect(films.locator('.name')).toHaveText(popular);
+		await link.click();
+		await expect(page).toHaveURL(/\/movie\/\d+$/);
+		await page.getByRole('banner').getByRole('link', { name: 'MIDB' }).click();
+		await expect(page).toHaveURL('/');
+		await expect(films.locator('.name')).toHaveText(popular);
+
+		await independent.click();
+		await expect(page).toHaveURL('/?list=independent');
 		await page.reload();
 		await expect(independent).toHaveAttribute('aria-current', 'true');
 		expect(violations).toEqual([]);

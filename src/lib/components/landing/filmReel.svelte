@@ -24,8 +24,8 @@
 		popular: resolve('/'),
 		independent: `${resolve('/')}?list=independent`
 	};
-	// What each list holds: `db/scripts/sync/sync-landing.ts` stores the films, and each page load
-	// draws from them (`#lib/server/data/landing-films.ts`).
+	// What each list holds: `db/scripts/sync/sync-landing.ts` stores the films, and each full page
+	// load draws from them (`#lib/server/data/landing-films.ts`).
 	const NOTES: Record<LandingList, string> = {
 		popular: 'Taken from the most popular films on TMDB.',
 		independent: 'Taken from popular films on TMDB, major studios excluded.'

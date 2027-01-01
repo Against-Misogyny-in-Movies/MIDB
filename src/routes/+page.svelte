@@ -2,10 +2,14 @@
 	import type { PageData } from './$types';
 	import { page } from '$app/state';
 	import FilmFinding from '#lib/components/landing/filmFinding.svelte';
+	import { keepLists } from '#lib/components/landing/keptLists.ts';
 	import SourceGrid from '#lib/components/landing/sourceGrid.svelte';
 	import VerdictCards from '#lib/components/landing/verdictCards.svelte';
 
 	let { data }: { data: PageData } = $props();
+
+	// A reader who opens a film and comes back finds the same films.
+	const lists = $derived(keepLists(data.lists));
 </script>
 
 <svelte:head>
@@ -16,7 +20,7 @@
 	/>
 </svelte:head>
 
-<FilmFinding lists={data.lists} list={page.url.searchParams.get('list')} />
+<FilmFinding {lists} list={page.url.searchParams.get('list')} />
 
 {#snippet heading(id: string, title: string, methodology: string)}
 	<div class="heading">
